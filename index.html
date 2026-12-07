@@ -45,7 +45,7 @@ window.dash = (function(){
 .td-tbl-wrap{overflow-x:auto}
 .td-tbl{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
 .td-tbl th,.td-tbl td{border-bottom:1px solid var(--color-border-line);padding:4px 6px;text-align:left}
-.td-tbl td.n{text-align:right}
+.td-tbl td.n,.td-tbl th.n{text-align:right;white-space:nowrap}
 .td-pa{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md)}
 .td-pa-p{margin:0 0 6px;font-size:var(--cds-font-size-body)}
 .td-ctrl{display:flex;gap:var(--cds-gap-sm);flex-wrap:wrap;align-items:center}
@@ -68,7 +68,7 @@ window.dash = (function(){
     <p class="td-sm">Nguồn lực cần để làm kịp khối lượng trên mặt bằng đã nhận (tỷ lệ <span data-draw="mb">—</span>%), so với số nhà thầu đang có theo báo cáo Ban QLDA ngày 01/12/2026.</p>
     <div class="td-tbl-wrap">
       <table class="td-tbl" data-source="phuong_an" data-row-key="key">
-        <thead><tr><th data-field="loai">Nguồn lực</th><th data-field="hien_co">Hiện có</th><th data-field="can_1ca">Cần (1 ca)</th><th data-field="can_2ca">Cần (2 ca)</th><th data-field="bo_sung_2ca">Bổ sung (2 ca)</th><th data-field="can_cu">Căn cứ tính</th></tr></thead>
+        <thead><tr><th data-field="loai">Nguồn lực</th><th class="n" data-field="hien_co">Hiện có</th><th class="n" data-field="can_1ca">Cần (1 ca)</th><th class="n" data-field="can_2ca">Cần (2 ca)</th><th class="n" data-field="bo_sung_2ca">Bổ sung (2 ca)</th><th data-field="can_cu">Căn cứ tính</th></tr></thead>
         <tbody data-draw="pa_bang"></tbody>
       </table>
     </div>
@@ -82,7 +82,7 @@ window.dash = (function(){
     </div>
     <div class="td-tbl-wrap">
       <table class="td-tbl" data-source="vat_tu" data-row-key="key">
-        <thead><tr><th data-field="vat_tu">Vật tư, thiết bị</th><th data-field="kl_tk">Tổng</th><th data-field="kl_lk">Đã về</th><th data-field="pct">%</th><th data-field="han_dat_hang">Hạn đặt hàng</th><th data-field="han_ve_du">Hạn về đủ</th><th data-field="nha_cung_cap">Nhà cung cấp, tình trạng đặt hàng</th><th data-field="tinh_trang">Đánh giá</th></tr></thead>
+        <thead><tr><th data-field="vat_tu">Vật tư, thiết bị</th><th class="n" data-field="kl_tk">Tổng</th><th class="n" data-field="kl_lk">Đã về</th><th class="n" data-field="pct">%</th><th data-field="han_dat_hang">Hạn đặt hàng</th><th data-field="han_ve_du">Hạn về đủ</th><th data-field="nha_cung_cap">Nhà cung cấp, tình trạng đặt hàng</th><th data-field="tinh_trang">Đánh giá</th></tr></thead>
         <tbody data-draw="vt_bang"></tbody>
       </table>
     </div>
@@ -108,7 +108,7 @@ window.dash = (function(){
     <p class="td-sm">Toàn bộ công việc của nhà thầu đang chọn: khung kế hoạch, khối lượng, năng suất 14 ngày gần nhất và ngày dự báo hoàn thành.</p>
     <div class="td-tbl-wrap">
       <table class="td-tbl" data-source="items" data-row-key="key">
-        <thead><tr><th>Công việc</th><th data-field="bat_dau">Bắt đầu</th><th data-field="ket_thuc">Kết thúc</th><th data-field="kl_tk">KL thiết kế</th><th data-field="kl_lk">Lũy kế</th><th data-field="pct_kh">% KH</th><th data-field="pct_th">% TH</th><th data-field="nslg_14">NS/ngày</th><th data-field="du_bao">Dự báo xong</th><th data-field="muc">Mức</th></tr></thead>
+        <thead><tr><th>Công việc</th><th data-field="bat_dau">Bắt đầu</th><th data-field="ket_thuc">Kết thúc</th><th class="n" data-field="kl_tk">KL thiết kế</th><th class="n" data-field="kl_lk">Lũy kế</th><th class="n" data-field="pct_kh">% KH</th><th class="n" data-field="pct_th">% TH</th><th class="n" data-field="nslg_14">NS/ngày</th><th data-field="du_bao">Dự báo xong</th><th data-field="muc">Mức</th></tr></thead>
         <tbody data-draw="bang"></tbody>
       </table>
     </div>
