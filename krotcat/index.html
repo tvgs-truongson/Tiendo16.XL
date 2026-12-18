@@ -46,6 +46,7 @@ button.r{background:#fde8e8;color:var(--bad)}
 .warn{color:var(--bad);font-size:13px;margin:4px 0}
 textarea{height:70px}
 .mut{color:var(--mut);font-size:12px;margin:4px 0}
+.li{display:flex;gap:6px;align-items:center;border-top:1px solid var(--ln);padding:8px 0}.li .i{flex:1;font-size:14px}.li .i small{display:block;color:var(--mut)}.li button{padding:9px 12px;font-size:14px}
 .hint{margin:8px;color:var(--mut);font-size:12px}
 </style>
 </head>
@@ -80,6 +81,13 @@ textarea{height:70px}
 <div class="h"><label>Tư vấn giám sát</label><input data-h="s1"></div>
 <div class="h"><label>Đơn vị thí nghiệm</label><input data-h="s2"></div>
 <div class="h"><label>Đơn vị thi công</label><input data-h="s3"></div>
+</div>
+
+<div class="card">
+<h2>Sổ đã lưu</h2>
+<button id="savebk" style="width:100%">Lưu sổ này</button>
+<div id="lib" style="margin-top:8px"></div>
+<div class="mut">Lưu trong máy này. Mở lại bất cứ lúc nào. Bấm "Làm sổ mới" thì sổ đang làm tự được lưu trước.</div>
 </div>
 
 <div class="btns">
@@ -220,6 +228,7 @@ function twoTap(btn,fn){
 }
 twoTap($('del'),()=>{if(S.cols.length>1)S.cols.pop();else S.cols=[{}];save();build()});
 twoTap($('reset'),()=>{
+ if(hasData())saveBook();
  S={h:{pp:S.h.pp,ngay:new Date().toISOString().slice(0,10)},cols:[{}]};save();
  document.querySelectorAll('[data-h]').forEach(e=>e.value=S.h[e.dataset.h]??'');build();
 });
@@ -347,6 +356,54 @@ $('shimg').onclick=()=>{
   navigator.share({files,title:'Kết quả kiểm tra độ chặt K'}).catch(()=>{});
  }else showImgs(cvs);
 };
+
+// ===== Lưu và mở lại nhiều sổ =====
+const LK='krc_lib_v1';
+function getLib(){try{return JSON.parse(localStorage.getItem(LK))||[]}catch(e){return[]}}
+function putLib(l){try{localStorage.setItem(LK,JSON.stringify(l))}catch(e){alert('Không lưu được: bộ nhớ trình duyệt đầy hoặc bị chặn.')}}
+function hasData(){return S.cols.some(c=>IN_KEYS.some(k=>k!=='vt'&&k!=='kyc'&&k!=='gmax'&&k!=='mp'&&k!=='gc'&&c[k]))}
+function bookName(){return [dmy(S.h.ngay),S.h.ct,S.h.hm,S.h.dt].filter(Boolean).join(' - ')||'Sổ chưa đặt tên'}
+function saveBook(){
+ if(!S.id)S.id='s'+Date.now().toString(36);
+ const l=getLib(),e={id:S.id,name:bookName(),ts:Date.now(),data:JSON.parse(JSON.stringify(S))};
+ const i=l.findIndex(x=>x.id===S.id);
+ if(i>=0)l[i]=e;else l.unshift(e);
+ putLib(l);save();renderLib();
+}
+function renderLib(){
+ const l=getLib().sort((a,b)=>b.ts-a.ts),box=$('lib');
+ box.innerHTML=l.length?'':'<div class="mut">Chưa có sổ nào được lưu.</div>';
+ l.forEach(e=>{
+  const os=(()=>{const out=[];let last=null;e.data.cols.forEach((c,i)=>{const o=compute(c,last);out.push(o);if(o.W!=null&&o.Wfrom==null)last={W:o.W,i:i+1}});return out})();
+  const ks=os.map(o=>o.K!=null?fmt(o.K,1):'-').join(' / ');
+  const d=new Date(e.ts),when=d.toLocaleDateString('vi-VN')+' '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+  const row=document.createElement('div');row.className='li';
+  row.innerHTML='<div class="i"><b>'+esc(e.name)+'</b><small>'+e.data.cols.length+' lần, K: '+ks+' | lưu '+when+(e.id===S.id?' | đang mở':'')+'</small></div><button class="s" data-o="'+e.id+'">Mở</button><button class="r" data-d="'+e.id+'">Xóa</button>';
+  box.appendChild(row);
+ });
+ box.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>openBook(b.dataset.o));
+ box.querySelectorAll('[data-d]').forEach(b=>{
+  let tm=null;
+  b.onclick=()=>{
+   if(tm){clearTimeout(tm);delBook(b.dataset.d);return}
+   b.textContent='Chắc chắn?';tm=setTimeout(()=>{tm=null;b.textContent='Xóa'},3000);
+  };
+ });
+}
+function openBook(id){
+ const l=getLib(),e=l.find(x=>x.id===id);if(!e)return;
+ if(S.id!==id&&hasData())saveBook();
+ S=JSON.parse(JSON.stringify(e.data));S.id=id;save();
+ document.querySelectorAll('[data-h]').forEach(x=>x.value=S.h[x.dataset.h]??'');
+ build();renderLib();window.scrollTo(0,0);
+}
+function delBook(id){
+ putLib(getLib().filter(x=>x.id!==id));
+ if(S.id===id){delete S.id;save()}
+ renderLib();
+}
+$('savebk').onclick=()=>{saveBook();const b=$('savebk');b.textContent='Đã lưu';setTimeout(()=>b.textContent='Lưu sổ này',1500)};
+renderLib();
 build();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
