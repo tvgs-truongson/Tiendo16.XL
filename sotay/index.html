@@ -103,7 +103,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const KEY='sotay_gs_v1';
 function newProj(name){return{info:{ten:name,goi:'',cdt:'',nt:'',tvgs:'',gstr:'',nguoi:''},nk:[],nt:[],cd:[],mau:[],tt:[],kl:[],anh:[],ck:[],ui:{}}}
 let DB=(()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.projs)return s}catch(e){}const id=uid();return{cur:id,projs:{[id]:newProj('Công trình 1')}}})();
-const P=()=>{const p=DB.projs[DB.cur];if(!p.ha)p.ha=[];if(!p.tq)p.tq=[];if(!p.bm)p.bm=[];return p};
+const P=()=>{const p=DB.projs[DB.cur];if(!p.ha)p.ha=[];if(!p.tq)p.tq=[];if(!p.bm)p.bm=[];if(!p.bt)p.bt=[];if(!p.gm)p.gm=[];return p};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){alert('Không lưu được: bộ nhớ đầy hoặc bị chặn.')}}
 function saveRec(m,r){const a=P()[m],i=a.findIndex(x=>x.id===r.id);if(i>=0)a[i]=r;else a.push(r);save()}
 function delRec(m,id){P()[m]=P()[m].filter(x=>x.id!==id);save()}
@@ -194,7 +194,7 @@ function render(keep){
  const y=keep?scrollY:0,m=V.m;let h='';
  $('back').style.display=m==='home'?'none':'';$('sp').style.display=m==='home'?'none':'';
  $('ttl').textContent=m==='home'?'Sổ tay giám sát':(TITLE[m]||'');
- if(m==='home')h=homeH();else if(m==='pj')h=pjH();else if(m==='mt')h=mtH();else if(m==='k')h=kH();else if(m==='cp')h=cpH();else if(m==='tc')h=tcH();else if(m==='qt')h=qtH();else if(m==='anh'&&V.sub!=='f')h=anhH();
+ if(m==='home')h=homeH();else if(m==='pj')h=pjH();else if(m==='mt')h=mtH();else if(m==='k')h=kH();else if(m==='cp')h=cpH();else if(m==='tc')h=tcH();else if(m==='qt')h=qtH();else if(m==='bs')h=bsH();else if(m==='anh'&&V.sub!=='f')h=anhH();
  else if(V.sub==='f')h=FORM[m]()+formBar(m);else h=listH(m);
  app.innerHTML=h;afterRender();window.scrollTo(0,y);
 }
@@ -1002,6 +1002,102 @@ FORM.bm=()=>{const bt=FS.loai==='Bê tông'||FS.loai==='Vữa',st=bmSoTo(FS);
 LISTL.bm={sort:'ngay',row:r=>[(r.so||'')+' - '+(r.loai||''),dmy(r.ngay)+' | '+(r.hm||r.vt||''),r.nsl||'','gr']};
 PAP.bm=r=>{const bt=r.loai==='Bê tông'||r.loai==='Vữa';return{title:'BIÊN BẢN LẤY MẪU THÍ NGHIỆM',info:[['Công trình',P().info.ten],['Gói thầu',P().info.goi],['Số biên bản',r.so],['Ngày, giờ',dmy(r.ngay)+(r.gio?', '+r.gio:'')],['Thời tiết',r.tt],['Đơn vị thi công',r.dvtc],['Đơn vị TVGS',r.dvgs],['Loại mẫu',r.loai],['Hạng mục',r.hm],['Vị trí, lý trình',r.vt],['Nguồn gốc',r.nguon],['Mác, loại',r.mac],['Số lượng mẫu',r.nsl],['Độ sụt',bt&&r.sut?r.sut+' cm':''],['Nhiệt độ hỗn hợp',bt&&r.nhiet?r.nhiet+' °C':''],['Kích thước mẫu',bt?r.kt:''],['Ký hiệu mẫu',r.kyhieu],['Phương pháp lấy mẫu',r.ptl],['Bảo dưỡng',bt?r.bd:''],['Tuổi thí nghiệm',bt?bmNgay(r):''],['Nơi gửi thí nghiệm',r.ptn]],sections:[{h:'Ghi chú',t:r.gc}],sign:['Người lấy mẫu (đơn vị thi công)','Người chứng kiến (TVGS)'],names:[r.nlay,r.cd||P().info.gstr||'']}};
 TILES.splice(TILES.findIndex(x=>x[0]==='mau')+1,0,['bm','🧾']);
+
+// ===== 18/12 (đợt 3): thời tiết đơn giản theo tháng, gộp "Bổ sung thí nghiệm", bỏ biên bản lấy mẫu và checklist khỏi trang chủ =====
+// --- Theo dõi thời tiết: mỗi ngày nắng hoặc mưa, xem theo tháng
+const tqDay=r=>r.tt||((r.sang||'').startsWith('Mưa')||(r.chieu||'').startsWith('Mưa')?'Mưa':'Nắng');
+DEF.tq=()=>({ngay:today(),dvtc:P().info.nt||'',tt:'Nắng',gc:'',imgs:[]});
+{const old=FORM.tq;
+ FORM.tq=()=>{let h=old();
+  // thay hai ô sáng, chiều bằng một ô nắng hoặc mưa
+  const a=h.indexOf('<div class="f"><label>Buổi sáng'),b=h.indexOf('<div class="f"><label>Ghi chú');
+  if(a>=0&&b>a)h=h.slice(0,a)+L('Thời tiết trong ngày',CH('tt',['Nắng','Mưa'],1))+h.slice(b);
+  return h}}
+const tqMon=()=>P().ui.tqm||today().slice(0,7);
+function tqCal(){const ym=tqMon(),[Y,M]=ym.split('-').map(Number),days=new Date(Y,M,0).getDate(),first=(new Date(Y,M-1,1).getDay()+6)%7;
+ const rec={};P().tq.forEach(r=>{if((r.ngay||'').slice(0,7)===ym)rec[r.ngay]=r});
+ let nang=0,mua=0;Object.values(rec).forEach(r=>tqDay(r)==='Mưa'?mua++:nang++);
+ let g='';['T2','T3','T4','T5','T6','T7','CN'].forEach(x=>g+=`<div class="mut" style="text-align:center;font-size:12px">${x}</div>`);
+ for(let i=0;i<first;i++)g+='<div></div>';
+ for(let d=1;d<=days;d++){const k=ym+'-'+pad(d),r=rec[k],s=r?tqDay(r):'',ic=s==='Mưa'?'🌧️':s==='Nắng'?'☀️':'',im=r&&r.imgs&&r.imgs.length?' 📷':'';
+  g+=`<div data-a="tqday" data-d="${k}" style="text-align:center;padding:6px 0;border:1px solid #d7dde6;border-radius:8px;background:${s==='Mưa'?'#e3f0fb':s==='Nắng'?'#fff7dd':'#fff'};font-size:13px"><div style="font-weight:600">${d}</div><div style="font-size:18px;line-height:20px">${ic||'&nbsp;'}</div><div style="font-size:10px;height:12px">${im}</div></div>`}
+ return `<div class="card"><div style="display:flex;align-items:center;justify-content:space-between"><button class="s" data-a="tqmon" data-s="-1" style="width:44px">‹</button><b>Tháng ${M}/${Y}</b><button class="s" data-a="tqmon" data-s="1" style="width:44px">›</button></div>
+ <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px">${g}</div>
+ <div style="margin-top:8px"><b>${nang}</b> ngày nắng, <b>${mua}</b> ngày mưa, <b>${days-nang-mua}</b> ngày chưa ghi</div><div class="mut">Bấm vào một ngày để ghi nắng hoặc mưa và đính kèm ảnh chứng minh.</div></div>`}
+ACT.tqmon=t=>{const [Y,M]=tqMon().split('-').map(Number),d=new Date(Y,M-1+(+t.dataset.s),1);P().ui.tqm=d.getFullYear()+'-'+pad(d.getMonth()+1);save();render(true)};
+ACT.tqday=t=>{const k=t.dataset.d,r=P().tq.find(x=>x.ngay===k);if(r)go('tq','f',r.id);else{go('tq','f');FS.ngay=k;render(true)}};
+LISTL.tq={sort:'ngay',top:tqCal,
+ all:()=>{const ym=tqMon(),a=P().tq.filter(r=>(r.ngay||'').slice(0,7)===ym).sort((x,y)=>x.ngay.localeCompare(y.ngay)),m=a.filter(r=>tqDay(r)==='Mưa').length;
+  return{title:'TỔNG HỢP THỜI TIẾT THÁNG '+ym.slice(5)+'/'+ym.slice(0,4),info:[['Công trình',P().info.ten],['Gói thầu',P().info.goi],['Tên nhà thầu',P().info.nt],['Số ngày nắng',String(a.length-m)],['Số ngày mưa',String(m)]],
+  table:{head:['Ngày','Thời tiết','Ghi chú','Ảnh'],w:[1.4,1.2,4,.8],rows:a.map(r=>[dmy(r.ngay),tqDay(r),r.gc||'',(r.imgs&&r.imgs.length)?String(r.imgs.length):''])},sign:['Người ghi','Giám sát'],names:['',P().info.gstr]}},
+ row:r=>[dmy(r.ngay),tqDay(r)+(r.gc?' - '+r.gc.slice(0,40):''),(r.imgs&&r.imgs.length)?r.imgs.length+' ảnh':'',tqDay(r)==='Mưa'?'bad':'ok']};
+PAP.tq=r=>({title:'THEO DÕI THỜI TIẾT',info:[['Công trình',P().info.ten],['Gói thầu',P().info.goi],['Tên nhà thầu',r.dvtc],['Ngày',dmy(r.ngay)],['Thời tiết',tqDay(r)],['Số ảnh',(r.imgs&&r.imgs.length)?String(r.imgs.length):'']],sections:[{h:'Ghi chú',t:r.gc}],sign:['Người ghi','Giám sát'],names:['',P().info.gstr]});
+
+// --- Độ rỗng dư, độ chặt bê tông nhựa (mẫu khoan)
+TITLE.bt='Độ rỗng dư, độ chặt BTN';
+const BTL=['BTNC 9,5','BTNC 12,5','BTNC 16','BTNC 19','BTNC 25'];
+const btRow=()=>({ky:'',mk:'',mbh:'',mn:'',h:''});
+DEF.bt=()=>({ngay:today(),dvtc:P().info.nt||'',dvgs:P().info.tvgs||'',vt:'',loai:'BTNC 12,5',lop:'Lớp trên',day:'',g0:'',gmm:'',rows:[btRow(),btRow(),btRow()],gc:''});
+function btCalc(r){const g0=n(r.g0),gm=n(r.gmm),dd=n(r.day);const rows=r.rows.map(x=>{const mk=n(x.mk),mb=n(x.mbh),mn=n(x.mn),h=n(x.h);let g=null;if(mk!=null&&mb!=null&&mn!=null&&mb>mn)g=mk/(mb-mn);
+  return{g,K:g!=null&&g0>0?g/g0:null,Va:g!=null&&gm>0?(1-g/gm)*100:null,h}});
+ const ok=rows.filter(x=>x.g!=null);const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+ const gt=avg(ok.map(x=>x.g)),K=gt!=null&&g0>0?gt/g0:null,Va=gt!=null&&gm>0?(1-gt/gm)*100:null,ht=avg(rows.filter(x=>x.h!=null).map(x=>x.h));
+ const vmin=r.lop==='Lớp trên'?4:3,vmax=6;let vk=null,vv=null,vh=null,note='';
+ if(K!=null)vk=K>=0.98-1e-9;
+ if(Va!=null){vv=Va>=vmin-1e-9&&Va<=vmax+1e-9;if(!vv&&Va>vmax&&Va<=7&&K!=null&&K>=0.99){vv=true;note='Rỗng dư trên 6% đến 7%: chỉ chấp nhận khi hỗn hợp thiết kế có rỗng dư 5 đến 6% và K không nhỏ hơn 0,99 (mục 9.6.5).'}}
+ let dev=null;if(ht!=null&&dd>0){dev=(ht-dd)/dd*100;vh=Math.abs(dev)<=(r.lop==='Lớp trên'?5:8)+1e-9}
+ const all=[vk,vv,vh].filter(x=>x!=null);return{rows,gt,K,Va,ht,dev,vk,vv,vh,vmin,vmax,note,kl:all.length?(all.every(Boolean)?'Đạt':'Không đạt'):''}}
+FORM.bt=()=>DVF(1)+L('Ngày lấy mẫu khoan',I('ngay','','date'))+L('Vị trí, lý trình',I('vt','VD: Km0+200 làn phải'))+L('Loại bê tông nhựa',CH('loai',BTL,1))+L('Lớp',CH('lop',['Lớp trên','Lớp dưới'],1))
+ +`<div class="g2">${L('Khối lượng thể tích mẫu Marshall tại trạm trộn γ0 (g/cm³)',N('g0','VD: 2.385'))}${L('Tỷ trọng lớn nhất của hỗn hợp Gmm (g/cm³)',N('gmm','VD: 2.489'))}</div>`+L('Chiều dày thiết kế (cm)',N('day','VD: 5'))
+ +`<div class="f"><label>Mẫu khoan (tổ 3 mẫu). Cân khô ngoài không khí, cân bão hòa mặt khô, cân trong nước (g).</label><div class="wrap"><table><tr><th>Ký hiệu</th><th>Khô (g)</th><th>BHMK (g)</th><th>Trong nước (g)</th><th>Dày (cm)</th><th>γ (g/cm³)</th><th>K</th><th>Rỗng dư %</th></tr>${FS.rows.map((r,i)=>`<tr><td>${RI('rows',i,'ky','',0,'style="min-width:60px"')}</td><td>${RI('rows',i,'mk','',1,'style="min-width:70px"')}</td><td>${RI('rows',i,'mbh','',1,'style="min-width:70px"')}</td><td>${RI('rows',i,'mn','',1,'style="min-width:70px"')}</td><td>${RI('rows',i,'h','',1,'style="min-width:56px"')}</td><td class="c" id="bg${i}"></td><td class="c" id="bk${i}"></td><td class="c" id="bv${i}"></td></tr>`).join('')}</table></div><div class="bar"><button class="s" data-a="btadd">+ Thêm mẫu</button><button class="s" data-a="btdel">Bớt dòng cuối</button></div></div><div class="calc" id="btsum"></div>`+L('Ghi chú',T('gc','',2));
+ACT.btadd=()=>{FS.rows.push(btRow());render(true)};ACT.btdel=()=>{if(FS.rows.length>1)FS.rows.pop();render(true)};
+const yn=v=>v==null?'':v?'Đạt':'Không đạt';
+OC.bt=()=>{const c=btCalc(FS);c.rows.forEach((o,i)=>{const a=$('bg'+i),b=$('bk'+i),d=$('bv'+i);if(a)a.textContent=o.g==null?'':fx(o.g,3);if(b)b.textContent=o.K==null?'':fx(o.K,3);if(d)d.textContent=o.Va==null?'':fx(o.Va,1)});
+ let s='';if(c.gt!=null)s+='γ trung bình = '+fx(c.gt,3)+' g/cm³\n';if(c.K!=null)s+='Độ chặt K = '+fx(c.K,3)+' (yêu cầu không nhỏ hơn 0,98)  '+yn(c.vk)+'\n';if(c.Va!=null)s+='Độ rỗng dư = '+fx(c.Va,1)+'% (yêu cầu '+c.vmin+' đến '+c.vmax+'%)  '+yn(c.vv)+'\n';if(c.dev!=null)s+='Chiều dày TB = '+fx(c.ht,1)+' cm, lệch '+(c.dev>0?'+':'')+fx(c.dev,1)+'% (cho phép ±'+(FS.lop==='Lớp trên'?5:8)+'%)  '+yn(c.vh)+'\n';if(c.note)s+=c.note;if(c.kl)s+='\nKết luận: '+c.kl;const e=$('btsum');if(e)e.innerText=s};
+LISTL.bt={sort:'ngay',row:r=>{const c=btCalc(r);return[(r.vt||'Chưa ghi vị trí')+' - '+(r.loai||''),dmy(r.ngay)+(c.K!=null?' | K '+fx(c.K,3):''),c.kl,c.kl==='Đạt'?'ok':c.kl?'bad':'gr']}};
+PAP.bt=r=>{const c=btCalc(r);return{title:'KIỂM TRA ĐỘ CHẶT, ĐỘ RỖNG DƯ BÊ TÔNG NHỰA (MẪU KHOAN)',info:[['Công trình',P().info.ten],['Đơn vị thi công',r.dvtc],['Đơn vị TVGS',r.dvgs],['Ngày lấy mẫu',dmy(r.ngay)],['Vị trí, lý trình',r.vt],['Loại, lớp',r.loai+', '+r.lop],['γ0 mẫu Marshall',r.g0?r.g0+' g/cm³':''],['Tỷ trọng lớn nhất Gmm',r.gmm?r.gmm+' g/cm³':''],['Chiều dày thiết kế',r.day?r.day+' cm':'']],
+ table:{head:['Ký hiệu','Khô (g)','BHMK (g)','Trong nước (g)','Dày (cm)','γ (g/cm³)','K','Rỗng dư (%)'],w:[1.2,1.1,1.1,1.2,1,1.1,.9,1.1],rows:r.rows.filter(x=>x.ky||x.mk).map((x,i)=>{const o=c.rows[r.rows.indexOf(x)];return[x.ky,x.mk,x.mbh,x.mn,x.h,o.g==null?'':fx(o.g,3),o.K==null?'':fx(o.K,3),o.Va==null?'':fx(o.Va,1)]}).concat([{span:'Trung bình: γ '+fx(c.gt,3)+' | K '+fx(c.K,3)+' | Rỗng dư '+fx(c.Va,1)+'% | Dày '+fx(c.ht,1)+' cm'}])},
+ sections:[{h:'Đánh giá (TCVN 13567-1:2022)',t:'Độ chặt K '+(c.K!=null?fx(c.K,3)+' '+yn(c.vk):'')+' (yêu cầu không nhỏ hơn 0,98)\nĐộ rỗng dư '+(c.Va!=null?fx(c.Va,1)+'% '+yn(c.vv):'')+' (yêu cầu '+c.vmin+' đến '+c.vmax+'%)'+(c.dev!=null?'\nChiều dày lệch '+fx(c.dev,1)+'% '+yn(c.vh):'')+(c.note?'\n'+c.note:'')+(c.kl?'\nKết luận: '+c.kl:'')},{h:'Ghi chú',t:r.gc}],sign:['Đơn vị thi công','Đơn vị TVGS'],names:['',r.dvgs||P().info.gstr||'']}};
+
+// --- Gamma max (đầm nén) tại phòng thí nghiệm, K95, K98
+TITLE.gm='γ khô lớn nhất, K95, K98';
+const gmRow=()=>({m:'',w:''});
+DEF.gm=()=>({ngay:today(),dvtc:P().info.nt||'',dvgs:P().info.tvgs||'',vt:'',loai:'Đất đắp',pp:'Đầm nén tiêu chuẩn',V:'',rows:[gmRow(),gmRow(),gmRow(),gmRow(),gmRow()],gh:'',gc:''});
+function fit2(p){const m=p.reduce((s,x)=>s+x[0],0)/p.length,s=[0,0,0,0,0],t=[0,0,0];p.forEach(([x0,y])=>{const x=x0-m;for(let i=0;i<5;i++)s[i]+=Math.pow(x,i);t[0]+=y;t[1]+=x*y;t[2]+=x*x*y});
+ const A=[[s[0],s[1],s[2]],[s[1],s[2],s[3]],[s[2],s[3],s[4]]],det=M=>M[0][0]*(M[1][1]*M[2][2]-M[1][2]*M[2][1])-M[0][1]*(M[1][0]*M[2][2]-M[1][2]*M[2][0])+M[0][2]*(M[1][0]*M[2][1]-M[1][1]*M[2][0]),D=det(A);if(Math.abs(D)<1e-12)return null;
+ const sol=k=>{const B=A.map((r,i)=>r.map((v,j)=>j===k?t[i]:v));return det(B)/D},c=sol(0),b=sol(1),a=sol(2);if(!(a<0))return null;const xv=-b/(2*a);return{a,b,c,m,wopt:m+xv,gmax:c+b*xv+a*xv*xv,f:w=>c+b*(w-m)+a*(w-m)*(w-m)}}
+function gmCalc(r){const V=n(r.V);const pts=r.rows.map(x=>{const m=n(x.m),w=n(x.w);if(m==null||w==null||!(V>0))return null;const gw=m/V;return{w,gw,gk:gw/(1+w/100)}});const ok=pts.filter(Boolean);
+ const ft=ok.length>=3?fit2(ok.map(p=>[p.w,p.gk])):null;let msg='';if(ok.length>=3&&!ft)msg='Chưa có điểm cực đại: cần thêm điểm ở hai phía của độ ẩm tốt nhất.';
+ const gmax=ft?ft.gmax:null,gh=n(r.gh);return{pts,ok,ft,gmax,wopt:ft?ft.wopt:null,k95:gmax?gmax*0.95:null,k98:gmax?gmax*0.98:null,K:gmax&&gh>0?gh/gmax*100:null,msg}}
+function gmDraw(g,x,y,w,h,c){const ok=c.ok;g.save();g.fillStyle='#fff';g.fillRect(x,y,w,h);if(!ok.length){g.restore();return}
+ const ws=ok.map(p=>p.w),gs=ok.map(p=>p.gk);let w0=Math.min(...ws)-1,w1=Math.max(...ws)+1,g0=Math.min(...gs),g1=Math.max(...gs,c.gmax||0);const pd=(g1-g0)*.25||.05;g0-=pd;g1+=pd;
+ const L0=x+48,R0=x+w-14,T0=y+14,B0=y+h-34,X=v=>L0+(v-w0)/(w1-w0)*(R0-L0),Y=v=>B0-(v-g0)/(g1-g0)*(B0-T0);
+ g.strokeStyle='#999';g.fillStyle='#444';g.font='11px system-ui,Arial';g.textAlign='center';g.lineWidth=1;g.strokeRect(L0,T0,R0-L0,B0-T0);
+ for(let i=0;i<=4;i++){const v=w0+(w1-w0)*i/4,xx=X(v);g.beginPath();g.moveTo(xx,B0);g.lineTo(xx,B0+4);g.stroke();g.fillText(v.toFixed(1),xx,B0+16)}
+ g.textAlign='right';for(let i=0;i<=4;i++){const v=g0+(g1-g0)*i/4,yy=Y(v);g.beginPath();g.moveTo(L0-4,yy);g.lineTo(L0,yy);g.stroke();g.fillText(v.toFixed(3),L0-6,yy+4)}
+ g.textAlign='center';g.fillText('Độ ẩm (%)',(L0+R0)/2,B0+30);
+ if(c.ft){g.strokeStyle='#1565c0';g.lineWidth=2;g.beginPath();for(let i=0;i<=60;i++){const v=w0+(w1-w0)*i/60,yy=Y(c.ft.f(v));i?g.lineTo(X(v),yy):g.moveTo(X(v),yy)}g.stroke();
+  [[c.gmax,'#2e7d32','γmax'],[c.k98,'#ef6c00','K98'],[c.k95,'#c62828','K95']].forEach(([v,col,t])=>{g.setLineDash([5,4]);g.strokeStyle=col;g.lineWidth=1.2;g.beginPath();g.moveTo(L0,Y(v));g.lineTo(R0,Y(v));g.stroke();g.setLineDash([]);g.fillStyle=col;g.textAlign='left';g.fillText(t+' '+v.toFixed(3),L0+4,Y(v)-3)});
+  g.fillStyle='#2e7d32';g.beginPath();g.arc(X(c.wopt),Y(c.gmax),4,0,7);g.fill()}
+ g.fillStyle='#111';ok.forEach(p=>{g.beginPath();g.arc(X(p.w),Y(p.gk),3.5,0,7);g.fill()});g.restore()}
+FORM.gm=()=>DVF(1)+L('Ngày thí nghiệm',I('ngay','','date'))+L('Vật liệu, nguồn lấy mẫu',I('vt','VD: Đất đồi mỏ ..., lớp K98 nền đường'))+L('Phương pháp',CH('pp',['Đầm nén tiêu chuẩn','Đầm nén cải tiến'],1))+L('Thể tích cối đầm (cm³)',N('V','VD: 944'))
+ +`<div class="f"><label>Mỗi điểm một độ ẩm. Khối lượng đất ẩm trong cối (g) và độ ẩm (%). Nên 5 điểm, có điểm khô hơn và ướt hơn độ ẩm tốt nhất.</label><div class="wrap"><table><tr><th>Điểm</th><th>Đất ẩm trong cối (g)</th><th>Độ ẩm w (%)</th><th>γ ướt</th><th>γ khô</th></tr>${FS.rows.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${RI('rows',i,'m','',1)}</td><td>${RI('rows',i,'w','',1)}</td><td class="c" id="gw${i}"></td><td class="c" id="gk${i}"></td></tr>`).join('')}</table></div><div class="bar"><button class="s" data-a="gmadd">+ Thêm điểm</button><button class="s" data-a="gmdel">Bớt dòng cuối</button></div></div>`
+ +`<div class="calc" id="gmsum"></div><canvas id="gmcv" width="700" height="360" style="width:100%;border:1px solid #d7dde6;border-radius:8px;background:#fff"></canvas>`+L('γ khô hiện trường để so (g/cm³), nếu có',N('gh','VD: 1.768'))+L('Ghi chú',T('gc','',2));
+ACT.gmadd=()=>{FS.rows.push(gmRow());render(true)};ACT.gmdel=()=>{if(FS.rows.length>3)FS.rows.pop();render(true)};
+OC.gm=()=>{const c=gmCalc(FS);c.pts.forEach((p,i)=>{const a=$('gw'+i),b=$('gk'+i);if(a)a.textContent=p?fx(p.gw,3):'';if(b)b.textContent=p?fx(p.gk,3):''});
+ let s='';if(c.ft){s='Độ ẩm tốt nhất Wopt = '+fx(c.wopt,1)+'%\nγ khô lớn nhất = '+fx(c.gmax,3)+' g/cm³\nK95: γ khô không nhỏ hơn '+fx(c.k95,3)+'\nK98: γ khô không nhỏ hơn '+fx(c.k98,3)+(c.K!=null?'\nHiện trường: K = '+fx(c.K,1)+'%':'')}else s=c.msg||'';const e=$('gmsum');if(e)e.innerText=s;
+ const cv=$('gmcv');if(cv){const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);gmDraw(g,0,0,cv.width,cv.height,c)}};
+LISTL.gm={sort:'ngay',row:r=>{const c=gmCalc(r);return[(r.vt||'Chưa ghi vật liệu'),dmy(r.ngay)+' | '+(r.pp||''),c.gmax!=null?'γmax '+fx(c.gmax,3):'',c.gmax!=null?'ok':'gr']}};
+PAP.gm=r=>{const c=gmCalc(r);return{title:'THÍ NGHIỆM ĐẦM NÉN, XÁC ĐỊNH γ KHÔ LỚN NHẤT (K95, K98)',info:[['Công trình',P().info.ten],['Đơn vị thi công',r.dvtc],['Đơn vị TVGS',r.dvgs],['Ngày thí nghiệm',dmy(r.ngay)],['Vật liệu',r.vt],['Phương pháp',r.pp],['Thể tích cối',r.V?r.V+' cm³':''],['Độ ẩm tốt nhất Wopt',c.ft?fx(c.wopt,1)+' %':''],['γ khô lớn nhất',c.ft?fx(c.gmax,3)+' g/cm³':''],['K95 yêu cầu γ khô',c.ft?'không nhỏ hơn '+fx(c.k95,3)+' g/cm³':''],['K98 yêu cầu γ khô',c.ft?'không nhỏ hơn '+fx(c.k98,3)+' g/cm³':'']],
+ table:{head:['Điểm','Đất ẩm (g)','Độ ẩm (%)','γ ướt (g/cm³)','γ khô (g/cm³)'],w:[.8,1.4,1.2,1.4,1.4],rows:r.rows.map((x,i)=>({x,p:c.pts[i]})).filter(z=>z.p).map(({x,p},i)=>[String(i+1),x.m,x.w,fx(p.gw,3),fx(p.gk,3)])},
+ chart:{h:300,draw:(g,x,y,w,h)=>gmDraw(g,x,y,w,h,c)},sections:[{h:'Ghi chú',t:r.gc}],sign:['Đơn vị thi công','Đơn vị TVGS'],names:['',r.dvgs||P().info.gstr||'']}};
+
+// --- Gộp: "Bổ sung thí nghiệm"
+TITLE.bs='Bổ sung thí nghiệm';
+function bsH(){const it=[['ha','📉','Thành phần hạt CPĐD, BTNC','Nhập số cân từng sàng, vẽ đường cấp phối so với giới hạn tiêu chuẩn'],['k','🧪','Sổ K rót cát (độ chặt)','Đo độ chặt K hiện trường bằng phương pháp rót cát'],['bt','🛣️','Độ rỗng dư, độ chặt bê tông nhựa','Mẫu khoan: tính γ, K, độ rỗng dư, chiều dày'],['gm','⚖️','γ khô lớn nhất, K95, K98','Thí nghiệm đầm nén trong phòng: Wopt, γmax, vẽ đường cong']];
+ return '<div class="card mut">Các thí nghiệm bổ sung và kiểm tra độ chặt. Bấm vào từng mục.</div>'+it.map(([m,e,t,s])=>`<div class="li" data-a="mod" data-m="${m}"><div class="i"><b>${e} ${t}</b><small>${s}</small></div></div>`).join('')}
+{const ob=$('back').onclick;$('back').onclick=()=>{if(['ha','k','bt','gm'].includes(V.m)&&!V.sub)go('bs');else ob()}}
+{const hide=['bm','ck','k'];const i=TILES.findIndex(x=>x[0]==='ha');for(let j=TILES.length-1;j>=0;j--){if(hide.includes(TILES[j][0])||TILES[j][0]==='ha')TILES.splice(j,1)}TILES.splice(Math.min(i<0?TILES.length:i,TILES.length),0,['bs','🧪'])}
 
 // Khởi động
 render();
