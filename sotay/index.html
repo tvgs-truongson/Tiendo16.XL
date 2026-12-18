@@ -82,7 +82,7 @@ details>div{padding:10px}
 </style>
 </head>
 <body>
-<header><button id="back" style="display:none">‹</button><h1 id="ttl">Sổ tay giám sát</h1><span id="sp"></span></header>
+<header id="hd"><button id="back" style="display:none">‹</button><h1 id="ttl">Sổ tay giám sát</h1><span id="sp"></span></header>
 <main id="app"></main>
 <div id="ov"><div class="bar" style="position:sticky;top:0;background:#000;padding:6px 0;margin:0 0 8px"><button id="ovs">Gửi ảnh</button><button id="ovc" class="s">Chép chữ</button><button id="ovx" class="s">Đóng</button></div><div id="ovi"></div><textarea id="ovt" readonly style="display:none;height:140px;font:11px monospace"></textarea></div>
 
@@ -180,7 +180,7 @@ $('ovc').onclick=()=>{const t=$('ovt');t.style.display='block';t.value=OV.text;t
 // ===== Khung ứng dụng =====
 let V={m:'home'},FS={};
 const ACT={},FORM={},DEF={},OC={},LISTL={},PAP={},VAL={};
-const TITLE={nk:'Nhật ký giám sát',nt:'Nghiệm thu công việc',cd:'Sổ đo cao độ',mau:'Mẫu bê tông, vật liệu',mt:'Máy tính hiện trường',tt:'Tồn tại cần khắc phục',kl:'Khối lượng, tiến độ',anh:'Ảnh hiện trường',ck:'Checklist kiểm tra',pj:'Thông tin dự án'};
+const TITLE={nk:'Nhật ký giám sát',nt:'Nghiệm thu công việc',cd:'Sổ đo cao độ',mau:'Mẫu bê tông, vật liệu',mt:'Máy tính hiện trường',tt:'Tồn tại cần khắc phục',kl:'Khối lượng, tiến độ',anh:'Ảnh hiện trường',ck:'Checklist kiểm tra',k:'Sổ K rót cát (độ chặt)',pj:'Thông tin dự án'};
 function go(m,sub,arg){V={m,sub:sub||null,arg:arg||null};
  if(sub==='f'){FS=arg?clone(P()[m].find(x=>x.id===arg)||DEF[m]()):DEF[m]();V.oc=OC[m]}
  render(false)}
@@ -190,7 +190,7 @@ function render(keep){
  const y=keep?scrollY:0,m=V.m;let h='';
  $('back').style.display=m==='home'?'none':'';$('sp').style.display=m==='home'?'none':'';
  $('ttl').textContent=m==='home'?'Sổ tay giám sát':(TITLE[m]||'');
- if(m==='home')h=homeH();else if(m==='pj')h=pjH();else if(m==='mt')h=mtH();else if(m==='anh'&&V.sub!=='f')h=anhH();
+ if(m==='home')h=homeH();else if(m==='pj')h=pjH();else if(m==='mt')h=mtH();else if(m==='k')h=kH();else if(m==='anh'&&V.sub!=='f')h=anhH();
  else if(V.sub==='f')h=FORM[m]()+formBar(m);else h=listH(m);
  app.innerHTML=h;afterRender();window.scrollTo(0,y);
 }
@@ -234,18 +234,24 @@ ACT.open=t=>go(V.m,'f',t.dataset.id);
 ACT.expall=()=>{const sp=LISTL[V.m].all();showOv([paper(sp)],specText(sp),TITLE[V.m].replace(/[ ,]+/g,'-').toLowerCase())};
 
 // ===== Trang chủ =====
-const TILES=[['nk','📒'],['nt','✅'],['cd','📐'],['mau','🧱'],['mt','🧮'],['tt','⚠️'],['kl','📊'],['anh','📷'],['ck','☑️']];
+const TILES=[['nk','📒'],['nt','✅'],['cd','📐'],['mau','🧱'],['mt','🧮'],['tt','⚠️'],['kl','📊'],['anh','📷'],['ck','☑️'],['k','🧪']];
 function badge(m){
  if(m==='tt'){const c=P().tt.filter(x=>x.st!=='Đã nghiệm thu'&&x.han&&x.han<today()).length;return c?'<i>'+c+' quá hạn</i>':''}
  if(m==='mau'){const c=mauDue().length;return c?'<i>'+c+' đến hạn</i>':''}
  return '';
+}
+function kH(){
+ try{let s=JSON.parse(localStorage.getItem('krc_so_v3'));if(!s||!s.cols)s={h:{pp:'Rót cát - 22TCN 346:06',ngay:today()},cols:[{}]};
+  s.h=s.h||{};if(!s.h.ct&&P().info.ten)s.h.ct=P().info.ten;if(!s.h.s1&&P().info.gstr)s.h.s1=P().info.gstr;
+  localStorage.setItem('krc_so_v3',JSON.stringify(s))}catch(e){}
+ return `<iframe id="kfr" src="../krotcat/index.html" style="position:fixed;left:0;right:0;bottom:0;width:100%;border:0;background:#f2f4f7;top:${$('hd').offsetHeight}px;height:calc(100% - ${$('hd').offsetHeight}px)"></iframe>`;
 }
 function homeH(){
  const p=P().info,ids=Object.keys(DB.projs);
  let h=`<div class="card"><h2>Dự án đang làm</h2><b style="font-size:17px">${esc(p.ten||'Chưa đặt tên')}</b><div class="mut">${esc(p.goi)}</div>
  <div class="g2" style="margin-top:8px"><select id="pjs">${ids.map(i=>`<option value="${i}"${i===DB.cur?' selected':''}>${esc(DB.projs[i].info.ten||'Chưa đặt tên')}</option>`).join('')}</select><button class="s" data-a="pjedit">Sửa thông tin</button></div>
  <button class="s" data-a="pjnew" style="width:100%;margin-top:6px">+ Thêm dự án</button></div><div class="grid">`;
- TILES.forEach(([m,e])=>h+=`<div class="tile" data-a="mod" data-m="${m}"><b>${e}</b>${TITLE[m]}${badge(m)}</div>`);
+ TILES.forEach(([m,e])=>h+=`<div class="tile" data-a="mod" data-m="${m}"${m==='k'?' style="grid-column:1/4"':''}><b>${e}</b>${TITLE[m]}${badge(m)}</div>`);
  h+=`</div><div class="card" style="margin-top:10px"><h2>Sao lưu dữ liệu</h2><div class="bar"><button class="s" data-a="bk">Sao lưu (gửi file)</button><button class="s" data-a="rs">Khôi phục</button></div>
  <input type="file" id="rsf" accept=".json,application/json" style="display:none"><div class="mut">Sao lưu gồm toàn bộ chữ và số liệu. Ảnh nằm trong máy, không nằm trong file sao lưu.</div></div>`;
  return h;
@@ -372,7 +378,7 @@ function mtH(){
  <details><summary>Khối lượng đào đắp theo mặt cắt</summary><div><div class="g3">${f('d1','Diện tích MC1 (m²)')}${f('d2','Diện tích MC2 (m²)')}${f('d3','Khoảng cách (m)')}</div>${o('do_')}<div class="mut">V = (A1 + A2) / 2 × L</div></div></details>
  <details><summary>Độ dốc</summary><div><div class="g2">${f('i1','Chênh cao (m)')}${f('i2','Chiều dài ngang (m)')}</div>${o('io')}</div></details>
  <details><summary>Cường độ nén mẫu bê tông 15×15×15</summary><div>${f('r1','Lực phá hoại (kN)')}${o('ro')}</div></details>
- <details><summary>Độ chặt K nhanh</summary><div><div class="g2">${f('k1','γd thực tế (g/cm³)')}${f('k2','γd max (g/cm³)')}</div>${o('ko')}<a href="../krotcat/index.html" style="display:block;margin-top:8px;padding:11px;background:#0b5ed7;color:#fff;border-radius:9px;text-align:center;text-decoration:none;font-weight:600">Mở sổ K rót cát (đầy đủ)</a></div></details>
+ <details><summary>Độ chặt K nhanh</summary><div><div class="g2">${f('k1','γd thực tế (g/cm³)')}${f('k2','γd max (g/cm³)')}</div>${o('ko')}<button data-a="mod" data-m="k" style="width:100%;margin-top:8px;background:#0b5ed7">Mở sổ K rót cát (đầy đủ)</button></div></details>
  <details><summary>Quy đổi MPa và kgf/cm²</summary><div><div class="g2">${f('q1','MPa')}${f('q2','kgf/cm²')}</div><div class="mut">Nhập một ô, ô kia tự tính. 1 MPa = 10,197 kgf/cm²</div></div></details>`;
 }
 function mtCalc(){
@@ -523,7 +529,7 @@ PAP.ck=r=>({title:'PHIẾU KIỂM TRA: '+r.mau.toUpperCase(),info:[['Công trìn
 
 // Khởi động
 render();
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.register('../krotcat/sw.js',{scope:'../krotcat/'}).catch(()=>{})}
 </script>
 </body>
 </html>
