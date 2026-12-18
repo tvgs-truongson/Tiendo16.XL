@@ -83,8 +83,15 @@ textarea{height:70px}
 </div>
 
 <div class="btns">
-<button id="share">Gửi / chia sẻ kết quả</button>
-<button id="copy" class="s">Chép bảng sang Excel</button>
+<button id="shimg" style="grid-column:1/3">Gửi ảnh sổ kết quả (Zalo, Messenger...)</button>
+<button id="vimg" class="s">Xem / lưu ảnh</button>
+<button id="share" class="s">Gửi dạng chữ</button>
+<button id="copy" class="s" style="grid-column:1/3">Chép bảng sang Excel</button>
+</div>
+<div id="ov" style="display:none;position:fixed;inset:0;background:#000d;z-index:99;overflow:auto;padding:10px">
+<button id="ovx" style="position:sticky;top:0;width:100%;margin-bottom:8px">Đóng</button>
+<div class="mut" style="color:#fff;margin-bottom:6px">Nhấn giữ vào ảnh, chọn Lưu vào Ảnh hoặc Chia sẻ.</div>
+<div id="ovi"></div>
 </div>
 <textarea id="out" readonly style="display:none;height:130px;font:11px monospace;margin:0 8px;width:calc(100% - 16px)"></textarea>
 <div class="hint">Dữ liệu tự lưu trong máy này. Cuối buổi nên chép bảng sang Excel hoặc gửi qua Zalo để khỏi mất.</div>
@@ -126,7 +133,7 @@ const R=[
  ['mw','Khối lượng nước','g','calc'],
  ['mk','Khối lượng đất khô','g','calc'],
  ['W','Độ ẩm','%','calc','key'],
- ['wd','Hoặc nhập thẳng độ ẩm (nếu không sấy)','%','in']
+ ['wd','Độ ẩm nhập thẳng (không sấy)','%','in']
 ];
 const DEC={cd:1,mh:1,V:0,md:1,gw:3,gd:3,K:1,mw:1,mk:1,W:1};
 
@@ -248,6 +255,97 @@ $('share').onclick=()=>{
  const t=summary();
  if(navigator.share){navigator.share({text:t}).catch(()=>{})}
  else{const o=$('out');o.style.display='block';o.value=t;o.select();try{document.execCommand('copy')}catch(e){}}
+};
+
+// ===== Ảnh sổ để chia sẻ =====
+function wrapTxt(g,s,w){const out=[];String(s||'').split('\n').forEach(par=>{let line='';par.split(' ').forEach(wd=>{const tt=line?line+' '+wd:wd;if(g.measureText(tt).width>w&&line){out.push(line);line=wd}else line=tt});out.push(line)});return out}
+function dmy(s){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?m[3]+'/'+m[2]+'/'+m[1]:(s||'')}
+function drawSheet(idx,os){
+ const SC=2,M=30,LW=300,UW=76,CW=165,nc=Math.max(idx.length,2);
+ const W=M*2+LW+UW+CW*nc,RH=34,FONT='system-ui,Arial,sans-serif';
+ const cv=document.createElement('canvas');
+ const g0=cv.getContext('2d');
+ // đo chiều cao trước
+ cv.width=W*SC;cv.height=4000*SC;g0.scale(SC,SC);g0.font='15px '+FONT;
+ const info=[['Đơn vị yêu cầu','dv'],['Công trình','ct'],['Hạng mục','hm'],['Đối tượng thí nghiệm','dt'],['Phương pháp TN',null],['Ngày thí nghiệm',null]];
+ const noteL=S.h.note?wrapTxt(g0,'Ghi chú: '+S.h.note,W-2*M):[];
+ const H=M+40+info.length*26+12+RH*(R.length+1)+16+noteL.length*22+(noteL.length?10:0)+150+M;
+ cv.width=W*SC;cv.height=H*SC;
+ const g=cv.getContext('2d');g.scale(SC,SC);
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#111';g.textBaseline='middle';
+ let y=M+14;
+ g.font='bold 22px '+FONT;g.textAlign='center';g.fillText('SỔ GHI KẾT QUẢ KIỂM TRA ĐỘ CHẶT HIỆN TRƯỜNG',W/2,y);y+=34;
+ g.textAlign='left';g.font='15px '+FONT;
+ info.forEach(([a,k],i)=>{
+  const v=k?S.h[k]:(i===4?(S.h.pp||''):dmy(S.h.ngay));
+  g.fillStyle='#444';g.fillText(a+':',M,y);g.fillStyle='#111';g.font='bold 15px '+FONT;g.fillText(v||'',M+170,y);g.font='15px '+FONT;y+=26;
+ });
+ y+=2;
+ const x0=M,ty=y;
+ const colX=i=>x0+LW+UW+CW*i;
+ const rows=[['HEAD']].concat(R);
+ rows.forEach((r,ri)=>{
+  const top=ty+ri*RH;
+  g.strokeStyle='#333';g.lineWidth=1;
+  if(r[0]==='HEAD'){
+   g.fillStyle='#e6edf8';g.fillRect(x0,top,W-2*M,RH);
+   g.fillStyle='#111';g.font='bold 15px '+FONT;g.textAlign='left';g.fillText('Lần thí nghiệm',x0+8,top+RH/2);
+   g.textAlign='center';idx.forEach((gi,i)=>g.fillText(String(gi+1),colX(i)+CW/2,top+RH/2));
+  }else if(r[0]==='SEC'){
+   g.fillStyle='#e6edf8';g.fillRect(x0,top,W-2*M,RH);
+   g.fillStyle='#0b5ed7';g.font='bold 15px '+FONT;g.textAlign='center';g.fillText(r[1],x0+(W-2*M)/2,top+RH/2);
+  }else{
+   const [k,lab,u,tp,key]=r;
+   g.fillStyle='#111';g.font=(key?'bold ':'')+'15px '+FONT;g.textAlign='left';g.fillText(lab.length>34?lab.slice(0,33)+'…':lab,x0+8,top+RH/2);
+   g.textAlign='center';g.fillStyle='#555';g.font='13px '+FONT;g.fillText(u,x0+LW+UW/2,top+RH/2);
+   idx.forEach((gi,i)=>{
+    const c=S.cols[gi],o=os[gi];let v=tp==='calc'?(k==='res'?(o.res||''):fmt(o[k],DEC[k])):(c[k]??'');
+    if(k==='res'&&o.res){g.fillStyle=o.res==='ĐẠT'?'#0a8a3a':'#c62828';g.fillRect(colX(i),top,CW,RH);g.fillStyle='#fff'}else g.fillStyle='#111';
+    g.font=((key||tp==='calc')?'bold ':'')+'16px '+FONT;g.textAlign='center';g.fillText(String(v),colX(i)+CW/2,top+RH/2);
+   });
+  }
+  g.strokeStyle='#333';g.beginPath();g.moveTo(x0,top+RH);g.lineTo(W-M,top+RH);g.stroke();
+ });
+ const hh=RH*rows.length;
+ g.beginPath();g.moveTo(x0,ty);g.lineTo(W-M,ty);g.stroke();
+ [0,LW,LW+UW].forEach(dx=>{g.beginPath();g.moveTo(x0+dx,ty);g.lineTo(x0+dx,ty+hh);g.stroke()});
+ for(let i=0;i<=nc;i++){g.beginPath();g.moveTo(colX(i),ty);g.lineTo(colX(i),ty+hh);g.stroke()}
+ y=ty+hh+20;
+ g.textAlign='left';g.fillStyle='#111';g.font='15px '+FONT;
+ noteL.forEach(l=>{g.fillText(l,M,y);y+=22});
+ y+=(noteL.length?10:0)+10;
+ const sw=(W-2*M)/3;
+ [['TƯ VẤN GIÁM SÁT',S.h.s1],['ĐƠN VỊ THÍ NGHIỆM',S.h.s2],['ĐƠN VỊ THI CÔNG',S.h.s3]].forEach(([a,b],i)=>{
+  g.textAlign='center';g.font='bold 15px '+FONT;g.fillStyle='#111';g.fillText(a,M+sw*i+sw/2,y);
+  g.font='15px '+FONT;g.fillText(b||'',M+sw*i+sw/2,y+105);
+ });
+ return cv;
+}
+function sheets(){
+ const os=computeAll(),out=[];
+ for(let i=0;i<S.cols.length;i+=4){
+  const idx=[];for(let j=i;j<Math.min(i+4,S.cols.length);j++)idx.push(j);
+  out.push(drawSheet(idx,os));
+ }
+ return out;
+}
+function toFile(cv,i){
+ const b=atob(cv.toDataURL('image/png').split(',')[1]),a=new Uint8Array(b.length);
+ for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);
+ return new File([a],'so-do-chat-K-'+(S.h.ngay||'')+'-'+(i+1)+'.png',{type:'image/png'});
+}
+function showImgs(cvs){
+ const box=$('ovi');box.innerHTML='';
+ cvs.forEach(cv=>{const im=new Image();im.src=cv.toDataURL('image/png');im.style.cssText='width:100%;background:#fff;margin-bottom:10px;border-radius:6px';box.appendChild(im)});
+ $('ov').style.display='block';
+}
+$('ovx').onclick=()=>$('ov').style.display='none';
+$('vimg').onclick=()=>showImgs(sheets());
+$('shimg').onclick=()=>{
+ const cvs=sheets(),files=cvs.map(toFile);
+ if(navigator.canShare&&navigator.canShare({files})){
+  navigator.share({files,title:'Kết quả kiểm tra độ chặt K'}).catch(()=>{});
+ }else showImgs(cvs);
 };
 build();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
