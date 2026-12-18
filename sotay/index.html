@@ -103,7 +103,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const KEY='sotay_gs_v1';
 function newProj(name){return{info:{ten:name,goi:'',cdt:'',nt:'',tvgs:'',gstr:'',nguoi:''},nk:[],nt:[],cd:[],mau:[],tt:[],kl:[],anh:[],ck:[],ui:{}}}
 let DB=(()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.projs)return s}catch(e){}const id=uid();return{cur:id,projs:{[id]:newProj('Công trình 1')}}})();
-const P=()=>{const p=DB.projs[DB.cur];if(!p.ha)p.ha=[];if(!p.tq)p.tq=[];return p};
+const P=()=>{const p=DB.projs[DB.cur];if(!p.ha)p.ha=[];if(!p.tq)p.tq=[];if(!p.bm)p.bm=[];return p};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){alert('Không lưu được: bộ nhớ đầy hoặc bị chặn.')}}
 function saveRec(m,r){const a=P()[m],i=a.findIndex(x=>x.id===r.id);if(i>=0)a[i]=r;else a.push(r);save()}
 function delRec(m,id){P()[m]=P()[m].filter(x=>x.id!==id);save()}
@@ -194,7 +194,7 @@ function render(keep){
  const y=keep?scrollY:0,m=V.m;let h='';
  $('back').style.display=m==='home'?'none':'';$('sp').style.display=m==='home'?'none':'';
  $('ttl').textContent=m==='home'?'Sổ tay giám sát':(TITLE[m]||'');
- if(m==='home')h=homeH();else if(m==='pj')h=pjH();else if(m==='mt')h=mtH();else if(m==='k')h=kH();else if(m==='cp')h=cpH();else if(m==='tc')h=tcH();else if(m==='anh'&&V.sub!=='f')h=anhH();
+ if(m==='home')h=homeH();else if(m==='pj')h=pjH();else if(m==='mt')h=mtH();else if(m==='k')h=kH();else if(m==='cp')h=cpH();else if(m==='tc')h=tcH();else if(m==='qt')h=qtH();else if(m==='anh'&&V.sub!=='f')h=anhH();
  else if(V.sub==='f')h=FORM[m]()+formBar(m);else h=listH(m);
  app.innerHTML=h;afterRender();window.scrollTo(0,y);
 }
@@ -830,22 +830,178 @@ PAP.cd=r=>{if(r.v!==2)return CD_OLD.PAP(r);
 TITLE.tq='Theo dõi thời tiết';
 TILES.splice(1,0,['tq','🌦️']);
 const TQW=['Nắng','Mưa nhỏ','Mưa to','Râm mát'];
-DEF.tq=()=>({ngay:today(),sang:'Nắng',chieu:'Nắng',gc:'',imgs:[]});
-FORM.tq=()=>L('Ngày tháng năm',I('ngay','','date'))+L('Buổi sáng',CH('sang',TQW,1))+L('Buổi chiều',CH('chieu',TQW,1))
+DEF.tq=()=>({ngay:today(),dvtc:P().info.nt||'',sang:'Nắng',chieu:'Nắng',gc:'',imgs:[]});
+FORM.tq=()=>L('Ngày tháng năm',I('ngay','','date'))+DVF(0).replace('Đơn vị thi công','Tên nhà thầu')+L('Buổi sáng',CH('sang',TQW,1))+L('Buổi chiều',CH('chieu',TQW,1))
  +L('Ghi chú (mưa từ giờ nào đến giờ nào, ảnh hưởng thi công)',T('gc','VD: Mưa to từ 14h đến 16h, dừng đổ bê tông',3))
  +`<div class="f"><label>Hình ảnh (${(FS.imgs||[]).length})</label><div class="ph">${(FS.imgs||[]).map(id=>`<div><img data-t="t${id}"><span data-a="tqrm" data-id="${id}" style="background:#c62828;color:#fff">Xóa ảnh</span></div>`).join('')}</div>
- <input type="file" id="tqf" accept="image/*" multiple style="display:none"><button data-a="tqpick" style="width:100%;margin-top:8px">📷 Chụp hoặc chọn ảnh</button><div class="mut" id="tqmsg"></div></div>`;
+ <input type="file" id="tqc" accept="image/*" capture="environment" style="display:none"><input type="file" id="tqf" accept="image/*" multiple style="display:none">
+ <div class="g2" style="margin-top:8px"><button data-a="tqcam">📷 Chụp ảnh</button><button class="s" data-a="tqpick">🖼️ Chọn từ máy</button></div>
+ <button class="s" data-a="tqgal" style="width:100%;margin-top:6px">Lấy từ mục Ảnh hiện trường${V.tqg?' (đóng)':''}</button><div class="mut" id="tqmsg"></div>
+ ${V.tqg?(P().anh.length?`<div class="ph">${P().anh.slice().sort((x,y)=>y.ts-x.ts).map(r=>`<div class="${V.tqs&&V.tqs.has(r.id)?'sel':''}" data-a="tqsel" data-id="${r.id}"><img data-t="t${r.id}"><span>${esc(r.nd||r.hm||'')}</span></div>`).join('')}</div><button data-a="tqadd" style="width:100%;margin-top:6px">Thêm ${V.tqs?V.tqs.size:0} ảnh đã chọn</button>`:'<div class="mut">Mục Ảnh hiện trường chưa có ảnh.</div>'):''}</div>`;
+ACT.tqcam=()=>$('tqc').click();
 ACT.tqpick=()=>$('tqf').click();
+ACT.tqgal=()=>{V.tqg=!V.tqg;V.tqs=new Set();render(true)};
+ACT.tqsel=t=>{V.tqs=V.tqs||new Set();const id=t.dataset.id;V.tqs.has(id)?V.tqs.delete(id):V.tqs.add(id);render(true)};
+ACT.tqadd=async()=>{const ids=[...(V.tqs||[])];for(const id of ids){const f=await idb.get('f'+id),th=await idb.get('t'+id);if(!f)continue;const nid=uid();await idb.put('f'+nid,f);await idb.put('t'+nid,th||f);FS.imgs.push(nid)}V.tqg=false;V.tqs=null;render(true)};
 ACT.tqrm=t=>{const id=t.dataset.id;FS.imgs=FS.imgs.filter(x=>x!==id);idb.del('f'+id);idb.del('t'+id);render(true)};
-app.addEventListener('change',async e=>{if(e.target.id!=='tqf')return;const fs=[...e.target.files],m=$('tqmsg');
- for(let i=0;i<fs.length;i++){m.textContent='Đang lưu ảnh '+(i+1)+'/'+fs.length+'...';try{FS.imgs.push(await storeImg(fs[i]))}catch(x){alert('Không lưu được ảnh. Hãy mở app từ biểu tượng đã cài, không mở trong chế độ riêng tư.');break}}
- render(true)});
+app.addEventListener('change',async e=>{if(e.target.id!=='tqf'&&e.target.id!=='tqc')return;const fs=[...e.target.files],m=$('tqmsg');
+ for(let i=0;i<fs.length;i++){if(m)m.textContent='Đang lưu ảnh '+(i+1)+'/'+fs.length+'...';try{FS.imgs.push(await storeImg(fs[i]))}catch(x){alert('Không lưu được ảnh: '+((x&&x.message)||x||'')+'. Hãy mở app từ biểu tượng đã cài trên màn hình, không mở trong tab riêng tư.');break}}
+ e.target.value='';render(true)});
 {const o=delRec;delRec=(m,id)=>{if(m==='tq'){const r=P().tq.find(x=>x.id===id);(r&&r.imgs||[]).forEach(i=>{idb.del('f'+i);idb.del('t'+i)})}o(m,id)}}
 const tqTag=v=>v==='Mưa to'?'bad':v==='Mưa nhỏ'?'wa':'ok';
 LISTL.tq={sort:'ngay',row:r=>[dmy(r.ngay),'Sáng: '+(r.sang||'-')+' | Chiều: '+(r.chieu||'-'),(r.imgs&&r.imgs.length)?r.imgs.length+' ảnh':'',(r.sang==='Mưa to'||r.chieu==='Mưa to')?'bad':(r.sang==='Mưa nhỏ'||r.chieu==='Mưa nhỏ')?'wa':'ok'],
  top:()=>{const ym=today().slice(0,7),a=P().tq.filter(r=>(r.ngay||'').slice(0,7)===ym);let b=0,c=0,d=0;a.forEach(r=>[r.sang,r.chieu].forEach(v=>{if(v==='Mưa nhỏ')b++;if(v==='Mưa to')c++}));a.forEach(r=>{if([r.sang,r.chieu].some(v=>v==='Mưa nhỏ'||v==='Mưa to'))d++});
   return `<div class="card"><b>Tháng này</b><div class="mut">Đã ghi ${a.length} ngày. Số ngày có mưa: ${d}. Buổi mưa nhỏ: ${b}, buổi mưa to: ${c}.</div></div>`}};
-PAP.tq=r=>({title:'THEO DÕI THỜI TIẾT',info:[['Công trình',P().info.ten],['Gói thầu',P().info.goi],['Ngày',dmy(r.ngay)],['Buổi sáng',r.sang],['Buổi chiều',r.chieu],['Số ảnh',(r.imgs&&r.imgs.length)?String(r.imgs.length):'']],sections:[{h:'Ghi chú',t:r.gc}],sign:['Người ghi','Giám sát'],names:['',P().info.gstr]});
+PAP.tq=r=>({title:'THEO DÕI THỜI TIẾT',info:[['Công trình',P().info.ten],['Gói thầu',P().info.goi],['Tên nhà thầu',r.dvtc],['Ngày',dmy(r.ngay)],['Buổi sáng',r.sang],['Buổi chiều',r.chieu],['Số ảnh',(r.imgs&&r.imgs.length)?String(r.imgs.length):'']],sections:[{h:'Ghi chú',t:r.gc}],sign:['Người ghi','Giám sát'],names:['',P().info.gstr]});
+
+// ===== Quy trình thí nghiệm, lấy mẫu theo từng công tác =====
+TITLE.qt='Quy trình thí nghiệm';
+const QTD=[
+{id:'nen',ten:'Nền đường đắp K95, K98',sub:'TCVN 9436:2012 - Nền đường ô tô, thi công và nghiệm thu. K95 và K98 chỉ khác yêu cầu độ chặt, trình tự thí nghiệm như nhau.',st:[
+ {g:'A. Vật liệu đất đắp, trước khi thi công',r:[
+  ['Thí nghiệm đất tại mỏ hoặc nền đào lấy đắp: độ ẩm, giới hạn chảy, chỉ số dẻo, đầm nén tiêu chuẩn (độ ẩm tốt nhất Wo, γ khô lớn nhất), CBR, trương nở','Tối thiểu 2 vị trí cho mỗi loại đất, mỗi đoạn (mỏ). Mỗi chỉ tiêu là trung bình của 3 mẫu','Có đủ Wo, γkmax làm gốc tính K. CBR vật liệu đắp, 30 cm trên cùng không nhỏ hơn 5; các lớp dưới theo Bảng 3 (CẦN XÁC MINH cột bảng gốc)','TCVN 9436:2012, mục 6.6.1, 6.6.3, Bảng 3'],
+  ['Thí nghiệm đất đáy nền đắp','2 vị trí mỗi km, hoặc 2 vị trí mỗi đoạn đất khác loại','Cùng chỉ tiêu như trên','Mục 6.6.2']]},
+ {g:'B. Xử lý nền, đoạn thi công thử',r:[
+  ['Vét hữu cơ, đánh cấp (dốc 20 đến 50%), lu nền tự nhiên, kiểm tra độ chặt nền tự nhiên','Kiểm độ chặt như từng lớp đắp: ít nhất 2 vị trí trên 1.000 m²','K nền tự nhiên không nhỏ hơn 0,85 (đường cấp thấp), 0,90 (cao tốc, cấp I, II). Lập biên bản nghiệm thu mặt bằng trước khi đắp','Mục 7.2.1, 7.2.2, 7.3.10'],
+  ['Đoạn đắp thử: xác định bề dày rải, loại lu, số lượt lu, độ ẩm đầm','1 đoạn thử trước khi thi công đại trà. Đường cấp IV trở xuống có thể lấy theo kết quả độ chặt của đợt đắp đầu tiên','Chốt bề dày rải (tham khảo lu bánh nhẵn 8 đến 12 tấn: 20 đến 25 cm; lu rung 10 đến 12 tấn: không quá 40 cm)','Mục 6.7, 7.3.3, Phụ lục B']]},
+ {g:'C. Trong quá trình thi công, mỗi lớp đắp',r:[
+  ['Kiểm tra độ ẩm đất khi đầm','Mỗi lớp trước khi lu, thường xuyên theo điều kiện thời tiết','Wo ± 2%','Mục 7.3.4'],
+  ['Kiểm tra bề dày lớp','Mỗi lớp','Tổng bề dày sau lu của lớp cùng loại vật liệu không nên nhỏ hơn 30 cm; lớp nền trên cùng không nhỏ hơn 10 cm; lớp bù dưới 10 cm phải cuốc băm, tưới ẩm rồi đắp','Mục 7.3.1, 7.3.8'],
+  ['Thí nghiệm độ chặt K (rót cát hoặc dao đai), lập phiếu K','Mỗi lớp xong ít nhất 2 vị trí trên 1.000 m². Không đủ 1.000 m² vẫn kiểm 2 vị trí','K95: K không nhỏ hơn 0,95. K98: K không nhỏ hơn 0,98 (hoặc theo Bảng 2 theo cấp đường, theo thiết kế). K = γ khô hiện trường / γkmax. Đạt mới nghiệm thu lớp, mới đắp lớp tiếp','Mục 7.3.10, Bảng 2'],
+  ['Đắp tiếp giáp cống: nghiệm thu lớp phòng nước, thoát nước trước khi đắp; đắp lớp 10 đến 20 cm; kiểm độ chặt từng lớp','Như độ chặt: 2 vị trí trên 1.000 m² mỗi lớp','K không nhỏ hơn 0,95 (đường cấp thấp). Đất kém thoát nước phải gia cố ít nhất 5% xi măng hoặc 10% vôi','Mục 7.6.1, 7.6.2, 7.6.3']]},
+ {g:'D. Nghiệm thu nền',r:[
+  ['Đo yếu tố hình học: bề rộng, độ dốc ngang, cao độ tim, tim tuyến, dốc mái ta luy','Bề rộng, cao độ, tim: 50 m một vị trí. Dốc mái: 20 m. Dốc ngang: 50 m một mặt cắt','Cao độ tim +10 mm, -20 mm. Dốc ngang ± 0,5%. Bằng phẳng mặt nền (thước 3 m): 70% khe hở không quá 15 mm, còn lại không quá 20 mm','Bảng 1, mục 4.2, TCVN 8864'],
+  ['Hồ sơ nghiệm thu','Mỗi lớp','Phải có biên bản đánh giá chất lượng từng lớp và phiếu thí nghiệm độ chặt','Mục 12.2.1, 12.3.3']]}],
+ note:'Bảng K theo cấp đường (Bảng 2) chưa chép đủ: lấy K theo hồ sơ thiết kế. Các mục trích theo trang văn bản trong hồ sơ của anh, chưa đối chiếu lại bản gốc từng mục.'},
+{id:'cpdd',ten:'Cấp phối đá dăm lớp móng dưới, móng trên',sub:'TCVN 8859:2023 - Lớp móng cấp phối đá dăm, thi công và nghiệm thu',st:[
+ {g:'A. Vật liệu đầu vào',r:[
+  ['Thí nghiệm tại nguồn: thành phần hạt, hao mòn Los-Angeles, Atterberg (giới hạn chảy, chỉ số dẻo, tích số dẻo), hạt thoi dẹt, CBR ngâm 96 giờ (loại I)','1 mẫu mỗi 3.000 m³, hoặc khi nguồn mới, đổi địa tầng, đổi dây chuyền nghiền, chất lượng bất thường','Đạt Bảng 1 (thành phần hạt) và Bảng 2 (LA không quá 35% loại I, 40% loại II; IP không quá 6; thoi dẹt không quá 18% loại I, 20% loại II)','TCVN 8859:2023, mục 8.2.1, Bảng 1, 2'],
+  ['Thí nghiệm vật liệu tập kết tại bãi chân công trình','1 mẫu mỗi 1.000 m³ cho mỗi nguồn, hoặc khi bất thường. Khối lượng mẫu: CPĐD-37,5 là 200 kg; 25 là 150 kg; 19 là 100 kg','Đạt Bảng 1, 2 mới được đưa vào thi công','Mục 8.2.2, Bảng 3'],
+  ['Đầm nén trong phòng xác định γ khô lớn nhất và độ ẩm tốt nhất','Mỗi nguồn vật liệu, làm trước khi thi công','Làm gốc tính độ chặt K','TCVN 12790, phương pháp II-D']]},
+ {g:'B. Trước khi rải, đoạn thi công thử',r:[
+  ['Nghiệm thu mặt bằng (lớp dưới đã đạt K, hình học) trước khi rải','Mỗi đoạn trước khi rải lớp CPĐD','Lập biên bản nghiệm thu. Chỉ rải khi mặt bằng đã nghiệm thu','Mục 7.1.2 b'],
+  ['Thi công thử: xác định chiều dày rải, số lượt lu, độ ẩm lu lèn','Đoạn thử thông thường dài không dưới 50 m','Chốt công nghệ. Bề dày mỗi lớp sau lu thông thường 15 cm, dày hơn thì lu hiện đại, thường không quá 20 cm','Mục 7.2, 7.3.3 c']]},
+ {g:'C. Trong quá trình thi công',r:[
+  ['Thí nghiệm thành phần hạt và độ ẩm vật liệu đang rải','1 mẫu mỗi 200 m³ hoặc mỗi ca','Đạt Bảng 1 (xem mục Thành phần hạt trong app)','Mục 8.3.1'],
+  ['Thí nghiệm độ chặt K (rót cát hoặc phương pháp khác)','Mỗi lớp, cứ 2.000 m² thí nghiệm 1 vị trí ngẫu nhiên','K không nhỏ hơn 0,98 so với γ khô lớn nhất (TCVN 12790, II-D)','Mục 8.3.2'],
+  ['Đo cao độ, dốc ngang, chiều dày, chiều rộng, bằng phẳng thước 3 m','Cứ 40 đến 50 m (đoạn thẳng), 20 đến 25 m (đường cong đứng) đo 1 trắc ngang. Bằng phẳng: 100 m một vị trí','Móng dưới: cao độ -10 mm, dốc ngang ± 0,5%, dày ± 10 mm, rộng -50 mm, khe hở không quá 10 mm. Móng trên: cao độ -5 mm, dốc ngang ± 0,3%, dày ± 5 mm, khe hở không quá 5 mm','Bảng 4']]},
+ {g:'D. Nghiệm thu hạng mục',r:[
+  ['Độ chặt và chiều dày','2 vị trí ngẫu nhiên mỗi 7.000 m² hoặc mỗi km (mặt đường 2 làn). Rải bằng máy san: 3 vị trí','K không nhỏ hơn 0,98; chiều dày theo Bảng 4','Mục 8.4'],
+  ['Yếu tố hình học','Đo với mật độ 250 m một vị trí (đoạn thẳng), 100 m (đường cong); bằng phẳng 500 m một vị trí','Theo Bảng 4','Mục 8.4']]}],
+ note:'Số liệu theo văn bản TCVN 8859:2023 đã đọc trực tiếp. Phương pháp thử từng chỉ tiêu: theo các TCVN thí nghiệm tương ứng do phòng LAS-XD áp dụng.'},
+{id:'btnc',ten:'Bê tông nhựa nóng (bê tông nhựa chặt BTNC)',sub:'TCVN 13567-1:2022 - Lớp mặt đường bằng hỗn hợp nhựa nóng, phần 1: bê tông nhựa chặt',st:[
+ {g:'A. Thiết kế hỗn hợp, vật liệu đầu vào',r:[
+  ['Thiết kế hỗn hợp BTNC trong phòng thí nghiệm: cấp phối cốt liệu, hàm lượng nhựa tối ưu bằng Marshall, tỷ trọng lớn nhất, khối lượng thể tích mẫu. Phê duyệt công thức chế tạo','1 lần trước khi thi công; làm lại khi đổi nguồn vật liệu hoặc chất lượng vật liệu biến đổi lớn','Đạt Bảng 1 (cấp phối), Bảng 3 (Marshall, độ rỗng dư, VFA, VMA, độ ổn định còn lại). Công thức có kèm dung sai Bảng 9','Mục 6.3, 6.4, Bảng 1, 3, 9'],
+  ['Kiểm tra chấp thuận vật liệu: cốt liệu lớn, cốt liệu nhỏ, bột khoáng (Bảng 4, 5, 6, 7, 8), nhựa đường (độ kim lún, điểm hóa mềm, Phụ lục A), phụ gia, vật liệu tưới thấm bám, dính bám','Cho mỗi đợt nhập vật liệu vào công trình','Đạt các yêu cầu mục 5. Lấy mẫu cốt liệu theo AASHTO T 2, nhựa theo TCVN 7494','Mục 9.3.1']]},
+ {g:'B. Sản xuất thử, rải thử',r:[
+  ['Sản xuất thử hỗn hợp, rải thử đoạn thi công thử, thí nghiệm mẫu hỗn hợp và khoan mẫu kiểm tra','Đoạn thử dài không dưới 100 m, rộng không dưới 1 làn xe. Khối lượng nhỏ không đủ 100 m thì chủ đầu tư quyết định','Chốt chiều dày rải chưa lu, loại lu, sơ đồ lu, số lượt lu, nhiệt độ','Mục 8.3']]},
+ {g:'C. Kiểm tra hiện trường trước khi rải',r:[
+  ['Kiểm tra bề mặt lớp dưới, độ dốc, cao độ, bề rộng, lớp nhựa tưới thấm bám hoặc dính bám, hệ thống cao độ chuẩn, thiết bị, an toàn giao thông','Mỗi đoạn trước khi rải','Lập biên bản nghiệm thu lớp dưới','Mục 9.2']]},
+ {g:'D. Tại trạm trộn trong quá trình sản xuất',r:[
+  ['Cốt liệu lớn: thành phần hạt, hạt thoi dẹt, lượng lọt sàng 0,075 mm','2 ngày một lần hoặc 200 m³ một lần (trạm trộn liên tục: 1 lần mỗi ngày)','Đạt Bảng 4','Bảng 11'],
+  ['Cốt liệu nhỏ: thành phần hạt, đương lượng cát','2 ngày một lần hoặc 200 m³ một lần','Đạt Bảng 5, 6, 7','Bảng 11'],
+  ['Bột khoáng: thành phần hạt, chỉ số dẻo, độ ẩm','2 ngày một lần hoặc 50 tấn','Đạt Bảng 8','Bảng 11'],
+  ['Nhựa đường: độ kim lún, điểm hóa mềm','1 ngày một lần, lấy tại thùng nấu sơ bộ','Đạt Phụ lục A','Bảng 11'],
+  ['Vật liệu tại các phễu nóng: thành phần hạt từng phễu','1 ngày một lần','Khớp công thức chế tạo','Bảng 12'],
+  ['Kiểm tra hỗn hợp tại trạm trộn hoặc trên xe: thành phần hạt, hàm lượng nhựa, tỷ trọng lớn nhất, khối lượng thể tích mẫu, độ rỗng dư, ổn định và độ dẻo Marshall, ổn định còn lại','1 ngày một lần','Đạt công thức chế tạo đã phê duyệt, trong dung sai Bảng 9 (nhựa ± 0,3%)','Bảng 12, 9'],
+  ['Cân đong, nhiệt kế (chứng chỉ hiệu chuẩn), nhiệt độ nhựa, cốt liệu, hỗn hợp','Cân đong, nhiệt kế: 1 ngày. Nhiệt độ nhựa, cốt liệu: 1 giờ. Nhiệt độ trộn, thời gian trộn: mỗi mẻ','Theo Bảng 10','Bảng 12']]},
+ {g:'E. Khi rải, lu lèn tại hiện trường',r:[
+  ['Nhiệt độ hỗn hợp trên xe, khi rải, khi lu','Mỗi xe; rải và lu: 50 m một điểm','Theo Bảng 10 (rải không nhỏ hơn 125 đến 140 °C tùy nhựa và nhiệt độ lớp dưới)','Bảng 13, 10'],
+  ['Chiều dày lớp hỗn hợp (thuốn sắt), độ bằng phẳng sau lu sơ bộ (thước 3 m)','Chiều dày: 50 m một điểm. Bằng phẳng: 25 m một mặt cắt','Khe hở không quá 5 mm','Bảng 13'],
+  ['Lấy mẫu hỗn hợp tại hiện trường (trên xe hoặc ngay sau máy rải, trước khi lu): hàm lượng nhựa, thành phần hạt, Marshall, ổn định còn lại','2.500 m² mặt đường một mẫu','Đạt công thức chế tạo, dung sai Bảng 9','Bảng 13, mục 6.3.3']]},
+ {g:'F. Nghiệm thu lớp BTNC',r:[
+  ['Khoan mẫu: độ chặt lu lèn K, độ rỗng dư, chiều dày, dính bám','2.500 m² mặt đường (hoặc 330 m dài đường 2 làn) một tổ 3 mẫu khoan','K không nhỏ hơn 0,98 (so với mẫu Marshall tại trạm trộn). Rỗng dư theo Bảng 3, thiết kế 5 đến 6% thì mẫu khoan cho phép đến 7% nhưng K không nhỏ hơn 0,99. Dính bám trên 95% diện tích','Mục 9.6.4, 9.6.5, 9.6.6'],
+  ['Đo hình học: bề rộng, dốc ngang, chiều dày, cao độ','Bề rộng, dốc ngang, cao độ: 50 m. Chiều dày: theo tổ khoan lõi','Bề rộng -5 cm. Dốc ngang ± 0,5% (lớp dưới), ± 0,25% (lớp trên). Dày ± 8% (dưới), ± 5% (trên). Cao độ -10, +5 mm (dưới), ± 5 mm (trên)','Bảng 14'],
+  ['Độ bằng phẳng (IRI hoặc thước 3 m), độ nhám rắc cát, sức kháng trượt con lắc Anh','IRI toàn chiều dài; thước 3 m: 25 m một vị trí; nhám, kháng trượt: 10 điểm mỗi làn mỗi km','Nhám không nhỏ hơn 0,45 mm; BPN không nhỏ hơn 50 (95% điểm đạt)','Bảng 15, 16, 17']]}],
+ note:'Số liệu theo văn bản TCVN 13567-1:2022 đã đọc trực tiếp. Dùng mục Thành phần hạt của app để nhập kết quả sàng và vẽ đường cấp phối.'},
+{id:'btxm',ten:'Mặt đường bê tông xi măng',sub:'TCCS 40:2022/TCĐBVN (tiêu chuẩn cơ sở, tham khảo QĐ 1951/QĐ-BGTVT). Chưa có TCVN.',st:[
+ {g:'A. Vật liệu đầu vào',r:[
+  ['Xi măng: cường độ uốn, nén, ổn định thể tích','1.500 tấn một lần','Theo thiết kế và TCVN 10380:2014 (xi măng dùng cho đường)','Bảng 26'],
+  ['Xi măng: thời gian đông kết, độ mịn','2.000 tấn một lần','Theo tiêu chuẩn xi măng','Bảng 26'],
+  ['Xi măng: thành phần hóa','1 lần trước khi vào công trường, thêm 3 lần khi thi công liên tục','Theo tiêu chuẩn xi măng','Bảng 26'],
+  ['Đá dăm: thành phần hạt, thoi dẹt, khối lượng riêng, khối lượng thể tích','2.500 m³ một lần','Theo thiết kế','Bảng 26'],
+  ['Đá dăm: bùn bụi sét','1.000 m³ một lần','Theo thiết kế','Bảng 26'],
+  ['Đá dăm: độ mài mòn, cường độ đá gốc','2 lần cho mỗi loại, mỗi đoạn','Theo thiết kế','Bảng 26'],
+  ['Cát: thành phần hạt, mô đun độ lớn, khối lượng thể tích, độ rỗng','2.000 m³ một lần','Theo thiết kế','Bảng 26'],
+  ['Cát: bùn bụi sét; SO3, Cl','Bùn bụi sét 1.000 m³ một lần. SO3, Cl: 3 lần mỗi đoạn','Theo thiết kế','Bảng 26'],
+  ['Nước trộn: kiểm tra nguồn','Trước khi thi công và mỗi khi đổi nguồn','Theo TCVN 4506:2012','Bảng 26']]},
+ {g:'B. Trước khi đổ',r:[
+  ['Nghiệm thu các lớp móng, dốc móng bằng dốc mặt, lớp chống thấm, giảm ma sát','Trước mỗi đoạn đổ','Móng đã nghiệm thu đạt','Mục 6.3.3, 6.3.5'],
+  ['Thí nghiệm cấp phối bê tông thiết kế (cường độ kéo uốn, độ sụt)','Trước khi thi công, mỗi cấp phối','Đạt cường độ kéo uốn thiết kế (Bảng 10), xem chỉ dẫn kỹ thuật dự án','Bảng 10']]},
+ {g:'C. Trong khi đổ bê tông',r:[
+  ['Đo độ sụt','Mỗi ca 3 lần hoặc khi có thay đổi','Theo cấp phối thiết kế','Bảng 14'],
+  ['Đúc mẫu cường độ kéo uốn (mẫu dầm) và ép chẻ, mỗi tổ gồm cả hai loại','Mỗi ca 1 đến 3 tổ: chiều dài thi công ngày dưới 500 m lấy 1 tổ, từ 500 m lấy 2 tổ, từ 1.000 m lấy 3 tổ','Cường độ kéo uốn đạt Bảng 10. Đúc thêm mẫu nén theo tuổi để quyết định tháo ván khuôn (nén không nhỏ hơn 8,0 MPa) và cắt khe','Bảng 27, mục 8.1.3.1'],
+  ['Đường GTNT thiết kế theo mác nén, nếu chỉ dẫn kỹ thuật không đòi mẫu kéo uốn','200 m³ một tổ 3 mẫu nén, ít nhất 1 tổ mỗi ngày đổ','Trung bình tổ không nhỏ hơn mác; không viên nào dưới 85%','TCVN 4453:1995, mục 7.1.7 f, 7.1.8']]},
+ {g:'D. Sau khi đổ, nghiệm thu',r:[
+  ['Chiều dày tấm (khoan lõi)','Khoảng 100 m trong bề rộng rải kiểm 1 điểm','Trung bình không nhỏ hơn -5 mm, cá biệt không nhỏ hơn -10 mm','Bảng 27, 28'],
+  ['Độ bằng phẳng (thước 3 m)','Mỗi 200 m² mỗi nửa làn đo 2 chỗ','Theo TCVN 8864','Bảng 27'],
+  ['Chênh cao tấm liền kề; bề rộng, cao độ; dốc ngang; chiều sâu cắt khe; thanh truyền lực','Chênh cao: 200 m khe kiểm 2 khe, mỗi khe 3 vị trí. Bề rộng, cao độ, cắt khe: 4 điểm mỗi 200 m. Dốc ngang: 4 mặt cắt mỗi 200 m. Thanh truyền lực: 4 thanh mỗi làn','Chênh cao không quá 3 mm; rộng ± 20 mm; cao độ ± 15 mm; dốc ngang ± 0,25%; cắt khe không nhỏ hơn 50 mm; khe thẳng không quá 10 mm','Bảng 27, 28'],
+  ['Khoan lõi ép chẻ','1 mẫu mỗi 3 km mỗi làn','Theo thiết kế','Bảng 28']]}],
+ note:'Chưa chép Bảng 10 (cường độ kéo uốn thiết kế): xem hồ sơ thiết kế và chỉ dẫn kỹ thuật dự án.'},
+{id:'btk',ten:'Bê tông toàn khối (móng, cột, dầm, sàn, cống đổ tại chỗ)',sub:'TCVN 4453:1995 (bản 4453:202X mới là dự thảo). Hỗn hợp bê tông trộn sẵn: TCVN 14586:2025 (thay TCVN 9340:2012).',st:[
+ {g:'A. Vật liệu đầu vào',r:[
+  ['Xi măng: chứng chỉ chất lượng, thí nghiệm cường độ, thời gian đông kết, độ mịn','Theo lô nhập, mẫu theo TCVN 4787:2009. Không có con số "40 tấn một mẫu" trong tiêu chuẩn: lấy theo chỉ dẫn kỹ thuật','Đạt tiêu chuẩn xi măng và thiết kế','TCVN 4787:2009'],
+  ['Cát (thành phần hạt, mô đun độ lớn, tạp chất, khối lượng thể tích)','Lô không quá 500 tấn (khoảng 350 m³)','Theo TCVN 7570:2006 và thiết kế','TCVN 7572-1:2006, mục 3.2'],
+  ['Đá dăm (thành phần hạt, hạt thoi dẹt, hàm lượng bùn bụi, cường độ)','Lô không quá 300 tấn (khoảng 200 m³)','Theo TCVN 7570:2006 và thiết kế','TCVN 7572-1:2006, mục 3.2'],
+  ['Nước trộn','Nguồn cấp thường xuyên: ít nhất 2 lần một năm, mỗi mẫu không dưới 5 lít','Theo TCVN 4506:2012','TCVN 4506:2012, mục 5.2, 6']]},
+ {g:'B. Thiết kế cấp phối, trước khi đổ',r:[
+  ['Thiết kế cấp phối bê tông trong phòng thí nghiệm (phiếu cấp phối cho từng mác)','Mỗi mác, mỗi khi đổi nguồn vật liệu','Đạt mác, độ sụt thiết kế','TCVN 4453:1995'],
+  ['Nghiệm thu cốt thép, ván khuôn, vị trí chôn ngầm','Trước mỗi lần đổ','Lập biên bản nghiệm thu ẩn. Cốt thép: xem mục Cốt thép','TCVN 4453:1995']]},
+ {g:'C. Trong khi đổ bê tông',r:[
+  ['Đo độ sụt tại nơi đổ','Ngay mẻ đầu; điều kiện ổn định thì 1 lần mỗi ca; đổi vật liệu, đổi cấp phối thì đo mẻ đầu rồi ít nhất 1 lần mỗi ca','Theo cấp phối thiết kế','Mục 7.1.5'],
+  ['Lấy mẫu cường độ: tổ 3 viên chuẩn 150 x 150 x 150 mm, lấy cùng lúc, cùng chỗ, tại nơi đổ. Mỗi lần lấy mẫu lập biên bản lấy mẫu','Khối lớn: trên 1.000 m³ lấy 500 m³ một tổ, dưới 1.000 m³ lấy 250 m³ một tổ. Móng lớn: 100 m³ một tổ, ít nhất 1 tổ mỗi khối móng. Móng máy: 50 m³ một tổ, không đủ vẫn 1 tổ. Khung, cột, dầm, bản, vòm: 20 m³ một tổ. Nền, mặt đường: 200 m³ một tổ, ít nhất 1 tổ. Chống thấm: 500 m³ một tổ. Kết cấu đơn chiếc khối lượng ít: khi cần vẫn lấy 1 tổ','Mẫu kiểm tra theo TCVN 3105:2022','Mục 7.1.6, 7.1.7'],
+  ['Bảo dưỡng bê tông tại hiện trường, bảo dưỡng mẫu cùng điều kiện','Theo dõi hàng ngày','Theo TCVN 8828:2011','TCVN 8828:2011']]},
+ {g:'D. Thí nghiệm, đánh giá',r:[
+  ['Nén mẫu ở tuổi 7 ngày và 28 ngày','Mỗi tổ mẫu','Phương pháp nén theo TCVN 3118:2022','TCVN 3118:2022'],
+  ['Đánh giá cường độ','Từng tổ mẫu','Trung bình từng tổ không nhỏ hơn mác thiết kế, không viên nào dưới 85% mác','Mục 7.1.8']]}],
+ note:'Số lấy mẫu trong mục 7.1.7 c (móng máy) em chưa xác minh câu chữ gốc. Hỗn hợp bê tông thương phẩm: tần suất ở hiện trường vẫn theo mục 7.1.7 và chỉ dẫn kỹ thuật.'},
+{id:'thep',ten:'Cốt thép',sub:'TCVN 1651-1:2018, TCVN 1651-2:2018 (thay bản 2008), QCVN 7:2019/BKHCN',st:[
+ {g:'A. Vật liệu đầu vào',r:[
+  ['Kiểm tra chứng chỉ chất lượng, nhãn mác, chứng nhận hợp quy của nhà sản xuất cho mỗi lô thép nhập','Mỗi lô nhập','Có chứng nhận hợp quy, đúng mác và đường kính thiết kế','QCVN 7:2019/BKHCN'],
+  ['Thí nghiệm kéo (giới hạn chảy, giới hạn bền, độ giãn dài) và uốn nguội','1 mẫu kéo và 1 mẫu uốn cho mỗi 50 tấn. Lô thử không quá 50 tấn, cùng mẻ nấu, cùng đường kính','Đạt chỉ tiêu cơ tính của mác thép thiết kế (theo TCVN 1651-2). Mác CB600-V không dùng để hàn','TCVN 1651-1, 1651-2:2018, mục 11.3.2.2, 11.3.3 a']]},
+ {g:'B. Gia công, hàn, nối',r:[
+  ['Thí nghiệm kéo mối hàn, kiểm tra chất lượng mối hàn','Theo tiêu chuẩn hàn cốt thép: CẦN XÁC MINH số mẫu và lô','Theo TCVN 9392:2012 (hàn hồ quang cốt thép) và thiết kế','TCVN 9392:2012'],
+  ['Kiểm tra đường kính, số lượng, khoảng cách, chiều dài nối, lớp bê tông bảo vệ trước khi đổ','Từng cấu kiện, mỗi lần nghiệm thu cốt thép','Theo bản vẽ thiết kế; dung sai theo TCVN 4453 (CẦN XÁC MINH bảng dung sai) và chỉ dẫn kỹ thuật','TCVN 4453:1995']]}],
+ note:'Chưa chép bảng dung sai lắp đặt cốt thép và tần suất mẫu hàn: em chưa đọc được văn bản gốc phần này.'},
+{id:'vdk',ten:'Vải địa kỹ thuật',sub:'TCVN 9844:2013 - Yêu cầu thiết kế, thi công và nghiệm thu vải địa kỹ thuật trong xây dựng nền đắp trên đất yếu. Lấy mẫu: TCVN 8222:2009.',st:[
+ {g:'A. Vật liệu đầu vào',r:[
+  ['Kiểm tra chứng chỉ chất lượng của nhà sản xuất, nhãn cuộn, quy cách theo thiết kế','Mỗi lô, mỗi lần nhập','Đúng loại, đúng chỉ tiêu cường độ kéo thiết kế','TCVN 9844:2013'],
+  ['Lấy mẫu thí nghiệm các chỉ tiêu cơ lý theo thiết kế (lực kéo giật, độ giãn dài, xuyên thủng, kích thước lỗ, độ thấm...)','Ít nhất 1 mẫu mỗi 10.000 m². Đổi lô thì thí nghiệm 1 mẫu. Số cuộn lấy mẫu theo Bảng 4.1 TCVN 8222:2009','Đạt chỉ tiêu thiết kế. Danh mục chỉ tiêu và số liệu: xem hồ sơ thiết kế (CẦN XÁC MINH trong tiêu chuẩn)','TCVN 9844:2013, mục 6.2.1; TCVN 8222:2009, mục 4.3']]},
+ {g:'B. Trong khi thi công',r:[
+  ['Kiểm tra mặt bằng đã san phẳng, không vật sắc nhọn; chiều rộng chồng mí, mối nối, neo giữ; nghiệm thu ẩn trước khi phủ đất đắp','Mỗi đoạn trải vải, trước khi phủ lớp đắp đầu tiên','Theo thiết kế. Lập biên bản nghiệm thu ẩn có ảnh','TCVN 9844:2013 (chi tiết chồng mí: xem tiêu chuẩn và thiết kế)']]}],
+ note:'Số liệu mẫu 10.000 m² lấy từ trang văn bản trong hồ sơ của anh. Chưa chép danh mục chỉ tiêu và độ chồng mí: theo thiết kế và tiêu chuẩn gốc.'},
+{id:'vl',ten:'Vật liệu rời, kết cấu phụ (rọ đá, đất đắp công trình thủy lợi)',sub:'Công trình thủy lợi, kè: TCVN 10335:2014, TCVN 8297:2018, TCVN 8305:2009',st:[
+ {g:'Tần suất lấy mẫu',r:[
+  ['Rọ đá, thảm đá: thí nghiệm sản phẩm','Rọ: 1 mẫu mỗi 2.000 chiếc. Thảm: 1 mẫu mỗi 500 chiếc','Theo thiết kế và tiêu chuẩn sản phẩm','TCVN 10335:2014, mục 11.2.2'],
+  ['Đất đắp đập (sét, á sét, á cát): lấy mẫu kiểm tra độ chặt','100 đến 200 m³ một tổ, mỗi lớp ít nhất 1 tổ','Theo thiết kế','TCVN 8297:2018, mục 15.4.7, Bảng 2'],
+  ['Đất đắp kênh: lấy mẫu kiểm tra độ chặt','1 tổ 3 mẫu mỗi 1.000 m² mỗi lớp (đầm cơ giới), 500 m² (thủ công)','Theo thiết kế','TCVN 8305:2009, mục 7.3.3.5.2']]}]}];
+function qtText(d){return xnorm(d.ten+' '+d.sub+' '+JSON.stringify(d.st)+(d.note||''))}
+function qtBody(d){let k=0,h='';d.st.forEach(s=>{h+=`<div style="font-weight:700;margin:12px 0 4px;color:var(--pri)">${esc(s.g)}</div><div class="wrap"><table><tr><th>Lần</th><th>Thí nghiệm, kiểm tra</th><th>Lấy mẫu, tần suất</th><th>Yêu cầu, kết quả</th><th>Căn cứ</th></tr>${s.r.map(r=>{k++;return `<tr><td class="c"><b>${k}</b></td>${r.map(x=>`<td style="min-width:150px">${esc(x)}</td>`).join('')}</tr>`}).join('')}</table></div>`});
+ if(d.note)h+=`<p class="mut" style="margin:8px 0">${esc(d.note)}</p>`;return h}
+function qtList(){const q=xnorm(P().ui.qtq||'');let h='';
+ QTD.forEach(d=>{if(q&&!qtText(d).includes(q))return;const c=d.st.reduce((a,s)=>a+s.r.length,0);
+  h+=`<details${q&&xnorm(d.ten).includes(q)?' open':''}><summary>${esc(d.ten)}<div class="mut" style="font-weight:400">${c} lần thí nghiệm, kiểm tra. ${esc(d.sub)}</div></summary><div>${qtBody(d)}</div></details>`});
+ return h||'<div class="card mut">Không có mục phù hợp.</div>'}
+function qtH(){return `<div class="f"><input id="qtq" placeholder="Tìm: K95, cấp phối đá dăm, thép, vải địa..." value="${esc(P().ui.qtq||'')}"></div><div id="qtl">${qtList()}</div><div class="mut" style="margin-top:8px">Mỗi quy trình đi từ vật liệu đầu vào đến nghiệm thu, đánh số lần thí nghiệm. Chỗ ghi CẦN XÁC MINH là chỗ em chưa đọc được văn bản gốc. Luôn đối chiếu chỉ dẫn kỹ thuật của dự án.</div>`}
+document.addEventListener('input',e=>{if(e.target.id==='qtq'){P().ui.qtq=e.target.value;save();$('qtl').innerHTML=qtList()}});
+TILES.splice(TILES.findIndex(x=>x[0]==='tc')+1,0,['qt','🧫']);
+// ===== Biên bản lấy mẫu =====
+TITLE.bm='Biên bản lấy mẫu';
+const BML=['Bê tông','Vữa','Thép','Xi măng','Cát','Đá dăm','Cấp phối đá dăm','Đất đắp','Bê tông nhựa','Vải địa kỹ thuật','Khác'];
+const BMK=[['Khối lớn trên 1.000 m³',500],['Khối lớn dưới 1.000 m³',250],['Móng lớn',100],['Móng máy',50],['Cột, dầm, sàn, bản',20],['Nền, mặt đường',200],['Chống thấm',500]];
+DEF.bm=()=>({so:'BM-'+pad(P().bm.length+1),ngay:today(),gio:'',tt:'Nắng',dvtc:P().info.nt||'',dvgs:P().info.tvgs||'',loai:'Bê tông',hm:'',vt:'',nguon:'',mac:'',sut:'',nhiet:'',kt:'150 x 150 x 150 mm',kyhieu:'',tuoi:'7, 28',nsl:'',kl:'',kc:'',ptl:'TCVN 3105:2022',bd:'Bảo dưỡng tiêu chuẩn',ptn:'',nlay:'',cd:'',gc:''});
+const bmSoTo=r=>{const k=BMK.find(x=>x[0]===r.kc),q=n(r.kl);return(k&&q!=null&&q>0)?Math.max(1,Math.ceil(q/k[1])):null};
+const bmNgay=r=>{if(!r.ngay)return'';return String(r.tuoi||'').split(/[,;\s]+/).filter(x=>/^\d+$/.test(x)).map(t=>{const d=new Date(r.ngay+'T12:00:00');d.setDate(d.getDate()+(+t));return t+' ngày: '+dmy(d.toISOString().slice(0,10))}).join('; ')};
+FORM.bm=()=>{const bt=FS.loai==='Bê tông'||FS.loai==='Vữa',st=bmSoTo(FS);
+ let h=L('Số biên bản',I('so'))+`<div class="g2">${L('Ngày lấy mẫu',I('ngay','','date'))}${L('Giờ',I('gio','VD: 08:30'))}</div>`+L('Thời tiết lúc lấy mẫu (tự chọn)',CH('tt',TQW,1))+DVF(1)
+ +L('Loại mẫu',CH('loai',BML,1))+L('Hạng mục, kết cấu lấy mẫu',I('hm','VD: Bê tông móng M1','text','list="ntcv"'))+L('Vị trí, lý trình',I('vt'))
+ +L('Nguồn gốc, nhà cung cấp',I('nguon','VD: Trạm trộn ..., mỏ ..., lô thép ...'))+`<div class="g2">${L('Mác, cấp độ bền, loại',I('mac','VD: M250'))}${L('Số lượng mẫu, tổ mẫu',I('nsl','VD: 1 tổ 3 viên'))}</div>`;
+ if(bt)h+=`<div class="g2">${L('Độ sụt (cm)',N('sut'))}${L('Nhiệt độ hỗn hợp (°C)',N('nhiet'))}</div>`+L('Kết cấu, để gợi ý số tổ mẫu tối thiểu (TCVN 4453:1995 mục 7.1.7)',CH('kc',BMK.map(x=>x[0]),1,1))+L('Khối lượng bê tông đổ trong đợt này (m³)',N('kl'))+(st?`<div class="calc">Số tổ mẫu tối thiểu: ${st} tổ (cứ ${BMK.find(x=>x[0]===FS.kc)[1]} m³ một tổ, ít nhất 1 tổ)</div>`:'')
+  +L('Kích thước mẫu',I('kt'))+L('Tuổi thí nghiệm (ngày, cách nhau dấu phẩy)',I('tuoi'))+(bmNgay(FS)?`<div class="calc">Ngày thí nghiệm dự kiến: ${esc(bmNgay(FS))}</div>`:'');
+ h+=L('Ký hiệu mẫu',I('kyhieu','VD: M1-01, M1-02, M1-03'))+L('Phương pháp lấy mẫu',I('ptl'))+L('Bảo dưỡng mẫu',I('bd'))+L('Nơi gửi thí nghiệm (phòng LAS-XD)',I('ptn'))+L('Người lấy mẫu (đơn vị thi công)',I('nlay'))+L('Người chứng kiến (TVGS)',I('cd'))+L('Ghi chú',T('gc','',2));return h};
+LISTL.bm={sort:'ngay',row:r=>[(r.so||'')+' - '+(r.loai||''),dmy(r.ngay)+' | '+(r.hm||r.vt||''),r.nsl||'','gr']};
+PAP.bm=r=>{const bt=r.loai==='Bê tông'||r.loai==='Vữa';return{title:'BIÊN BẢN LẤY MẪU THÍ NGHIỆM',info:[['Công trình',P().info.ten],['Gói thầu',P().info.goi],['Số biên bản',r.so],['Ngày, giờ',dmy(r.ngay)+(r.gio?', '+r.gio:'')],['Thời tiết',r.tt],['Đơn vị thi công',r.dvtc],['Đơn vị TVGS',r.dvgs],['Loại mẫu',r.loai],['Hạng mục',r.hm],['Vị trí, lý trình',r.vt],['Nguồn gốc',r.nguon],['Mác, loại',r.mac],['Số lượng mẫu',r.nsl],['Độ sụt',bt&&r.sut?r.sut+' cm':''],['Nhiệt độ hỗn hợp',bt&&r.nhiet?r.nhiet+' °C':''],['Kích thước mẫu',bt?r.kt:''],['Ký hiệu mẫu',r.kyhieu],['Phương pháp lấy mẫu',r.ptl],['Bảo dưỡng',bt?r.bd:''],['Tuổi thí nghiệm',bt?bmNgay(r):''],['Nơi gửi thí nghiệm',r.ptn]],sections:[{h:'Ghi chú',t:r.gc}],sign:['Người lấy mẫu (đơn vị thi công)','Người chứng kiến (TVGS)'],names:[r.nlay,r.cd||P().info.gstr||'']}};
+TILES.splice(TILES.findIndex(x=>x[0]==='mau')+1,0,['bm','🧾']);
 
 // Khởi động
 render();
