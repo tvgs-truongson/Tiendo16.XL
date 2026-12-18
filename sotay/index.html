@@ -103,7 +103,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const KEY='sotay_gs_v1';
 function newProj(name){return{info:{ten:name,goi:'',cdt:'',nt:'',tvgs:'',gstr:'',nguoi:''},nk:[],nt:[],cd:[],mau:[],tt:[],kl:[],anh:[],ck:[],ui:{}}}
 let DB=(()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.projs)return s}catch(e){}const id=uid();return{cur:id,projs:{[id]:newProj('Công trình 1')}}})();
-const P=()=>DB.projs[DB.cur];
+const P=()=>{const p=DB.projs[DB.cur];if(!p.ha)p.ha=[];return p};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){alert('Không lưu được: bộ nhớ đầy hoặc bị chặn.')}}
 function saveRec(m,r){const a=P()[m],i=a.findIndex(x=>x.id===r.id);if(i>=0)a[i]=r;else a.push(r);save()}
 function delRec(m,id){P()[m]=P()[m].filter(x=>x.id!==id);save()}
@@ -131,20 +131,23 @@ function paper(sp){
    g.font='bold 14px '+F;g.fillStyle='#111';const ls=wrap(b,W-2*M-150);
    ls.forEach((l,i)=>g.fillText(l,M+150,y+i*LH));y+=Math.max(1,ls.length)*LH+3});
   y+=8;
-  if(sp.table){
-   const tb=sp.table,tw=W-2*M,sum=tb.w.reduce((a,b)=>a+b,0),cw=tb.w.map(f=>f/sum*tw);
+  (sp.tables||(sp.table?[sp.table]:[])).forEach(tb=>{
+   if(tb.title){g.font='bold 15px '+F;g.fillStyle='#0b5ed7';g.textAlign='left';g.fillText(tb.title,M,y);y+=24}
+   const tw=W-2*M,sum=tb.w.reduce((a,b)=>a+b,0),cw=tb.w.map(f=>f/sum*tw);
    const row=(cells,head)=>{
+    if(cells.span){g.font='bold 13px '+F;const h=26;g.fillStyle='#dfe7f3';g.fillRect(M,y,tw,h);g.fillStyle='#111';g.textAlign='left';g.fillText(cells.span,M+6,y+6);g.strokeStyle='#333';g.lineWidth=1;g.strokeRect(M,y,tw,h);y+=h;return}
     g.font=(head?'bold ':'')+'13px '+F;
     const ls=cells.map((c,i)=>wrap((typeof c==='object'?c.t:c),cw[i]-10));
     const h=Math.max(...ls.map(a=>a.length))*17+10;let x=M;
     cells.forEach((c,i)=>{const o=typeof c==='object'?c:{t:c};
      if(head){g.fillStyle='#e6edf8';g.fillRect(x,y,cw[i],h)}else if(o.bg){g.fillStyle=o.bg;g.fillRect(x,y,cw[i],h)}
-     g.fillStyle=o.fg||'#111';g.font=((head||o.b)?'bold ':'')+'13px '+F;
+     g.fillStyle=o.fg||'#111';g.font=((head||o.b)?'bold ':'')+'13px '+F;g.textAlign='left';
      ls[i].forEach((l,j)=>g.fillText(l,x+5,y+5+j*17));
      g.strokeStyle='#333';g.lineWidth=1;g.strokeRect(x,y,cw[i],h);x+=cw[i]});
     y+=h};
-   row(tb.head,true);tb.rows.forEach(r=>row(r,false));y+=12;
-  }
+   row(tb.head,true);tb.rows.forEach(r=>row(r,false));y+=14;
+  });
+  if(sp.chart){g.textAlign='left';sp.chart.draw(g,M,y,W-2*M,sp.chart.h);g.strokeStyle='#333';g.lineWidth=1;g.strokeRect(M,y,W-2*M,sp.chart.h);y+=sp.chart.h+14}
   (sp.sections||[]).filter(s=>s.t).forEach(s=>{
    g.font='bold 15px '+F;g.fillStyle='#0b5ed7';g.fillText(s.h,M,y);y+=22;
    g.font='14px '+F;g.fillStyle='#111';wrap(s.t,W-2*M).forEach(l=>{g.fillText(l,M,y);y+=LH});y+=8});
@@ -156,13 +159,14 @@ function paper(sp){
   }
   return y+M;
  };
- const c=document.createElement('canvas');c.width=W*SC;c.height=7000*SC;let g=c.getContext('2d');g.scale(SC,SC);
- const H=Math.ceil(run(g,7000));
- c.width=W*SC;c.height=H*SC;g=c.getContext('2d');g.scale(SC,SC);run(g,H);return c;
+ const c=document.createElement('canvas');c.width=W;c.height=60;let g=c.getContext('2d');
+ const H=Math.ceil(run(g,60));
+ const S2=Math.min(SC,Math.max(.8,Math.floor(Math.sqrt(1.4e7/(W*H))*100)/100));
+ c.width=Math.round(W*S2);c.height=Math.round(H*S2);g=c.getContext('2d');g.scale(S2,S2);run(g,H);return c;
 }
 function specText(sp){
  const L=[sp.title];(sp.info||[]).filter(x=>x[1]).forEach(([a,b])=>L.push(a+': '+b));
- if(sp.table){L.push('');L.push(sp.table.head.join('\t'));sp.table.rows.forEach(r=>L.push(r.map(c=>typeof c==='object'?c.t:c).join('\t')))}
+ (sp.tables||(sp.table?[sp.table]:[])).forEach(tb=>{L.push('');if(tb.title)L.push(tb.title);L.push(tb.head.join('\t'));tb.rows.forEach(r=>L.push(r.span?r.span:r.map(c=>typeof c==='object'?c.t:c).join('\t')))});
  (sp.sections||[]).filter(s=>s.t).forEach(s=>{L.push('');L.push(s.h+': '+s.t)});
  return L.join('\n');
 }
@@ -180,7 +184,7 @@ $('ovc').onclick=()=>{const t=$('ovt');t.style.display='block';t.value=OV.text;t
 // ===== Khung ứng dụng =====
 let V={m:'home'},FS={};
 const ACT={},FORM={},DEF={},OC={},LISTL={},PAP={},VAL={};
-const TITLE={nk:'Nhật ký giám sát',nt:'Nghiệm thu công việc',cd:'Sổ đo cao độ',mau:'Mẫu bê tông, vật liệu',mt:'Máy tính hiện trường',tt:'Tồn tại cần khắc phục',kl:'Khối lượng, tiến độ',anh:'Ảnh hiện trường',ck:'Checklist kiểm tra',k:'Sổ K rót cát (độ chặt)',pj:'Thông tin dự án'};
+const TITLE={nk:'Nhật ký giám sát',nt:'Nghiệm thu công việc',cd:'Sổ đo cao độ',mau:'Mẫu bê tông, vật liệu',mt:'Máy tính hiện trường',tt:'Tồn tại cần khắc phục',kl:'Khối lượng, tiến độ',anh:'Ảnh hiện trường',ck:'Checklist kiểm tra',k:'Sổ K rót cát (độ chặt)',pj:'Thông tin dự án',cp:'Cấp phối bê tông, vữa',tc:'Tra cứu tiêu chuẩn',ha:'Thành phần hạt CPĐD, BTNC'};
 function go(m,sub,arg){V={m,sub:sub||null,arg:arg||null};
  if(sub==='f'){FS=arg?clone(P()[m].find(x=>x.id===arg)||DEF[m]()):DEF[m]();V.oc=OC[m]}
  render(false)}
@@ -190,7 +194,7 @@ function render(keep){
  const y=keep?scrollY:0,m=V.m;let h='';
  $('back').style.display=m==='home'?'none':'';$('sp').style.display=m==='home'?'none':'';
  $('ttl').textContent=m==='home'?'Sổ tay giám sát':(TITLE[m]||'');
- if(m==='home')h=homeH();else if(m==='pj')h=pjH();else if(m==='mt')h=mtH();else if(m==='k')h=kH();else if(m==='anh'&&V.sub!=='f')h=anhH();
+ if(m==='home')h=homeH();else if(m==='pj')h=pjH();else if(m==='mt')h=mtH();else if(m==='k')h=kH();else if(m==='cp')h=cpH();else if(m==='tc')h=tcH();else if(m==='anh'&&V.sub!=='f')h=anhH();
  else if(V.sub==='f')h=FORM[m]()+formBar(m);else h=listH(m);
  app.innerHTML=h;afterRender();window.scrollTo(0,y);
 }
@@ -234,7 +238,7 @@ ACT.open=t=>go(V.m,'f',t.dataset.id);
 ACT.expall=()=>{const sp=LISTL[V.m].all();showOv([paper(sp)],specText(sp),TITLE[V.m].replace(/[ ,]+/g,'-').toLowerCase())};
 
 // ===== Trang chủ =====
-const TILES=[['nk','📒'],['nt','✅'],['cd','📐'],['mau','🧱'],['mt','🧮'],['tt','⚠️'],['kl','📊'],['anh','📷'],['ck','☑️'],['k','🧪']];
+const TILES=[['nk','📒'],['nt','✅'],['cd','📐'],['mau','🧱'],['cp','🧾'],['tc','📚'],['ha','📉'],['mt','🧮'],['tt','⚠️'],['kl','📊'],['anh','📷'],['ck','☑️'],['k','🧪']];
 function badge(m){
  if(m==='tt'){const c=P().tt.filter(x=>x.st!=='Đã nghiệm thu'&&x.han&&x.han<today()).length;return c?'<i>'+c+' quá hạn</i>':''}
  if(m==='mau'){const c=mauDue().length;return c?'<i>'+c+' đến hạn</i>':''}
@@ -526,6 +530,212 @@ const ckCount=r=>({d:r.items.filter(x=>x.v==='d').length,k:r.items.filter(x=>x.v
 OC.ck=()=>{const c=ckCount(FS),e=$('cksum');if(e)e.textContent='Đạt '+c.d+' | Không đạt '+c.k+' | Không áp dụng '+c.n+' | Chưa kiểm '+c.u};
 LISTL.ck={sort:'ngay',row:r=>{const c=ckCount(r);return[r.mau+(r.vt?' - '+r.vt:''),dmy(r.ngay)+' | đạt '+c.d+', không đạt '+c.k+', chưa kiểm '+c.u,c.k?'Có mục không đạt':c.u?'Chưa xong':'Đạt',c.k?'bad':c.u?'wa':'ok']}};
 PAP.ck=r=>({title:'PHIẾU KIỂM TRA: '+r.mau.toUpperCase(),info:[['Công trình',P().info.ten],['Ngày',dmy(r.ngay)],['Vị trí',r.vt]],table:{head:['STT','Nội dung kiểm tra','Kết quả','Ghi chú'],w:[.6,4,1.3,2],rows:r.items.map((x,i)=>[String(i+1),x.t,x.v==='d'?{t:'Đạt',bg:'#0a8a3a',fg:'#fff'}:x.v==='k'?{t:'Không đạt',bg:'#c62828',fg:'#fff'}:x.v==='n'?'Không áp dụng':'',x.n])},sections:[{h:'Nhận xét chung',t:r.gc}],sign:['Người kiểm tra','Giám sát trưởng'],names:[r.nguoi,P().info.gstr]});
+
+const BTD=[[0,0,10,100,218.0,0.526,0.858,185.0],[0,0,10,150,266.0,0.514,0.839,185.0],[0,0,10,200,314.0,0.503,0.821,185.0],[0,0,10,250,360.0,0.493,0.804,185.0],[0,0,10,300,407.0,0.482,0.787,185.0],[0,0,10,350,453.0,0.471,0.769,185.0],[0,0,10,400,490.0,0.47,0.767,175.0],[0,0,20,100,206.0,0.536,0.874,175.0],[0,0,20,150,252.0,0.525,0.857,175.0],[0,0,20,200,297.0,0.514,0.839,175.0],[0,0,20,250,341.0,0.504,0.823,175.0],[0,0,20,300,385.0,0.494,0.807,175.0],[0,0,20,350,417.0,0.49,0.8,170.0],[0,0,20,400,462.0,0.483,0.789,165.0],[0,0,40,100,194.0,0.545,0.89,164.0],[0,0,40,150,237.0,0.536,0.874,165.0],[0,0,40,200,280.0,0.526,0.858,165.0],[0,0,40,250,321.0,0.516,0.842,165.0],[0,0,40,300,362.0,0.507,0.826,165.0],[0,0,40,350,404.0,0.497,0.811,165.0],[0,0,40,400,461.0,0.484,0.789,165.0],[0,0,70,100,182.0,0.555,0.906,154.0],[0,0,70,150,222.0,0.546,0.891,154.0],[0,0,70,200,263.0,0.537,0.876,154.0],[0,0,70,250,301.0,0.528,0.861,155.0],[0,0,70,300,340.0,0.519,0.846,155.0],[0,0,70,350,379.0,0.51,0.832,155.0],[0,0,70,400,433.0,0.497,0.811,155.0],[0,1,10,100,227.0,0.518,0.845,193.0],[0,1,10,150,278.0,0.506,0.826,193.0],[0,1,10,200,328.0,0.495,0.807,193.0],[0,1,10,250,376.0,0.483,0.789,193.0],[0,1,10,300,418.0,0.476,0.776,190.0],[0,1,10,350,466.0,0.465,0.759,190.0],[0,1,10,400,518.0,0.456,0.745,185.0],[0,1,20,100,215.0,0.528,0.861,183.0],[0,1,20,150,263.0,0.517,0.843,183.0],[0,1,20,200,311.0,0.506,0.825,183.0],[0,1,20,250,356.0,0.495,0.808,183.0],[0,1,20,300,396.0,0.488,0.796,180.0],[0,1,20,350,429.0,0.484,0.79,175.0],[0,1,20,400,476.0,0.477,0.778,170.0],[0,1,40,100,203.0,0.538,0.877,172.0],[0,1,40,150,248.0,0.527,0.86,173.0],[0,1,40,200,293.0,0.517,0.843,173.0],[0,1,40,250,337.0,0.507,0.827,173.0],[0,1,40,300,380.0,0.497,0.811,173.0],[0,1,40,350,417.0,0.49,0.8,170.0],[0,1,40,400,476.0,0.477,0.778,170.0],[0,1,70,100,191.0,0.548,0.893,162.0],[0,1,70,150,234.0,0.538,0.877,162.0],[0,1,70,200,276.0,0.528,0.861,162.0],[0,1,70,250,317.0,0.518,0.846,163.0],[0,1,70,300,358.0,0.509,0.831,163.0],[0,1,70,350,392.0,0.503,0.821,160.0],[0,1,70,400,448.0,0.49,0.8,160.0],[0,2,10,100,236.0,0.511,0.833,200.0],[0,2,10,150,288.0,0.499,0.814,200.0],[0,2,10,200,340.0,0.487,0.794,200.0],[0,2,10,250,390.0,0.475,0.775,200.0],[0,2,10,300,429.0,0.47,0.767,195.0],[0,2,10,350,466.0,0.465,0.759,190.0],[0,2,10,400,518.0,0.456,0.745,185.0],[0,2,20,100,225.0,0.52,0.848,191.0],[0,2,20,150,275.0,0.508,0.829,191.0],[0,2,20,200,324.0,0.497,0.811,191.0],[0,2,20,250,372.0,0.486,0.793,191.0],[0,2,20,300,407.0,0.482,0.786,185.0],[0,2,20,350,453.0,0.471,0.769,185.0],[0,2,20,400,504.0,0.463,0.756,180.0],[0,2,40,100,213.0,0.53,0.864,180.0],[0,2,40,150,260.0,0.519,0.847,181.0],[0,2,40,200,307.0,0.508,0.829,181.0],[0,2,40,250,352.0,0.498,0.812,181.0],[0,2,40,300,396.0,0.488,0.796,180.0],[0,2,40,350,429.0,0.484,0.79,175.0],[0,2,40,400,476.0,0.477,0.778,170.0],[0,2,70,100,201.0,0.54,0.881,170.0],[0,2,70,150,245.0,0.529,0.864,170.0],[0,2,70,200,290.0,0.519,0.847,170.0],[0,2,70,250,333.0,0.509,0.831,171.0],[0,2,70,300,375.0,0.499,0.815,171.0],[0,2,70,350,392.0,0.503,0.821,160.0],[0,2,70,400,448.0,0.49,0.8,160.0],[0,3,10,100,236.0,0.511,0.833,200.0],[0,3,10,150,288.0,0.499,0.814,200.0],[0,3,10,200,340.0,0.487,0.794,200.0],[0,3,10,250,390.0,0.475,0.775,200.0],[0,3,10,300,440.0,0.464,0.757,200.0],[0,3,10,350,466.0,0.465,0.759,190.0],[0,3,10,400,518.0,0.456,0.745,185.0],[0,3,20,100,234.0,0.512,0.835,199.0],[0,3,20,150,286.0,0.5,0.816,199.0],[0,3,20,200,338.0,0.488,0.796,199.0],[0,3,20,250,388.0,0.477,0.778,199.0],[0,3,20,300,418.0,0.476,0.776,190.0],[0,3,20,350,453.0,0.471,0.769,185.0],[0,3,20,400,504.0,0.463,0.756,180.0],[0,3,40,100,222.0,0.522,0.852,188.0],[0,3,40,150,271.0,0.511,0.833,189.0],[0,3,40,200,321.0,0.499,0.815,189.0],[0,3,40,250,368.0,0.488,0.797,189.0],[0,3,40,300,396.0,0.488,0.796,180.0],[0,3,40,350,429.0,0.484,0.79,175.0],[0,3,40,400,476.0,0.477,0.778,170.0],[0,3,70,100,210.0,0.532,0.868,178.0],[0,3,70,150,257.0,0.521,0.85,178.0],[0,3,70,200,303.0,0.51,0.833,178.0],[0,3,70,250,348.0,0.5,0.816,179.0],[0,3,70,300,374.0,0.5,0.816,170.0],[0,3,70,350,404.0,0.497,0.81,165.0],[0,3,70,400,448.0,0.49,0.8,160.0],[0,4,10,100,236.0,0.511,0.833,200.0],[0,4,10,150,288.0,0.499,0.814,200.0],[0,4,10,200,340.0,0.487,0.794,200.0],[0,4,10,250,390.0,0.475,0.775,200.0],[0,4,10,300,429.0,0.47,0.767,195.0],[0,4,10,350,466.0,0.465,0.759,190.0],[0,4,10,400,518.0,0.456,0.745,185.0],[0,4,20,100,236.0,0.511,0.833,200.0],[0,4,20,150,288.0,0.499,0.814,200.0],[0,4,20,200,340.0,0.487,0.794,200.0],[0,4,20,250,390.0,0.475,0.775,200.0],[0,4,20,300,418.0,0.476,0.776,190.0],[0,4,20,350,453.0,0.471,0.769,185.0],[0,4,20,400,504.0,0.463,0.756,180.0],[0,4,40,100,224.0,0.52,0.849,190.0],[0,4,40,150,274.0,0.509,0.831,190.0],[0,4,40,200,323.0,0.498,0.812,190.0],[0,4,40,250,371.0,0.487,0.794,190.0],[0,4,40,300,407.0,0.482,0.786,185.0],[0,4,40,350,453.0,0.471,0.769,185.0],[0,4,40,400,490.0,0.47,0.767,175.0],[0,4,70,100,220.0,0.524,0.855,186.0],[0,4,70,150,268.0,0.513,0.837,186.0],[0,4,70,200,317.0,0.502,0.818,186.0],[0,4,70,250,364.0,0.491,0.801,187.0],[0,4,70,300,385.0,0.494,0.806,175.0],[0,4,70,350,417.0,0.49,0.8,170.0],[0,4,70,400,462.0,0.483,0.789,165.0],[0,5,20,250,390.0,0.475,0.775,200.0],[0,5,20,300,440.0,0.464,0.757,200.0],[0,5,40,250,380.0,0.481,0.785,195.0],[0,5,40,300,429.0,0.47,0.767,195.0],[1,0,10,150,218.0,0.526,0.858,185.0],[1,0,10,200,259.0,0.516,0.842,185.0],[1,0,10,250,301.0,0.506,0.826,185.0],[1,0,10,300,342.0,0.497,0.811,185.0],[1,0,10,350,385.0,0.487,0.795,185.0],[1,0,10,400,425.0,0.478,0.78,185.0],[1,0,10,450,446.0,0.48,0.783,175.0],[1,0,10,500,485.0,0.475,0.774,170.0],[1,0,10,600,552.0,0.466,0.761,160.0],[1,0,20,150,206.0,0.536,0.874,175.0],[1,0,20,200,245.0,0.527,0.859,175.0],[1,0,20,250,285.0,0.517,0.844,175.0],[1,0,20,300,323.0,0.508,0.83,175.0],[1,0,20,350,364.0,0.499,0.814,175.0],[1,0,20,400,391.0,0.496,0.81,170.0],[1,0,20,450,421.0,0.493,0.804,165.0],[1,0,20,500,470.0,0.481,0.786,165.0],[1,0,20,600,552.0,0.466,0.761,160.0],[1,0,40,150,194.0,0.545,0.89,164.0],[1,0,40,200,230.0,0.537,0.876,165.0],[1,0,40,250,268.0,0.528,0.862,165.0],[1,0,40,300,305.0,0.52,0.848,165.0],[1,0,40,350,343.0,0.511,0.834,165.0],[1,0,40,400,379.0,0.503,0.82,165.0],[1,0,40,450,420.0,0.493,0.805,165.0],[1,0,40,500,456.0,0.488,0.797,160.0],[1,0,40,600,535.0,0.474,0.773,155.0],[1,0,70,150,182.0,0.555,0.906,154.0],[1,0,70,200,216.0,0.547,0.893,154.0],[1,0,70,250,252.0,0.539,0.88,154.0],[1,0,70,300,286.0,0.531,0.867,155.0],[1,0,70,350,322.0,0.523,0.853,155.0],[1,0,70,400,356.0,0.515,0.841,155.0],[1,0,70,450,394.0,0.506,0.826,155.0],[1,0,70,500,441.0,0.496,0.809,155.0],[1,0,70,600,534.0,0.474,0.774,155.0],[1,1,10,150,227.0,0.518,0.845,193.0],[1,1,10,200,270.0,0.508,0.829,193.0],[1,1,10,250,314.0,0.498,0.812,193.0],[1,1,10,300,357.0,0.488,0.796,193.0],[1,1,10,350,395.0,0.481,0.785,190.0],[1,1,10,400,437.0,0.471,0.769,190.0],[1,1,10,450,472.0,0.467,0.762,185.0],[1,1,10,500,485.0,0.475,0.774,170.0],[1,1,10,600,552.0,0.466,0.761,160.0],[1,1,20,150,215.0,0.528,0.861,183.0],[1,1,20,200,256.0,0.518,0.846,183.0],[1,1,20,250,298.0,0.509,0.83,183.0],[1,1,20,300,338.0,0.499,0.815,183.0],[1,1,20,350,374.0,0.493,0.804,180.0],[1,1,20,400,403.0,0.49,0.8,175.0],[1,1,20,450,434.0,0.486,0.794,170.0],[1,1,20,500,485.0,0.475,0.774,170.0],[1,1,20,600,552.0,0.466,0.761,160.0],[1,1,40,150,203.0,0.538,0.877,172.0],[1,1,40,200,242.0,0.529,0.863,173.0],[1,1,40,250,281.0,0.52,0.848,173.0],[1,1,40,300,319.0,0.511,0.833,173.0],[1,1,40,350,359.0,0.502,0.818,173.0],[1,1,40,400,391.0,0.496,0.81,170.0],[1,1,40,450,434.0,0.486,0.794,170.0],[1,1,40,500,470.0,0.481,0.786,165.0],[1,1,40,600,552.0,0.466,0.761,160.0],[1,1,70,150,191.0,0.548,0.893,162.0],[1,1,70,200,227.0,0.539,0.88,162.0],[1,1,70,250,265.0,0.531,0.866,162.0],[1,1,70,300,301.0,0.522,0.852,163.0],[1,1,70,350,338.0,0.514,0.838,163.0],[1,1,70,400,368.0,0.509,0.83,160.0],[1,1,70,450,408.0,0.499,0.815,160.0],[1,1,70,500,456.0,0.488,0.797,160.0],[1,1,70,600,535.0,0.474,0.773,155.0],[1,2,10,150,236.0,0.511,0.833,200.0],[1,2,10,200,280.0,0.501,0.817,200.0],[1,2,10,250,326.0,0.49,0.799,200.0],[1,2,10,300,370.0,0.48,0.783,200.0],[1,2,10,350,406.0,0.475,0.775,195.0],[1,2,10,400,437.0,0.471,0.769,190.0],[1,2,10,450,472.0,0.467,0.762,185.0],[1,2,10,500,485.0,0.475,0.774,170.0],[1,2,10,600,552.0,0.466,0.761,160.0],[1,2,20,150,224.0,0.52,0.849,190.0],[1,2,20,200,266.0,0.511,0.833,190.0],[1,2,20,250,310.0,0.501,0.817,190.0],[1,2,20,300,352.0,0.491,0.801,190.0],[1,2,20,350,385.0,0.487,0.795,185.0],[1,2,20,400,426.0,0.478,0.779,185.0],[1,2,20,450,459.0,0.473,0.773,180.0],[1,2,20,500,499.0,0.468,0.763,175.0],[1,2,20,600,552.0,0.466,0.761,160.0],[1,2,40,150,213.0,0.53,0.864,180.0],[1,2,40,200,253.0,0.521,0.85,180.0],[1,2,40,250,294.0,0.511,0.834,180.0],[1,2,40,300,334.0,0.502,0.819,180.0],[1,2,40,350,364.0,0.499,0.814,175.0],[1,2,40,400,403.0,0.49,0.8,175.0],[1,2,40,450,434.0,0.486,0.794,170.0],[1,2,40,500,470.0,0.481,0.786,165.0],[1,2,40,600,552.0,0.466,0.761,160.0],[1,2,70,150,201.0,0.54,0.881,170.0],[1,2,70,200,239.0,0.531,0.866,170.0],[1,2,70,250,278.0,0.522,0.851,170.0],[1,2,70,300,315.0,0.514,0.838,170.0],[1,2,70,350,354.0,0.505,0.824,170.0],[1,2,70,400,380.0,0.502,0.82,165.0],[1,2,70,450,421.0,0.493,0.804,165.0],[1,2,70,500,456.0,0.488,0.797,160.0],[1,2,70,600,535.0,0.474,0.773,155.0],[1,3,10,150,236.0,0.511,0.833,200.0],[1,3,10,200,280.0,0.501,0.817,200.0],[1,3,10,250,326.0,0.49,0.799,200.0],[1,3,10,300,370.0,0.48,0.783,200.0],[1,3,10,350,416.0,0.469,0.766,200.0],[1,3,10,400,437.0,0.471,0.769,190.0],[1,3,10,450,472.0,0.467,0.762,185.0],[1,3,10,500,485.0,0.475,0.774,170.0],[1,3,10,600,552.0,0.466,0.761,160.0],[1,3,20,150,234.0,0.513,0.836,198.0],[1,3,20,200,277.0,0.503,0.82,198.0],[1,3,20,250,323.0,0.492,0.803,198.0],[1,3,20,300,366.0,0.482,0.787,198.0],[1,3,20,350,395.0,0.481,0.785,190.0],[1,3,20,400,426.0,0.478,0.779,185.0],[1,3,20,450,459.0,0.473,0.773,180.0],[1,3,20,500,499.0,0.468,0.763,175.0],[1,3,20,600,552.0,0.466,0.761,160.0],[1,3,40,150,222.0,0.552,0.852,188.0],[1,3,40,200,264.0,0.512,0.836,189.0],[1,3,40,250,307.0,0.502,0.82,189.0],[1,3,40,300,349.0,0.493,0.804,189.0],[1,3,40,350,374.0,0.493,0.804,180.0],[1,3,40,400,403.0,0.49,0.8,175.0],[1,3,40,450,434.0,0.486,0.794,170.0],[1,3,40,500,470.0,0.481,0.786,165.0],[1,3,40,600,552.0,0.466,0.761,160.0],[1,3,70,150,210.0,0.532,0.868,178.0],[1,3,70,200,250.0,0.523,0.853,178.0],[1,3,70,250,291.0,0.513,0.837,178.0],[1,3,70,300,330.0,0.504,0.823,179.0],[1,3,70,350,354.0,0.505,0.824,170.0],[1,3,70,400,380.0,0.502,0.82,165.0],[1,3,70,450,421.0,0.493,0.804,165.0],[1,3,70,500,456.0,0.488,0.797,160.0],[1,3,70,600,535.0,0.474,0.773,155.0],[1,4,10,150,236.0,0.511,0.833,200.0],[1,4,10,200,280.0,0.501,0.817,200.0],[1,4,10,250,326.0,0.49,0.799,200.0],[1,4,10,300,370.0,0.48,0.783,200.0],[1,4,10,350,406.0,0.475,0.775,195.0],[1,4,10,400,437.0,0.471,0.769,190.0],[1,4,10,450,472.0,0.467,0.762,185.0],[1,4,10,500,485.0,0.475,0.774,170.0],[1,4,10,600,552.0,0.466,0.761,160.0],[1,4,20,150,236.0,0.511,0.833,200.0],[1,4,20,200,280.0,0.501,0.817,200.0],[1,4,20,250,326.0,0.49,0.799,200.0],[1,4,20,300,370.0,0.48,0.783,200.0],[1,4,20,350,395.0,0.481,0.785,190.0],[1,4,20,400,426.0,0.478,0.779,185.0],[1,4,20,450,459.0,0.473,0.773,180.0],[1,4,20,500,499.0,0.468,0.763,175.0],[1,4,20,600,552.0,0.466,0.761,160.0],[1,4,40,150,224.0,0.52,0.849,190.0],[1,4,40,200,266.0,0.511,0.833,190.0],[1,4,40,250,310.0,0.501,0.817,190.0],[1,4,40,300,352.0,0.491,0.801,190.0],[1,4,40,350,385.0,0.487,0.795,185.0],[1,4,40,400,426.0,0.478,0.779,185.0],[1,4,40,450,446.0,0.48,0.783,175.0],[1,4,40,500,470.0,0.481,0.786,165.0],[1,4,40,600,552.0,0.466,0.761,160.0],[1,4,70,150,220.0,0.524,0.855,186.0],[1,4,70,200,261.0,0.515,0.84,186.0],[1,4,70,250,304.0,0.505,0.823,186.0],[1,4,70,300,345.0,0.495,0.808,187.0],[1,4,70,350,364.0,0.499,0.814,175.0],[1,4,70,400,391.0,0.496,0.81,170.0],[1,4,70,450,421.0,0.493,0.804,165.0],[1,4,70,500,456.0,0.488,0.797,160.0],[1,4,70,600,535.0,0.474,0.773,155.0],[1,5,20,300,370.0,0.48,0.783,200.0],[1,5,20,350,416.0,0.469,0.766,200.0],[1,5,20,400,460.0,0.459,0.749,200.0],[1,5,40,300,361.0,0.485,0.792,195.0],[1,5,40,350,406.0,0.475,0.775,195.0],[1,5,40,400,449.0,0.465,0.759,195.0]];
+const VUD=[[0,"th",0,10,71.0,118.0,1.27,221.0],[0,"th",0,25,124.0,108.0,1.24,222.0],[0,"th",0,50,229.0,80.0,1.2,221.0],[0,"th",0,75,320.0,55.0,1.17,220.0],[0,"th",0,100,413.0,31.0,1.14,219.0],[0,"th",1,10,78.0,114.0,1.24,231.0],[0,"th",1,25,134.0,101.0,1.22,233.0],[0,"th",1,50,248.0,72.0,1.18,231.0],[0,"th",1,75,344.0,48.0,1.14,231.0],[0,"th",2,10,88.0,112.0,1.21,243.0],[0,"th",2,25,153.0,93.0,1.19,245.0],[0,"th",2,50,282.0,61.0,1.14,242.0],[0,"xm",0,25,123.0,0,1.23,276.0],[0,"xm",0,50,224.0,0,1.17,273.0],[0,"xm",0,75,307.0,0,1.13,270.0],[0,"xm",0,100,395.0,0,1.08,266.0],[0,"xm",0,125,472.0,0,1.04,266.0],[0,"xm",1,25,133.0,0,1.21,280.0],[0,"xm",1,50,244.0,0,1.16,276.0],[0,"xm",1,75,335.0,0,1.11,272.0],[0,"xm",1,100,426.0,0,1.06,270.0],[0,"xm",2,25,154.0,0,1.2,283.0],[0,"xm",2,50,279.0,0,1.13,278.0],[0,"xm",2,75,381.0,0,1.08,275.0],[1,"th",0,25,96.0,92.0,1.27,223.0],[1,"th",0,50,178.0,76.0,1.24,221.0],[1,"th",0,75,248.0,62.0,1.21,222.0],[1,"th",0,100,321.0,46.0,1.18,221.0],[1,"th",0,125,392.0,31.0,1.15,220.0],[1,"th",1,25,103.0,90.0,1.24,234.0],[1,"th",1,50,192.0,71.0,1.21,233.0],[1,"th",1,75,267.0,56.0,1.18,232.0],[1,"th",1,100,347.0,39.0,1.15,230.0],[1,"th",2,25,118.0,85.0,1.22,246.0],[1,"th",2,50,218.0,64.0,1.18,245.0],[1,"th",2,75,303.0,46.0,1.14,243.0],[1,"xm",0,25,94.0,0,1.25,277.0],[1,"xm",0,50,172.0,0,1.2,275.0],[1,"xm",0,75,239.0,0,1.17,274.0],[1,"xm",0,100,309.0,0,1.13,270.0],[1,"xm",0,125,374.0,0,1.09,269.0],[1,"xm",0,150,435.0,0,1.06,266.0],[1,"xm",1,25,103.0,0,1.23,280.0],[1,"xm",1,50,188.0,0,1.19,279.0],[1,"xm",1,75,261.0,0,1.15,275.0],[1,"xm",1,100,336.0,0,1.11,273.0],[1,"xm",1,125,406.0,0,1.07,271.0],[1,"xm",2,25,118.0,0,1.22,285.0],[1,"xm",2,50,216.0,0,1.16,281.0],[1,"xm",2,75,298.0,0,1.12,278.0],[1,"xm",2,100,380.0,0,1.08,275.0]];
+
+// ===== Sổ tay xây dựng: cấp phối bê tông, vữa; tra cứu tiêu chuẩn; thành phần hạt =====
+const xnorm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
+const xfm=(v,d)=>v==null||!isFinite(v)?'':(+(+v).toFixed(d==null?2:d)).toLocaleString('vi-VN',{maximumFractionDigits:d==null?2:d});
+const XMN=['PCB 30','PC40, PCB 40'],SLN=['0,5 ÷ 1','2 ÷ 4','6 ÷ 8','10 ÷ 12','14 ÷ 17','18 ÷ 22'];
+const DMN={10:'Dmax 10 mm (cỡ 0,5x1 cm)',20:'Dmax 20 mm (cỡ 0,5x1 và 1x2 cm)',40:'Dmax 40 mm (cỡ 1x2 và 2x4 cm)',70:'Dmax 70 mm (cỡ 2x4 và 4x7 cm)'};
+const MAC_B=[[50,'B3,5'],[75,'B5'],[100,'B7,5'],[150,'B10; B12,5'],[200,'B15'],[250,'B20'],[300,'B22,5'],[350,'B25; B27,5'],[400,'B30'],[450,'B35'],[500,'B40'],[600,'B45']];
+const SANDN=['Cát vàng (M > 2)','Cát mịn (M = 1,5 ÷ 2)','Cát mịn (M = 0,7 ÷ 1,4)'];
+
+function cpS(){const u=P().ui;return u.cp=Object.assign({k:'bt',xm:1,sl:1,dm:20,mac:200,vol:'1',hh:'',vk:'xm',vx:1,vs:0,vm:75,vvol:'1'},u.cp||{})}
+ACT.cpset=t=>{const s=cpS();let v=t.dataset.v;if(v!==''&&!isNaN(v))v=+v;s[t.dataset.k]=v;save();render(true)};
+const cpChip=(k,v,lab,cur)=>`<span class="chip${cur===v?' on':''}" data-a="cpset" data-k="${k}" data-v="${v}">${esc(lab)}</span>`;
+function vuaRows(s){return VUD.filter(r=>r[0]===s.vx&&r[1]===s.vk&&r[2]===s.vs).map(r=>({mac:r[3],x:r[4],v:r[5],c:r[6],n:r[7]}))}
+function vuaWithInterp(rows){const a=rows.slice();
+ const lo=rows.find(r=>r.mac===50),hi=rows.find(r=>r.mac===75);
+ if(lo&&hi){const f=(60-50)/25;a.push({mac:60,x:lo.x+(hi.x-lo.x)*f,v:lo.v+(hi.v-lo.v)*f,c:lo.c+(hi.c-lo.c)*f,n:lo.n+(hi.n-lo.n)*f,ip:1})}
+ return a.sort((p,q)=>p.mac-q.mac)}
+function cpH(){
+ const s=cpS();let h=`<div class="chips" style="margin-bottom:8px">${cpChip('k','bt','Bê tông',s.k)}${cpChip('k','vua','Vữa xây, trát',s.k)}</div>`;
+ const src='Nguồn: Phụ lục VII Thông tư 38/2026/TT-BXD (định mức cấp phối vật liệu). Số liệu chưa tính hao hụt vận chuyển, bảo quản, thi công. Khi thi công phải thí nghiệm cấp phối thực tế theo vật liệu của công trình.';
+ if(s.k==='bt'){
+  h+=`<div class="card"><h2>Chọn loại bê tông</h2>
+  <div class="f"><label>Xi măng</label><div class="chips">${XMN.map((x,i)=>cpChip('xm',i,x,s.xm)).join('')}</div></div>
+  <div class="f"><label>Cỡ đá</label><div class="chips">${Object.keys(DMN).map(d=>cpChip('dm',+d,'Đá '+d+' mm',s.dm)).join('')}</div><div class="mut">${DMN[s.dm]}</div></div>
+  <div class="f"><label>Độ sụt (cm)</label><div class="chips">${SLN.map((x,i)=>cpChip('sl',i,x,s.sl)).join('')}</div></div>`;
+  const rows=BTD.filter(r=>r[0]===s.xm&&r[1]===s.sl&&r[2]===s.dm);
+  if(!rows.length){h+=`<div class="mut" style="color:#c62828">Bảng định mức không có tổ hợp này (độ sụt 18 ÷ 22 cm chỉ có đá 20 và 40 mm, mác 250 ÷ 400).</div></div><div class="mut">${src}</div>`;return h}
+  let mac=s.mac;if(!rows.some(r=>r[3]===mac))mac=rows.reduce((a,r)=>Math.abs(r[3]-s.mac)<Math.abs(a-s.mac)?r[3]:a,rows[0][3]);
+  h+=`<div class="f"><label>Mác bê tông</label><div class="chips">${rows.map(r=>cpChip('mac',r[3],'M'+r[3],mac)).join('')}</div>
+  <div class="mut">Tương đương cấp độ bền ${(MAC_B.find(m=>m[0]===mac)||[0,'(không có trong bảng tương quan)'])[1]}. ${s.xm===1?'Xi măng PC40 bắt đầu từ mác 150; mác 100 chỉ có với PCB 30.':''}</div></div></div>`;
+  const r=rows.find(x=>x[3]===mac),vol=n(s.vol)||1,hh=n(s.hh)||0,f=vol*(1+hh/100);
+  h+=`<div class="card"><h2>Hao phí vật liệu</h2><div class="g2">
+   <div class="f"><label>Khối lượng bê tông (m³)</label><input data-cp="vol" inputmode="decimal" value="${esc(s.vol)}"></div>
+   <div class="f"><label>Hao hụt thêm (%)</label><input data-cp="hh" inputmode="decimal" value="${esc(s.hh)}" placeholder="0"></div></div>
+   <div class="wrap"><table><tr><th>Vật liệu</th><th>Cho 1 m³</th><th>Cho ${esc(xfm(vol,2))} m³</th></tr>
+   <tr><td>Xi măng (kg)</td><td>${xfm(r[4],0)}</td><td><b>${xfm(r[4]*f,0)}</b> (${xfm(r[4]*f/50,1)} bao 50 kg)</td></tr>
+   <tr><td>Cát vàng (m³)</td><td>${xfm(r[5],3)}</td><td><b>${xfm(r[5]*f,2)}</b></td></tr>
+   <tr><td>Đá dăm (m³)</td><td>${xfm(r[6],3)}</td><td><b>${xfm(r[6]*f,2)}</b></td></tr>
+   <tr><td>Nước (lít)</td><td>${xfm(r[7],0)}</td><td><b>${xfm(r[7]*f,0)}</b></td></tr></table></div></div>`;
+  h+=`<div class="card"><h2>Toàn bảng: ${XMN[s.xm]}, đá ${s.dm} mm, độ sụt ${SLN[s.sl]} cm</h2><div class="wrap"><table><tr><th>Mác</th><th>Xi măng kg</th><th>Cát m³</th><th>Đá m³</th><th>Nước lít</th></tr>${rows.map(x=>`<tr${x[3]===mac?' style="background:#e6f4ea"':''}><td>M${x[3]}</td><td>${xfm(x[4],0)}</td><td>${xfm(x[5],3)}</td><td>${xfm(x[6],3)}</td><td>${xfm(x[7],0)}</td></tr>`).join('')}</table></div>
+  <div class="mut">Các mác cao trong bảng gốc có ghi phụ gia dẻo hóa, siêu dẻo hoặc poly: xem định mức gốc khi lập dự toán. Bê tông chống thấm, cát mịn, chịu uốn, không co ngót: cộng trừ theo mục II Phụ lục (xi măng +5%, cát +12% hoặc -12%...).</div></div><div class="mut">${src}</div>`;
+ }else{
+  h+=`<div class="card"><h2>Chọn loại vữa</h2>
+  <div class="f"><label>Loại vữa</label><div class="chips">${cpChip('vk','xm','Xi măng - cát',s.vk)}${cpChip('vk','th','Tam hợp (xi măng - vôi - cát)',s.vk)}</div></div>
+  <div class="f"><label>Xi măng</label><div class="chips">${XMN.map((x,i)=>cpChip('vx',i,x,s.vx)).join('')}</div></div>
+  <div class="f"><label>Cát</label><div class="chips">${SANDN.map((x,i)=>cpChip('vs',i,x,s.vs)).join('')}</div></div>`;
+  const rows=vuaWithInterp(vuaRows(s));
+  if(!rows.length){h+='<div class="mut" style="color:#c62828">Không có định mức cho tổ hợp này.</div></div>';return h}
+  let mac=s.vm;if(!rows.some(r=>r.mac===mac))mac=rows.reduce((a,r)=>Math.abs(r.mac-s.vm)<Math.abs(a-s.vm)?r.mac:a,rows[0].mac);
+  h+=`<div class="f"><label>Mác vữa</label><div class="chips">${rows.map(r=>cpChip('vm',r.mac,'M'+r.mac+(r.ip?' (nội suy)':''),mac)).join('')}</div></div></div>`;
+  const r=rows.find(x=>x.mac===mac),vol=n(s.vvol)||1;
+  h+=`<div class="card"><h2>Hao phí cho vữa M${mac}</h2><div class="f"><label>Khối lượng vữa (m³)</label><input data-cp="vvol" inputmode="decimal" value="${esc(s.vvol)}"></div>
+  <div class="wrap"><table><tr><th>Vật liệu</th><th>Cho 1 m³</th><th>Cho ${esc(xfm(vol,2))} m³</th></tr>
+  <tr><td>Xi măng (kg)</td><td>${xfm(r.x,0)}</td><td><b>${xfm(r.x*vol,0)}</b> (${xfm(r.x*vol/50,1)} bao 50 kg)</td></tr>
+  ${s.vk==='th'?`<tr><td>Vôi cục (kg)</td><td>${xfm(r.v,0)}</td><td><b>${xfm(r.v*vol,0)}</b></td></tr>`:''}
+  <tr><td>Cát (m³)</td><td>${xfm(r.c,2)}</td><td><b>${xfm(r.c*vol,2)}</b></td></tr>
+  <tr><td>Nước (lít)</td><td>${xfm(r.n,0)}</td><td><b>${xfm(r.n*vol,0)}</b></td></tr></table></div>
+  ${r.ip?'<div class="mut" style="color:#d98200">Mác 60 không có trong bảng định mức. Số trên là nội suy tuyến tính giữa M50 và M75, chỉ để tham khảo. Muốn dùng làm căn cứ thì phải thí nghiệm cấp phối.</div>':''}</div>`;
+  h+=`<div class="card"><h2>Toàn bảng vữa đã chọn</h2><div class="wrap"><table><tr><th>Mác</th><th>Xi măng kg</th>${s.vk==='th'?'<th>Vôi kg</th>':''}<th>Cát m³</th><th>Nước lít</th></tr>${rows.map(x=>`<tr${x.mac===mac?' style="background:#e6f4ea"':''}><td>M${x.mac}${x.ip?' *':''}</td><td>${xfm(x.x,0)}</td>${s.vk==='th'?'<td>'+xfm(x.v,0)+'</td>':''}<td>${xfm(x.c,2)}</td><td>${xfm(x.n,0)}</td></tr>`).join('')}</table></div></div><div class="mut">${src}</div>`;
+ }
+ return h;
+}
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.cp)return;const s=cpS();s[t.dataset.cp]=t.value;save();
+ const pos=t.selectionStart,id=t.dataset.cp;render(true);const nt=app.querySelector(`[data-cp="${id}"]`);if(nt){nt.focus();try{nt.setSelectionRange(pos,pos)}catch(_){}}});
+
+// ===== Tra cứu tiêu chuẩn thi công, nghiệm thu =====
+const TCD=[
+{id:'nen',ten:'Nền đường đắp K95, K98',sub:'TCVN 9436:2012 - Nền đường ô tô, thi công và nghiệm thu',blocks:[
+ {p:'Độ chặt K yêu cầu (K95, K98...) lấy theo hồ sơ thiết kế và Bảng 2 của tiêu chuẩn (theo cấp đường). Bảng dưới là đường cấp IV đến VI và đường GTNT; công trình khác cấp thì đối chiếu bản gốc.'},
+ {h:'Quy trình nghiệm thu nền đắp',ol:['Nghiệm thu nền thiên nhiên trước khi đắp: vét hữu cơ, đánh cấp (mặt dốc 20 ÷ 50%), lu nền tự nhiên (K ≥ 0,85, đường cao hơn 0,9).','Thí nghiệm vật liệu đắp: độ ẩm, giới hạn chảy, chỉ số dẻo, đầm nén tiêu chuẩn, CBR; tối thiểu 2 vị trí mỗi loại đất mỗi đoạn.','Đắp thử, xác định bề dày rải, số lượt lu (mục 6.7). Chiều dày lớp sau lu không nhỏ hơn 30 cm với cùng loại vật liệu; lớp nền trên cùng không dưới 10 cm.','Đầm nén ở độ ẩm Wo ± 2%. Rải bù lớp mỏng dưới 10 cm phải cuốc băm, tưới ẩm.','Kiểm tra độ chặt từng lớp: ít nhất 2 vị trí trên 1000 m², không đủ 1000 m² cũng kiểm 2 vị trí (mục 7.3.10).','Nghiệm thu từng lớp bằng biên bản, đạt mới đắp lớp tiếp. Kiểm yếu tố hình học theo Bảng 1 khi nghiệm thu đoạn nền.']},
+ {h:'Sai số cho phép, mật độ kiểm tra (Bảng 1, đường cấp IV - VI)',tb:{head:['Chỉ tiêu','Cho phép','Mật độ'],rows:[['Bề rộng đỉnh nền','Không nhỏ hơn thiết kế','50 m / 1 vị trí'],['Độ dốc ngang','± 0,5 %','50 m / 1 mặt cắt'],['Cao độ tim','+10 mm; -20 mm','50 m / 1 điểm'],['Tim tuyến','100 mm','50 m / 1 điểm, TD, TC'],['Dốc mái ta luy','Không dốc hơn thiết kế','20 m / 1 vị trí'],['Bằng phẳng mái ta luy đắp','50 mm dưới thước 3 m','20 m / 1 mặt cắt'],['Bằng phẳng mặt mỗi lớp, mặt nền','70% khe hở ≤ 15 mm, còn lại ≤ 20 mm (đường không phải cấp I, II)','Theo TCVN 8864:2011']]}},
+ {h:'Đắp tiếp giáp cống',p:'Lớp đầm 10 ÷ 20 cm (đầm nhỏ dưới 10 cm). K ≥ 0,95 (đường cấp thấp). Kiểm độ chặt từng lớp như nền thường. Lớp phòng nước, thoát nước phía sau công trình phải nghiệm thu đạt trước khi đắp.'},
+ {p:'Nguồn: trang wiki TCVN 9436-2012 trong vault (đọc từ bản PDF 38 trang). Bảng 2 (K theo cấp đường) và hình phạm vi đắp quanh cống chưa trích: xem bản gốc.'}]},
+{id:'cpdd',ten:'Cấp phối đá dăm lớp móng dưới, lớp móng trên',sub:'TCVN 8859:2023 - Lớp móng cấp phối đá dăm, thi công và nghiệm thu (thay bản 2011)',blocks:[
+ {h:'Chọn loại theo lớp',p:'CPĐD-37,5 dùng cho lớp móng dưới. CPĐD-25 dùng cho lớp móng trên. CPĐD-19 dùng bù vênh, tăng cường trên mặt đường cũ. Loại cần dùng phải ghi trong hồ sơ thiết kế.'},
+ {h:'Thành phần hạt (Bảng 1), % lọt sàng',tb:{head:['Sàng (mm)','CPĐD-37,5','CPĐD-25','CPĐD-19'],rows:[['50','100','-','-'],['37,5','95 ÷ 100','100','-'],['25','-','79 ÷ 90','100'],['19','58 ÷ 78','67 ÷ 83','90 ÷ 100'],['9,5','39 ÷ 59','49 ÷ 64','58 ÷ 73'],['4,75','24 ÷ 39','34 ÷ 54','39 ÷ 59'],['2,36','15 ÷ 30','25 ÷ 40','30 ÷ 45'],['0,425','7 ÷ 19','12 ÷ 24','13 ÷ 27'],['0,075','2 ÷ 12','2 ÷ 12','2 ÷ 12']]}},
+ {p:'Dùng mục "Thành phần hạt" của app để nhập số cân từng sàng và vẽ đường cấp phối so với giới hạn này.'},
+ {h:'Chỉ tiêu cơ lý (Bảng 2), loại I và loại II',tb:{head:['Chỉ tiêu','CPĐD-I','CPĐD-II'],rows:[['Hao mòn Los-Angeles LA, % không lớn hơn','35','40'],['CBR tại K98, ngâm 96 h, % không nhỏ hơn','100','-'],['Giới hạn chảy WL, % không lớn hơn','25','35'],['Chỉ số dẻo IP, % không lớn hơn','6','6'],['Tích số dẻo PP = IP x % lọt 0,075, không lớn hơn','45','60'],['Hạt thoi dẹt, % không lớn hơn','18','20']]}},
+ {h:'Kiểm tra trong thi công, nghiệm thu',ol:['Nguồn vật liệu: mẫu tại nguồn mỗi 3000 m³, hoặc khi nguồn mới, đổi địa tầng, đổi dây chuyền nghiền, chất lượng bất thường.','Vật liệu tập kết: mẫu mỗi 1000 m³ cho mỗi nguồn.','Trong thi công: mỗi 200 m³ hoặc một ca lấy 1 mẫu thành phần hạt, độ ẩm.','Độ chặt lu lèn K không nhỏ hơn 0,98 (so với γ khô lớn nhất theo TCVN 12790 phương pháp II-D). Cuối giai đoạn lu: 2000 m² thí nghiệm 1 vị trí ngẫu nhiên. Có thể dùng rót cát theo AASHTO T 191.','Nghiệm thu hạng mục: độ chặt và chiều dày 2 vị trí ngẫu nhiên mỗi 7000 m² hoặc mỗi km (mặt đường 2 làn), rải bằng máy san thì 3 vị trí. Yếu tố hình học đo mật độ bằng 20% của Bảng 4.']},
+ {h:'Sai số cho phép hình học (Bảng 4)',tb:{head:['Chỉ tiêu','Móng dưới','Móng trên','Mật độ'],rows:[['Cao độ','- 10 mm','- 5 mm','40 ÷ 50 m (đoạn thẳng), 20 ÷ 25 m (đường cong đứng) / 1 trắc ngang'],['Độ dốc ngang','± 0,5 %','± 0,3 %','như trên'],['Chiều dày','± 10 mm','± 5 mm','như trên'],['Chiều rộng','- 50 mm','- 50 mm','như trên'],['Khe hở dưới thước 3 m','≤ 10 mm','≤ 5 mm','100 m / 1 vị trí']]}},
+ {p:'Bảng 1 có chỗ in sai "8-3" ở sàng 19 mm của CPĐD-25: đọc là 67 ÷ 83 (khớp bản 2011). Nguồn: văn bản TCVN 8859:2023 đọc trực tiếp.'}]},
+{id:'btnc',ten:'Bê tông nhựa chặt C12,5; C16; C19',sub:'TCVN 8819:2011 - Mặt đường bê tông nhựa nóng, thi công và nghiệm thu',blocks:[
+ {p:'Lưu ý: bản 8819:2011 chỉ có BTNC 4,75; 9,5; 12,5; 19. Không có BTNC 16. Em cũng thấy dấu hiệu tiêu chuẩn này đã được chuyển sang TCVN 13567-1:2022 (có cả BTNC 16); em chưa đọc được bản 13567. Dự án nào áp dụng tiêu chuẩn nào thì theo chỉ dẫn kỹ thuật của dự án đó. Với BTNC 16, nhập giới hạn theo chỉ dẫn kỹ thuật ở mục "Thành phần hạt" (chọn Tự nhập giới hạn).'},
+ {h:'Cấp phối cốt liệu (Bảng 1), % lọt sàng',tb:{head:['Sàng (mm)','BTNC 9,5','BTNC 12,5','BTNC 19'],rows:[['25','-','-','100'],['19','-','100','90 ÷ 100'],['12,5','100','90 ÷ 100','71 ÷ 86'],['9,5','90 ÷ 100','74 ÷ 89','58 ÷ 78'],['4,75','55 ÷ 80','48 ÷ 71','36 ÷ 61'],['2,36','36 ÷ 63','30 ÷ 55','25 ÷ 45'],['1,18','25 ÷ 45','21 ÷ 40','17 ÷ 33'],['0,600','17 ÷ 33','15 ÷ 31','12 ÷ 25'],['0,300','12 ÷ 25','11 ÷ 22','8 ÷ 17'],['0,150','9 ÷ 17','8 ÷ 15','6 ÷ 12'],['0,075','6 ÷ 10','6 ÷ 10','5 ÷ 8'],['Nhựa tham khảo, %','5,2 ÷ 6,2','5,0 ÷ 6,0','4,8 ÷ 5,8'],['Chiều dày hợp lý sau lu, cm','4 ÷ 5','5 ÷ 7','6 ÷ 8']]}},
+ {h:'Chỉ tiêu Marshall (Bảng 3)',tb:{head:['Chỉ tiêu','BTNC 19; 12,5; 9,5'],rows:[['Số chày đầm','75 x 2 (BTNC 4,75: 50 x 2)'],['Độ ổn định 60 °C, 40 phút','≥ 8,0 kN (BTNC 4,75: ≥ 5,5)'],['Độ dẻo','2 ÷ 4 mm'],['Độ ổn định còn lại','≥ 75 %'],['Độ rỗng dư','3 ÷ 6 %']]}},
+ {h:'Nhiệt độ hỗn hợp (Bảng 9), nhựa 60/70',tb:{head:['Giai đoạn','Nhựa 40/50','Nhựa 60/70','Nhựa 85/100'],rows:[['Trộn trong thùng trộn','155 ÷ 165','150 ÷ 160','145 ÷ 155'],['Xả vào xe','145 ÷ 160','140 ÷ 155','135 ÷ 150'],['Đổ vào phễu máy rải','≥ 130','≥ 125','≥ 120'],['Bắt đầu lu','≥ 125','≥ 120','≥ 115'],['Kết thúc lu','≥ 85','≥ 80','≥ 75']]}},
+ {h:'Dung sai so với công thức chế tạo (Bảng 8)',tb:{head:['Chỉ tiêu','Dung sai (%)'],rows:[['Lọt sàng Dmax','0'],['Lọt sàng 12,5 và lớn hơn','8'],['Lọt sàng 9,5 và 4,75','7'],['Lọt sàng 2,36 và 1,18','6'],['Lọt sàng 0,600 và 0,300','5'],['Lọt sàng 0,150 và 0,075','3'],['Hàm lượng nhựa','0,2']]}},
+ {h:'Kiểm tra khi thi công (Bảng 12)',tb:{head:['Hạng mục','Tần suất','Yêu cầu'],rows:[['Nhiệt độ hỗn hợp trên xe','Mỗi xe','Bảng 9'],['Nhiệt độ khi rải, lu','50 m / điểm','Bảng 9'],['Chiều dày lớp','50 m / điểm (thuốn sắt)','Theo thiết kế'],['Bằng phẳng sau lu sơ bộ','25 m / mặt cắt, thước 3 m','Khe hở không quá 5 mm']]}},
+ {h:'Nghiệm thu mặt đường (Bảng 13)',tb:{head:['Hạng mục','Mật độ','Sai số cho phép'],rows:[['Bề rộng','50 m / mặt cắt','- 5 cm; chỗ hẹp không quá 5% chiều dài'],['Độ dốc ngang','50 m / mặt cắt','Lớp dưới ± 0,5%, lớp trên ± 0,25%; ≥ 95% điểm đạt'],['Chiều dày','2500 m² (330 m dài đường 2 làn) / tổ 3 mẫu khoan','Lớp dưới ± 8%, lớp trên ± 5% chiều dày; ≥ 95% điểm đạt, còn lại không vượt 10 mm'],['Cao độ','50 m / điểm','Lớp dưới -10 mm; +5 mm, lớp trên ± 5 mm; ≥ 95% điểm đạt, còn lại không quá 10 mm']]}},
+ {ol:['Độ chặt lu lèn K = γ mẫu khoan / γ mẫu Marshall tại trạm trộn, không nhỏ hơn 0,98. Mật độ: 2500 m² (330 m dài đường 2 làn) / tổ 3 mẫu khoan.','Cấp phối, hàm lượng nhựa trên mẫu mặt đường phải thỏa công thức chế tạo với dung sai Bảng 8. Mật độ 2500 m² / 1 mẫu.','Độ ổn định Marshall trên mẫu khoan không nhỏ hơn 75% giá trị Bảng 3; độ dẻo, độ rỗng dư trong giới hạn Bảng 3.','Độ bằng phẳng: IRI theo TCVN 8865:2011; đoạn ≤ 1 km đo bằng thước 3 m theo TCVN 8864:2011, 25 m / 1 làn. Độ nhám rắc cát theo TCVN 8866:2011, 5 điểm / km / làn.']},
+ {p:'Nguồn: văn bản TCVN 8819:2011 đọc trực tiếp từ bản PDF.'}]},
+{id:'mac',ten:'Mác bê tông và cấp độ bền',sub:'Bảng tương quan trong Thông tư 38/2026/TT-BXD',blocks:[{tb:{head:['Mác','Cấp độ bền','Mác','Cấp độ bền'],rows:[['50','B3,5','300','B22,5'],['75','B5','350','B25; B27,5'],['100','B7,5','400','B30'],['150','B10; B12,5','450','B35'],['200','B15','500','B40'],['250','B20','600','B45']]}}]}
+];
+function tcBlk(b){let h='';
+ if(b.h)h+=`<div style="font-weight:700;margin:10px 0 4px;color:var(--pri)">${esc(b.h)}</div>`;
+ if(b.p)h+=`<p style="margin:4px 0;line-height:1.45">${esc(b.p)}</p>`;
+ if(b.ol)h+=`<ol style="margin:4px 0 4px 18px;padding:0;line-height:1.45">${b.ol.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`;
+ if(b.tb)h+=`<div class="wrap"><table><tr>${b.tb.head.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${b.tb.rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+ return h}
+function tcText(d){return xnorm(d.ten+' '+d.sub+' '+JSON.stringify(d.blocks))}
+function tcList(){const q=xnorm(P().ui.tcq||'');let h='';
+ TCD.forEach(d=>{if(q&&!tcText(d).includes(q))return;
+  h+=`<details${q?' open':''}><summary>${esc(d.ten)}<div class="mut" style="font-weight:400">${esc(d.sub)}</div></summary><div>${d.blocks.map(tcBlk).join('')}</div></details>`});
+ return h||'<div class="card mut">Không có mục phù hợp.</div>'}
+function tcH(){return `<div class="f"><input id="tcq" placeholder="Tìm: K98, độ bằng phẳng, nhiệt độ lu, sai số..." value="${esc(P().ui.tcq||'')}"></div><div id="tcl">${tcList()}</div><div class="mut" style="margin-top:8px">Số liệu trích từ văn bản gốc, ghi nguồn ở cuối từng mục. Tiêu chuẩn có thể được sửa hoặc thay: luôn đối chiếu chỉ dẫn kỹ thuật của dự án.</div>`}
+document.addEventListener('input',e=>{if(e.target.id==='tcq'){P().ui.tcq=e.target.value;save();$('tcl').innerHTML=tcList()}});
+
+// ===== Thí nghiệm thành phần hạt (vẽ đường cấp phối) =====
+const HAP=[
+{id:'CPĐD-37,5 (lớp dưới)',src:'TCVN 8859:2023, Bảng 1',s:[[50,100,100],[37.5,95,100],[25,null,null],[19,58,78],[9.5,39,59],[4.75,24,39],[2.36,15,30],[0.425,7,19],[0.075,2,12]]},
+{id:'CPĐD-25 (lớp trên)',src:'TCVN 8859:2023, Bảng 1',s:[[37.5,100,100],[25,79,90],[19,67,83],[9.5,49,64],[4.75,34,54],[2.36,25,40],[0.425,12,24],[0.075,2,12]]},
+{id:'CPĐD-19 (bù vênh)',src:'TCVN 8859:2023, Bảng 1',s:[[25,100,100],[19,90,100],[9.5,58,73],[4.75,39,59],[2.36,30,45],[0.425,13,27],[0.075,2,12]]},
+{id:'BTNC 9,5',src:'TCVN 8819:2011, Bảng 1',s:[[12.5,100,100],[9.5,90,100],[4.75,55,80],[2.36,36,63],[1.18,25,45],[0.6,17,33],[0.3,12,25],[0.15,9,17],[0.075,6,10]]},
+{id:'BTNC 12,5 (C12,5)',src:'TCVN 8819:2011, Bảng 1',s:[[19,100,100],[12.5,90,100],[9.5,74,89],[4.75,48,71],[2.36,30,55],[1.18,21,40],[0.6,15,31],[0.3,11,22],[0.15,8,15],[0.075,6,10]]},
+{id:'BTNC 19 (C19)',src:'TCVN 8819:2011, Bảng 1',s:[[25,100,100],[19,90,100],[12.5,71,86],[9.5,58,78],[4.75,36,61],[2.36,25,45],[1.18,17,33],[0.6,12,25],[0.3,8,17],[0.15,6,12],[0.075,5,8]]},
+{id:'Tự nhập giới hạn (VD BTNC 16)',src:'Giới hạn nhập tay theo chỉ dẫn kỹ thuật',cus:1}];
+const CUS=[50,37.5,31.5,25,19,12.5,9.5,4.75,2.36,1.18,0.6,0.425,0.3,0.15,0.075];
+const HACOL=['#d32f2f','#1565c0','#ef6c00'];
+const haP=r=>HAP.find(p=>p.id===r.loai)||HAP[0];
+const haSv=r=>haP(r).cus?CUS.map((s,i)=>[s,n((r.limr[i]||{}).a),n((r.limr[i]||{}).b)]):haP(r).s;
+const xr1=v=>v==null?null:Math.round(v*10)/10;
+function haCalc(r){
+ const sv=haSv(r),cd=r.mode==='Sót cộng dồn';
+ const cols=r.cols.map(c=>{
+  const m0=n(c.m0);let last=-1;sv.forEach(([s],i)=>{if(n(c['s'+s])!=null)last=i});
+  let cum=0;const pass=sv.map(([s,a,b],i)=>{
+   const v=n(c['s'+s]);if(cd){if(v!=null)cum=v}else cum+=v||0;
+   if(m0==null||m0<=0||i>last)return null;return xr1(100*(m0-cum)/m0)});
+  const pan=n(c.pan);let loss=null;if(m0>0&&pan!=null&&last>=0)loss=m0-(cum+pan);
+  return{pass,m0,loss,has:m0>0&&last>=0}});
+ const act=cols.filter(c=>c.has);
+ const tb=act.length>=2?sv.map((_,i)=>{const v=act.map(c=>c.pass[i]).filter(x=>x!=null);return v.length===act.length?xr1(v.reduce((a,b)=>a+b,0)/v.length):null}):null;
+ const ev=pass=>{const bad=[];let ok=null;sv.forEach(([s,a,b],i)=>{const p=pass[i];if(p==null||a==null||b==null)return;ok=ok===null?true:ok;if(p<a-1e-9||p>b+1e-9){ok=false;bad.push(s)}});return{ok,bad}};
+ return{sv,cols,tb,evs:cols.map(c=>ev(c.pass)),evtb:tb?ev(tb):null};
+}
+const haVerdict=r=>{const c=haCalc(r);const e=c.evtb||c.evs.find((x,i)=>c.cols[i].has);return e?e.ok:null};
+DEF.ha=()=>({vt:'',ngay:today(),loai:HAP[0].id,mode:'Sót từng sàng',cols:[{m0:'',pan:''}],limr:CUS.map(()=>({a:'',b:''})),gc:''});
+FORM.ha=()=>{
+ const sv=haSv(FS),nc=FS.cols.length,p=haP(FS);
+ let h=L('Vị trí, nguồn lấy mẫu',I('vt','VD: Mỏ đá ..., bãi tập kết, lý trình'))+L('Ngày thí nghiệm',I('ngay','','date'))+L('Loại vật liệu, giới hạn đối chiếu',CH('loai',HAP.map(x=>x.id),1))+`<div class="mut" style="margin:-4px 0 8px">${esc(p.src)}</div>`+L('Cách nhập khối lượng sàng',CH('mode',['Sót từng sàng','Sót cộng dồn'],1));
+ h+=`<div class="f"><label>Số cân (gam). Mỗi lần thí nghiệm một cột. Nhập từ sàng lớn đến sàng nhỏ.</label><div class="wrap"><table><tr><th>Sàng mm</th><th>Quy định</th>${FS.cols.map((c,j)=>`<th colspan="2">Lần ${j+1}</th>`).join('')}</tr>
+ <tr><td colspan="2"><b>Khối lượng mẫu khô (g)</b></td>${FS.cols.map((c,j)=>`<td colspan="2">${RI('cols',j,'m0','m0',1)}</td>`).join('')}</tr>`;
+ sv.forEach(([s,a,b],i)=>{
+  const lim=p.cus?`<span style="white-space:nowrap">${RI('limr',i,'a','min',1,'style="width:46px"')} ${RI('limr',i,'b','max',1,'style="width:46px"')}</span>`:(a==null?'-':(a===b?a:a+' ÷ '+b));
+  h+=`<tr><td><b>${s}</b></td><td>${lim}</td>${FS.cols.map((c,j)=>`<td>${RI('cols',j,'s'+s,'g',1,'style="width:64px"')}</td><td id="hp${j}_${i}" style="min-width:46px;font-weight:700"></td>`).join('')}</tr>`});
+ h+=`<tr><td colspan="2">Đáy, nếu có cân (g)</td>${FS.cols.map((c,j)=>`<td colspan="2">${RI('cols',j,'pan','',1)}</td>`).join('')}</tr></table></div></div>
+ <div class="bar"><button class="s" data-a="hacol">+ Thêm lần thí nghiệm</button><button class="s" data-a="hadel">Bớt lần cuối</button></div>
+ <div class="calc" id="hasum"></div><div class="f" style="margin-top:8px"><label>Biểu đồ đường cấp phối (thang log)</label><canvas id="hacv" style="width:100%;border:1px solid var(--ln);border-radius:8px;background:#fff"></canvas></div>`+L('Ghi chú',T('gc','',2));
+ return h};
+ACT.hacol=()=>{if(FS.cols.length>=3){alert('Tối đa 3 lần trong một phiếu.');return}FS.cols.push({m0:'',pan:''});render(true)};
+ACT.hadel=()=>{if(FS.cols.length>1){FS.cols.pop();render(true)}};
+function haDraw(g,X,Y,W,H,r,cal){
+ const sv=cal.sv.slice().sort((a,b)=>a[0]-b[0]),pl=34,pr=12,pt=28,pb=48,x0=X+pl,x1=X+W-pr,y0=Y+pt,y1=Y+H-pb;
+ const lo=Math.log10(sv[0][0]),hi=Math.log10(sv[sv.length-1][0]);
+ const fxp=s=>x0+(Math.log10(s)-lo)/((hi-lo)||1)*(x1-x0),fyp=p=>y1-(p/100)*(y1-y0);
+ g.save();g.fillStyle='#fff';g.fillRect(X,Y,W,H);g.font='11px system-ui,sans-serif';g.lineWidth=1;
+ g.strokeStyle='#dfe4ec';g.fillStyle='#444';g.textAlign='right';
+ for(let p=0;p<=100;p+=10){g.beginPath();g.moveTo(x0,fyp(p));g.lineTo(x1,fyp(p));g.stroke();g.fillText(p,x0-4,fyp(p)+4)}
+ g.textAlign='center';
+ sv.forEach(([s],i)=>{g.beginPath();g.moveTo(fxp(s),y0);g.lineTo(fxp(s),y1);g.stroke();g.fillText(String(s).replace('.',','),fxp(s),y1+13+(i%2)*12)});
+ g.strokeStyle='#333';g.strokeRect(x0,y0,x1-x0,y1-y0);
+ const lim=sv.filter(s=>s[1]!=null&&s[2]!=null);
+ if(lim.length>1){g.beginPath();lim.forEach(([s,a,b],i)=>{const px=fxp(s),py=fyp(b);i?g.lineTo(px,py):g.moveTo(px,py)});
+  for(let i=lim.length-1;i>=0;i--)g.lineTo(fxp(lim[i][0]),fyp(lim[i][1]));g.closePath();g.fillStyle='rgba(46,125,50,.14)';g.fill();
+  g.strokeStyle='#2e7d32';g.setLineDash([6,4]);g.lineWidth=1.6;
+  [1,2].forEach(k=>{g.beginPath();lim.forEach((q,i)=>{const px=fxp(q[0]),py=fyp(q[k]);i?g.lineTo(px,py):g.moveTo(px,py)});g.stroke()});g.setLineDash([])}
+ const line=(arr,col,w,dots)=>{g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w;g.beginPath();let st=false;
+  sv.forEach(([s],i)=>{const idx=cal.sv.findIndex(z=>z[0]===s),p=arr[idx];if(p==null){return}const px=fxp(s),py=fyp(p);st?g.lineTo(px,py):g.moveTo(px,py);st=true});g.stroke();
+  if(dots)sv.forEach(([s])=>{const idx=cal.sv.findIndex(z=>z[0]===s),p=arr[idx];if(p==null)return;g.beginPath();g.arc(fxp(s),fyp(p),3,0,7);g.fill()})};
+ cal.cols.forEach((c,j)=>{if(c.has)line(c.pass,HACOL[j],2,true)});
+ if(cal.tb)line(cal.tb,'#111',2.6,false);
+ g.textAlign='left';g.fillStyle='#2e7d32';g.fillText('--- giới hạn quy định',x0+4,y0-8);
+ let lx=x0+130;cal.cols.forEach((c,j)=>{if(c.has){g.fillStyle=HACOL[j];g.fillText('● Lần '+(j+1),lx,y0-8);lx+=58}});
+ if(cal.tb){g.fillStyle='#111';g.fillText('━ Trung bình',lx,y0-8)}
+ g.fillStyle='#444';g.textAlign='center';g.fillText('Cỡ sàng (mm), thang log',(x0+x1)/2,Y+H-3);g.restore();
+}
+OC.ha=()=>{
+ const cal=haCalc(FS);
+ cal.cols.forEach((c,j)=>cal.sv.forEach(([s,a,b],i)=>{const el=$('hp'+j+'_'+i);if(!el)return;const p=c.pass[i];
+  el.textContent=p==null?'':xfm(p,1);const bad=p!=null&&a!=null&&b!=null&&(p<a-1e-9||p>b+1e-9);el.style.color=bad?'#c62828':(p!=null&&a!=null?'#0a8a3a':'')}));
+ let s='';
+ cal.cols.forEach((c,j)=>{if(!c.has)return;const e=cal.evs[j];s+='Lần '+(j+1)+': '+(e.ok===null?'chưa có giới hạn đối chiếu':e.ok?'ĐẠT (nằm trong giới hạn)':'KHÔNG ĐẠT, ngoài giới hạn ở sàng '+e.bad.join('; ')+' mm')+(c.loss!=null?'  | tổng sàng + đáy lệch mẫu '+xfm(c.loss,1)+' g ('+xfm(100*c.loss/c.m0,2)+'%)':'')+'\n'});
+ if(cal.evtb)s+='Trung bình '+cal.cols.filter(c=>c.has).length+' lần: '+(cal.evtb.ok===null?'':cal.evtb.ok?'ĐẠT':'KHÔNG ĐẠT, ngoài giới hạn ở sàng '+cal.evtb.bad.join('; ')+' mm');
+ const el=$('hasum');if(el){el.innerText=s||'Nhập khối lượng mẫu khô và số cân từng sàng, app tính % lọt sàng, so với giới hạn và vẽ đồ thị.';el.style.color=''}
+ const cv=$('hacv');if(cv){const w=cv.parentNode.clientWidth||320,d=2;cv.width=w*d;cv.height=310*d;const g=cv.getContext('2d');g.scale(d,d);haDraw(g,0,0,w,310,FS,cal)}
+};
+LISTL.ha={sort:'ngay',row:r=>{const v=haVerdict(r);return[(r.vt||'Chưa đặt tên'),dmy(r.ngay)+' | '+r.loai,v==null?'':v?'Đạt':'Không đạt',v==null?'gr':v?'ok':'bad']}};
+PAP.ha=r=>{
+ const cal=haCalc(r),sv=cal.sv,act=cal.cols.map((c,j)=>[c,j]).filter(([c])=>c.has);
+ const head=['Sàng (mm)','Quy định (%)'];act.forEach(([c,j])=>{head.push('Sót L'+(j+1)+' (g)');head.push('Lọt L'+(j+1)+' (%)')});if(cal.tb)head.push('Lọt TB (%)');
+ const rows=sv.map(([s,a,b],i)=>{const row=[String(s).replace('.',','),a==null?'-':(a===b?String(a):a+' ÷ '+b)];
+  act.forEach(([c,j])=>{const p=c.pass[i],bad=p!=null&&a!=null&&b!=null&&(p<a-1e-9||p>b+1e-9);row.push(r.cols[j]['s'+s]||'');row.push(p==null?'':{t:xfm(p,1),fg:bad?'#c62828':'#111',b:bad?1:0})});
+  if(cal.tb){const p=cal.tb[i],bad=p!=null&&a!=null&&b!=null&&(p<a-1e-9||p>b+1e-9);row.push(p==null?'':{t:xfm(p,1),fg:bad?'#c62828':'#111',b:1})}return row});
+ const m0row=['Mẫu khô (g)',''];act.forEach(([c,j])=>{m0row.push(r.cols[j].m0||'');m0row.push('')});if(cal.tb)m0row.push('');
+ const e=cal.evtb||(act[0]&&cal.evs[act[0][1]]);
+ const kl=!e||e.ok===null?'Chưa đủ số liệu hoặc chưa có giới hạn đối chiếu.':e.ok?'Thành phần hạt ĐẠT: đường cấp phối nằm trong giới hạn '+haP(r).id+'.':'Thành phần hạt KHÔNG ĐẠT: ngoài giới hạn ở sàng '+e.bad.join('; ')+' mm. Yêu cầu nhà thầu điều chỉnh, lấy mẫu thí nghiệm lại.';
+ const w=[1.1,1.3].concat(act.flatMap(()=>[1.1,1.1]));if(cal.tb)w.push(1.2);
+ return{title:'THÍ NGHIỆM THÀNH PHẦN HẠT '+haP(r).id.replace(/ \(.*/,'').toUpperCase(),
+  info:[['Công trình',P().info.ten],['Gói thầu',P().info.goi],['Vị trí, nguồn mẫu',r.vt],['Ngày thí nghiệm',dmy(r.ngay)],['Đối chiếu',haP(r).id+' ('+haP(r).src+')'],['Cách nhập',r.mode]],
+  tables:[{head,w,rows:[m0row].concat(rows)}],
+  chart:{h:330,draw:(g,x,y,ww,hh)=>haDraw(g,x,y,ww,hh,r,cal)},
+  sections:[{h:'Kết luận',t:kl},{h:'Ghi chú',t:r.gc}],sign:['Người thí nghiệm','Giám sát'],names:['',P().info.gstr]};
+};
 
 // Khởi động
 render();
