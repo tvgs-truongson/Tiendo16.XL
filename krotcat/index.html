@@ -2,247 +2,249 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>K rót cát - Kiểm tra độ chặt hiện trường</title>
-<meta name="claude:search" content="Ứng dụng tính hệ số đầm chặt K ngoài hiện trường bằng phương pháp rót cát. Nhập khối lượng bình cát, đất đào, độ ẩm, dung trọng khô lớn nhất, app tính dung trọng, độ ẩm, K và kết luận đạt hay không. Giao diện cho điện thoại, lưu danh sách điểm đo, xuất bảng CSV.">
+<title>Sổ ghi kết quả kiểm tra độ chặt K - rót cát</title>
+<meta name="claude:search" content="Sổ điện tử ghi kết quả kiểm tra độ chặt hiện trường bằng phương pháp rót cát, trình bày giống sổ giấy: mỗi lần thí nghiệm là một cột, nhập số liệu từng bước từ cát ban đầu, cát còn lại, đất đào, độ ẩm, tự tính thể tích hố, dung trọng và hệ số K. Giao diện cho điện thoại, lưu tự động, chép bảng sang Excel.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b5ed7">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="K rót cát">
+<meta name="apple-mobile-web-app-title" content="Sổ K rót cát">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<meta name="mobile-web-app-capable" content="yes">
 <style>
-:root{--bg:#f2f4f7;--card:#fff;--pri:#0b5ed7;--ok:#0a8a3a;--bad:#c62828;--tx:#1b1f24;--mut:#667085;--ln:#d6dbe2}
+:root{--pri:#0b5ed7;--ok:#0a8a3a;--bad:#c62828;--ln:#c9d0da;--mut:#667085;--calc:#eef2f7}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:env(safe-area-inset-bottom)}
-header{background:var(--pri);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;position:sticky;top:0;z-index:5}
-header h1{margin:0;font-size:18px}
-header small{opacity:.85}
-nav{display:flex;background:#fff;border-bottom:1px solid var(--ln);position:sticky;top:58px;z-index:4}
-nav button{flex:1;padding:12px 4px;border:0;background:none;font-size:15px;color:var(--mut);border-bottom:3px solid transparent}
-nav button.on{color:var(--pri);border-color:var(--pri);font-weight:600}
-main{padding:10px;max-width:640px;margin:auto}
-.card{background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 2px #0001}
-.card h2{margin:0 0 8px;font-size:15px;color:var(--pri)}
-label{display:block;font-size:13px;color:var(--mut);margin:8px 0 2px}
-input,select{width:100%;padding:11px;font-size:17px;border:1px solid var(--ln);border-radius:8px;background:#fff}
-input:focus,select:focus{outline:2px solid var(--pri);border-color:var(--pri)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.calc{background:#eef4ff;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:14px}
-.calc b{float:right}
-button.big{width:100%;padding:13px;border:0;border-radius:10px;background:var(--pri);color:#fff;font-size:17px;font-weight:600;margin-top:8px}
-button.sec{background:#e7ecf3;color:var(--tx)}
-button.red{background:#fde8e8;color:var(--bad)}
-.res{text-align:center;padding:14px;border-radius:12px;color:#fff;margin-bottom:10px}
-.res .k{font-size:44px;font-weight:700;line-height:1.1}
-.res.ok{background:var(--ok)}.res.bad{background:var(--bad)}.res.na{background:#7a8594}
-table{width:100%;border-collapse:collapse;font-size:14px}
-td,th{padding:6px 4px;border-bottom:1px solid var(--ln);text-align:left}
-th{color:var(--mut);font-weight:500;font-size:12px}
-.tag{padding:2px 8px;border-radius:10px;color:#fff;font-size:12px}
-.hint{font-size:12px;color:var(--mut);margin-top:4px}
-.item{border-bottom:1px solid var(--ln);padding:8px 0;display:flex;gap:8px;align-items:center}
-.item .i{flex:1}
-.item button{border:0;background:#fde8e8;color:var(--bad);border-radius:8px;padding:8px 10px}
-.warn{color:var(--bad);font-size:13px;margin-top:6px}
-textarea{width:100%;height:120px;font:12px monospace}
-.sect{display:none}.sect.on{display:block}
+body{margin:0;font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f2f4f7;color:#1b1f24;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+header{background:var(--pri);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+header h1{margin:0;font-size:17px;text-align:center}
+header small{display:block;text-align:center;opacity:.85;font-size:12px}
+.card{background:#fff;margin:8px;border-radius:10px;padding:10px;box-shadow:0 1px 2px #0001}
+.card h2{margin:0 0 6px;font-size:14px;color:var(--pri)}
+.h{display:grid;grid-template-columns:118px 1fr;gap:6px;align-items:center;margin-bottom:6px}
+.h label{font-size:13px;color:var(--mut)}
+input,textarea{width:100%;font:16px system-ui;padding:8px 6px;border:1px solid var(--ln);border-radius:6px;background:#fff;color:#1b1f24}
+input:focus,textarea:focus{outline:2px solid var(--pri)}
+.wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px;border-radius:10px;background:#fff;box-shadow:0 1px 2px #0001}
+table{border-collapse:separate;border-spacing:0;min-width:100%}
+th,td{border-bottom:1px solid var(--ln);border-right:1px solid var(--ln);padding:3px;vertical-align:middle}
+td.l,th.l{position:sticky;left:0;z-index:2;background:#fff;min-width:138px;max-width:138px;font-size:13px;padding:5px 6px;box-shadow:1px 0 0 var(--ln)}
+td.u{min-width:46px;text-align:center;font-size:12px;color:var(--mut)}
+td.c,th.c{min-width:112px;width:112px}
+th{background:#e6edf8;font-size:13px}
+tr.sec td{background:#e6edf8;font-weight:700;text-align:center;color:var(--pri);font-size:13px;padding:6px}
+tr.sec td.l{background:#e6edf8;text-align:left}
+td.c input{text-align:right;padding:8px 4px}
+td.calc{background:var(--calc);text-align:right;font-weight:600;padding:8px 6px;white-space:nowrap}
+td.calc.ok{background:var(--ok);color:#fff}
+td.calc.bad{background:var(--bad);color:#fff}
+tr.key td.calc{font-size:16px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px}
+button{font:600 15px system-ui;padding:12px 6px;border:0;border-radius:9px;background:var(--pri);color:#fff}
+button.s{background:#e3e8f0;color:#1b1f24}
+button.r{background:#fde8e8;color:var(--bad)}
+.warn{color:var(--bad);font-size:13px;margin:4px 0}
+textarea{height:70px}
+.hint{margin:8px;color:var(--mut);font-size:12px}
 </style>
 </head>
 <body>
-<header><h1>K rót cát</h1><small>Kiểm tra độ chặt đất đắp tại hiện trường (TCVN 8730:2012, 22TCN 346-06)</small></header>
-<nav>
-<button data-t="t2" class="on">Đo điểm</button>
-<button data-t="t3">Danh sách</button>
-</nav>
-<main>
+<header><h1>SỔ GHI KẾT QUẢ KIỂM TRA ĐỘ CHẶT HIỆN TRƯỜNG</h1><small>Phương pháp rót cát (22TCN 346:06, TCVN 8730:2012)</small></header>
 
-<!-- ĐIỂM ĐO -->
-<section id="t2" class="sect on">
 <div class="card">
-<h2>Cát chuẩn (nhập một lần, máy tự nhớ)</h2>
-<div class="row">
-<div><label>m phễu: cát đầy phễu (g)</label><input id="mphieu" type="number" inputmode="decimal" placeholder="1500"></div>
-<div><label>γ cát (g/cm³)</label><input id="gc" type="number" inputmode="decimal" step="0.001" placeholder="1.450"></div>
-</div>
-<div class="hint">Đổi cát hoặc đổi bình thì sửa lại hai số này.</div>
-<div id="calwarn" class="warn" style="display:none">Nhập m phễu và γ cát để tính được.</div>
-</div>
-<div class="card">
-<h2>Thông tin điểm đo</h2>
-<label>Vị trí / lý trình</label><input id="vt" placeholder="VD: Km0+120, tim đường">
-<div class="row">
-<div><label>Lớp đắp</label><input id="lop" placeholder="VD: Lớp 3"></div>
-<div><label>Ngày đo</label><input id="ngay" type="date"></div>
-</div>
-<div class="row">
-<div><label>K yêu cầu</label>
-<select id="kyc"><option>0.90</option><option>0.93</option><option selected>0.95</option><option>0.98</option><option>1.00</option></select></div>
-<div><label>γd max Proctor (g/cm³)</label><input id="gmax" type="number" inputmode="decimal" step="0.001" placeholder="1.780"></div>
-</div>
-</div>
-<div class="card">
-<h2>Rót cát</h2>
-<div class="row">
-<div><label>Bình+cát trước khi rót (g)</label><input id="m1" type="number" inputmode="decimal"></div>
-<div><label>Bình+cát sau khi rót (g)</label><input id="m2" type="number" inputmode="decimal"></div>
-</div>
-<label>Khối lượng đất ướt đào ra khỏi hố (g)</label><input id="mu" type="number" inputmode="decimal">
-<div class="calc">Cát đã dùng <b id="o_cd">-</b></div>
-<div class="calc">Cát trong hố (trừ phễu) <b id="o_ch">-</b></div>
-<div class="calc">Thể tích hố V <b id="o_v">-</b></div>
-</div>
-<div class="card">
-<h2>Độ ẩm đất</h2>
-<label>Cách xác định</label>
-<select id="wmode"><option value="hop">Sấy mẫu (theo khối lượng hộp)</option><option value="w">Nhập thẳng W (%)</option></select>
-<div id="w_hop">
-<div class="row">
-<div><label>Hộp+đất ướt (g)</label><input id="hu" type="number" inputmode="decimal"></div>
-<div><label>Hộp+đất khô (g)</label><input id="hk" type="number" inputmode="decimal"></div>
-</div>
-<label>Khối lượng hộp (g)</label><input id="hh" type="number" inputmode="decimal">
-</div>
-<div id="w_in" style="display:none"><label>Độ ẩm W (%)</label><input id="wd" type="number" inputmode="decimal" step="0.1"></div>
-<div class="calc">Độ ẩm W <b id="o_w">-</b></div>
+<h2>Thông tin chung</h2>
+<div class="h"><label>Đơn vị yêu cầu</label><input data-h="dv"></div>
+<div class="h"><label>Công trình</label><input data-h="ct"></div>
+<div class="h"><label>Hạng mục</label><input data-h="hm"></div>
+<div class="h"><label>Đối tượng thí nghiệm</label><input data-h="dt" placeholder="VD: Đất K98 (tuyến ...)"></div>
+<div class="h"><label>Phương pháp TN</label><input data-h="pp"></div>
+<div class="h"><label>Ngày thí nghiệm</label><input data-h="ngay" type="date"></div>
 </div>
 
-<div id="kq" class="res na"><div>Hệ số đầm chặt K</div><div class="k" id="kv">-</div><div id="kt">Nhập đủ số liệu để tính</div></div>
-<div class="card">
-<table>
-<tr><td>Dung trọng ướt γw</td><td id="r_gw">-</td></tr>
-<tr><td>Dung trọng khô γd</td><td id="r_gd">-</td></tr>
-<tr><td>K tối thiểu cần đạt</td><td id="r_yc">-</td></tr>
-<tr><td>γd tối thiểu cần đạt</td><td id="r_gdmin">-</td></tr>
-</table>
-<div id="cb" class="warn"></div>
-</div>
-<button class="big" id="saveP">Lưu điểm đo vào danh sách</button>
-<button class="big sec" id="clr">Xóa trắng để đo điểm mới</button>
-</section>
+<div class="wrap"><table id="tb"></table></div>
+<div class="hint">Vuốt ngang để xem các lần thí nghiệm. Ô trắng là ô nhập, ô xám là máy tự tính. Lần mới tự chép sẵn m phễu, γ cát, γd max, K yêu cầu từ lần trước.</div>
+<div id="warns" style="margin:0 12px"></div>
 
-<!-- DANH SÁCH -->
-<section id="t3" class="sect">
-<div class="card"><h2>Các điểm đã lưu</h2><div id="list"></div>
-<div id="sum" class="hint"></div></div>
-<button class="big" id="csv">Tạo bảng CSV để chép</button>
-<textarea id="csvo" style="display:none;margin-top:8px" readonly></textarea>
-<button class="big sec" id="copy" style="display:none">Chép vào bộ nhớ tạm</button>
-<button class="big red" id="delall">Xóa toàn bộ danh sách</button>
-<div class="hint">Dữ liệu lưu trong trình duyệt của máy này. Xóa dữ liệu trình duyệt sẽ mất. Nên chép CSV về Excel sau mỗi buổi đo.</div>
-</section>
-</main>
+<div class="btns">
+<button id="add">+ Thêm lần thí nghiệm</button>
+<button id="dup" class="s">Chép từ lần trước</button>
+<button id="del" class="r">Xóa lần cuối</button>
+<button id="reset" class="r">Làm sổ mới</button>
+</div>
+
+<div class="card">
+<h2>Ghi chú, kiến nghị</h2>
+<textarea data-h="note" placeholder="VD: Yêu cầu lu lèn thêm đạt độ chặt K98"></textarea>
+<h2 style="margin-top:10px">Người ký</h2>
+<div class="h"><label>Tư vấn giám sát</label><input data-h="s1"></div>
+<div class="h"><label>Đơn vị thí nghiệm</label><input data-h="s2"></div>
+<div class="h"><label>Đơn vị thi công</label><input data-h="s3"></div>
+</div>
+
+<div class="btns">
+<button id="share">Gửi / chia sẻ kết quả</button>
+<button id="copy" class="s">Chép bảng sang Excel</button>
+</div>
+<textarea id="out" readonly style="display:none;height:130px;font:11px monospace;margin:0 8px;width:calc(100% - 16px)"></textarea>
+<div class="hint">Dữ liệu tự lưu trong máy này. Cuối buổi nên chép bảng sang Excel hoặc gửi qua Zalo để khỏi mất.</div>
 
 <script>
 const $=i=>document.getElementById(i);
-const num=i=>{const v=parseFloat($(i).value);return isNaN(v)?null:v};
-const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const f=(x,n)=>x==null||!isFinite(x)?'-':x.toFixed(n);
+const KEY='krc_so_v3';
+const IN_KEYS=['vt','m1','m2','mp','gc','mu','bi','wopt','gmax','kyc','hu','hk','hh','wd'];
+const CARRY=['mp','gc','gmax','kyc','wopt'];
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cols)return s}catch(e){}
+ return {h:{pp:'Rót cát - 22TCN 346:06',ngay:new Date().toISOString().slice(0,10)},cols:[{}]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
-// tabs
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
- document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
- document.querySelectorAll('.sect').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
- if(b.dataset.t==='t3')renderList();
- window.scrollTo(0,0);
+// các dòng theo đúng thứ tự sổ giấy
+const R=[
+ ['vt','Vị trí thí nghiệm','','text'],
+ ['m1','Khối lượng cát + phễu ban đầu','g','in'],
+ ['m2','Khối lượng cát còn + phễu','g','in'],
+ ['cd','Khối lượng cát sử dụng','g','calc'],
+ ['mp','Khối lượng cát phễu','g','in'],
+ ['mh','Khối lượng cát trong hố','g','calc'],
+ ['gc','Khối lượng thể tích cát chuẩn','g/cm³','in'],
+ ['V','Thể tích hố','cm³','calc'],
+ ['mu','Khối lượng đất + bì','g','in'],
+ ['bi','Khối lượng bì','g','in'],
+ ['md','Khối lượng đất','g','calc'],
+ ['gw','Dung trọng ướt','g/cm³','calc'],
+ ['gd','Dung trọng khô','g/cm³','calc'],
+ ['wopt','Độ ẩm tốt nhất','%','in'],
+ ['gmax','Dung trọng khô lớn nhất','g/cm³','in'],
+ ['K','Độ chặt K thực tế','%','calc','key'],
+ ['kyc','Độ chặt K yêu cầu','%','in'],
+ ['res','Kết luận','','calc','key'],
+ ['SEC','XÁC ĐỊNH ĐỘ ẨM'],
+ ['hu','Khối lượng đất ẩm + hộp','g','in'],
+ ['hk','Khối lượng đất khô + hộp','g','in'],
+ ['hh','Khối lượng hộp','g','in'],
+ ['mw','Khối lượng nước','g','calc'],
+ ['mk','Khối lượng đất khô','g','calc'],
+ ['W','Độ ẩm','%','calc','key'],
+ ['wd','Hoặc nhập thẳng độ ẩm (nếu không sấy)','%','in']
+];
+const DEC={cd:1,mh:1,V:0,md:1,gw:3,gd:3,K:1,mw:1,mk:1,W:1};
+
+const n=v=>{if(v===undefined||v===null||v==='')return null;const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:null};
+function compute(c){
+ const o={warn:[]};
+ const m1=n(c.m1),m2=n(c.m2),mp=n(c.mp),gc=n(c.gc),mu=n(c.mu),bi=n(c.bi)||0,gmax=n(c.gmax),kyc=n(c.kyc);
+ if(m1!=null&&m2!=null){o.cd=m1-m2;if(o.cd<=0){o.warn.push('cát còn lớn hơn cát ban đầu');o.cd=null}}
+ if(o.cd>0&&mp!=null){o.mh=o.cd-mp;if(o.mh<=0){o.warn.push('cát sử dụng nhỏ hơn cát phễu');o.mh=null}}
+ if(o.mh>0&&gc>0)o.V=o.mh/gc;
+ if(mu!=null)o.md=mu-bi;
+ if(o.V>0&&o.md>0)o.gw=o.md/o.V;
+ const hu=n(c.hu),hk=n(c.hk),hh=n(c.hh)||0;
+ if(hu!=null&&hk!=null){
+  const mw=hu-hk,mk=hk-hh;
+  if(mk>0&&mw>=0){o.mw=mw;o.mk=mk;o.W=mw/mk*100}else o.warn.push('số cân hộp chưa hợp lý');
+ }else if(n(c.wd)!=null)o.W=n(c.wd);
+ if(o.gw>0&&o.W!=null)o.gd=o.gw/(1+o.W/100);
+ if(o.gd>0&&gmax>0)o.K=o.gd/gmax*100;
+ if(o.K!=null&&kyc!=null)o.res=o.K>=kyc?'ĐẠT':'KHÔNG ĐẠT';
+ if(o.gw&&(o.gw<1.2||o.gw>2.7))o.warn.push('dung trọng ướt '+o.gw.toFixed(2)+' bất thường');
+ if(o.W!=null&&(o.W<1||o.W>40))o.warn.push('độ ẩm '+o.W.toFixed(1)+'% bất thường');
+ if(o.K>110)o.warn.push('K lớn hơn 110%, kiểm lại γd max');
+ return o;
+}
+const fmt=(v,d)=>v==null||!isFinite(v)?'':(+v.toFixed(d)).toString();
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+
+function build(){
+ let h='<tr><th class="l">Lần thí nghiệm</th><th></th>';
+ S.cols.forEach((c,i)=>h+='<th class="c">'+(i+1)+'</th>');
+ h+='</tr>';
+ R.forEach(r=>{
+  if(r[0]==='SEC'){h+='<tr class="sec"><td class="l" colspan="'+(S.cols.length+2)+'">'+r[1]+'</td></tr>';return}
+  const [k,lab,u,t,key]=r;
+  h+='<tr'+(key?' class="key"':'')+'><td class="l">'+lab+'</td><td class="u">'+u+'</td>';
+  S.cols.forEach((c,i)=>{
+   if(t==='calc')h+='<td class="calc" id="c'+i+'_'+k+'"></td>';
+   else h+='<td class="c"><input data-i="'+i+'" data-k="'+k+'" '+(t==='text'?'':'type="text" inputmode="decimal" ')+'value="'+esc(c[k]??'')+'"></td>';
+  });
+  h+='</tr>';
+ });
+ $('tb').innerHTML=h;
+ update();
+}
+function update(){
+ let w='';
+ S.cols.forEach((c,i)=>{
+  const o=compute(c);
+  Object.keys(DEC).forEach(k=>{const e=$('c'+i+'_'+k);if(e)e.textContent=fmt(o[k],DEC[k])});
+  const e=$('c'+i+'_res');
+  if(e){e.textContent=o.res||'';e.className='calc '+(o.res==='ĐẠT'?'ok':o.res?'bad':'')}
+  if(o.warn.length)w+='<div class="warn">Lần '+(i+1)+': '+o.warn.join('; ')+'</div>';
+ });
+ $('warns').innerHTML=w;
+}
+$('tb').addEventListener('input',e=>{
+ const t=e.target;if(!t.dataset.k)return;
+ S.cols[+t.dataset.i][t.dataset.k]=t.value;save();update();
+});
+document.querySelectorAll('[data-h]').forEach(e=>{
+ e.value=S.h[e.dataset.h]??'';
+ e.addEventListener('input',()=>{S.h[e.dataset.h]=e.value;save()});
 });
 
-let cal=null;
-// điểm đo
-$('wmode').onchange=()=>{const h=$('wmode').value==='hop';$('w_hop').style.display=h?'':'none';$('w_in').style.display=h?'none':'';calc()};
-let cur=null;
-function calc(){
- const mp=num('mphieu'),gc=num('gc');
- cal=(mp!=null&&mp>=0&&gc>0)?{mp,gc}:null;
- $('calwarn').style.display=cal?'none':'block';
- const kyc=parseFloat($('kyc').value),gmax=num('gmax');
- let W=null;
- if($('wmode').value==='hop'){
-  const u=num('hu'),k=num('hk'),h=num('hh');
-  if(u!=null&&k!=null&&h!=null&&k>h&&u>=k)W=(u-k)/(k-h)*100;
- }else W=num('wd');
- $('o_w').textContent=W==null?'-':f(W,1)+' %';
- const m1=num('m1'),m2=num('m2'),mu=num('mu');
- let cd=null,ch=null,V=null;
- if(m1!=null&&m2!=null&&m1>m2){cd=m1-m2;if(cal){ch=cd-cal.mp;if(ch>0)V=ch/cal.gc}}
- $('o_cd').textContent=cd==null?'-':f(cd,0)+' g';
- $('o_ch').textContent=ch==null?'-':f(ch,0)+' g';
- $('o_v').textContent=V==null?'-':f(V,0)+' cm³';
- $('r_yc').textContent=f(kyc,2);
- $('r_gdmin').textContent=gmax>0?f(kyc*gmax,3)+' g/cm³':'-';
- let msg='';
- if(cd!=null&&ch!=null&&ch<=0)msg='Cát đã dùng nhỏ hơn m phễu: kiểm lại số cân hoặc hiệu chuẩn.';
- cur=null;
- const el=$('kq');
- if(V>0&&mu>0&&W!=null&&gmax>0){
-  const gw=mu/V,gd=gw/(1+W/100),K=gd/gmax;
-  cur={gw,gd,K,W,V,kyc,gmax,mu,cd,ch};
-  $('r_gw').textContent=f(gw,3)+' g/cm³';$('r_gd').textContent=f(gd,3)+' g/cm³';
-  $('kv').textContent=f(K,3);
-  const ok=K>=kyc;cur.ok=ok;
-  el.className='res '+(ok?'ok':'bad');
-  $('kt').textContent=ok?'ĐẠT (K ≥ '+f(kyc,2)+')':'KHÔNG ĐẠT (K < '+f(kyc,2)+')';
-  if(gw<1.2||gw>2.6)msg='Dung trọng ướt '+f(gw,2)+' bất thường, kiểm lại số cân.';
-  else if(W<2||W>35)msg='Độ ẩm '+f(W,1)+'% bất thường, kiểm lại.';
-  else if(K>1.1)msg='K lớn hơn 1,10: kiểm lại γd max hoặc số cân.';
- }else{
-  ['r_gw','r_gd'].forEach(i=>$(i).textContent='-');$('kv').textContent='-';
-  el.className='res na';$('kt').textContent='Nhập đủ số liệu để tính';
- }
- $('cb').textContent=msg;
- // lưu nháp
- const d={};['mphieu','gc','vt','lop','ngay','kyc','gmax','m1','m2','mu','wmode','hu','hk','hh','wd'].forEach(i=>d[i]=$(i).value);st.set('draft',d);
+function newCol(copyAll){
+ const p=S.cols[S.cols.length-1]||{},c={};
+ (copyAll?IN_KEYS.filter(k=>k!=='vt'):CARRY).forEach(k=>{if(p[k]!==undefined)c[k]=p[k]});
+ S.cols.push(c);save();build();
+ const w=document.querySelector('.wrap');w.scrollLeft=w.scrollWidth;
 }
-['mphieu','gc','vt','lop','ngay','kyc','gmax','m1','m2','mu','hu','hk','hh','wd'].forEach(i=>$(i).addEventListener('input',calc));
-$('kyc').onchange=calc;
-const dr=st.get('draft',{});for(const k in dr)$(k).value=dr[k];
-if(!$('ngay').value)$('ngay').value=new Date().toISOString().slice(0,10);
-$('wmode').onchange();
-
-$('saveP').onclick=()=>{
- if(!cur){alert('Chưa đủ số liệu để tính K.');return}
- const L=st.get('pts',[]);
- L.push({vt:$('vt').value||('Điểm '+(L.length+1)),lop:$('lop').value,ngay:$('ngay').value,...cur});
- st.set('pts',L);
- alert('Đã lưu điểm '+L.length+'. Xem ở tab Danh sách.');
-};
-$('clr').onclick=()=>{
- ['vt','m1','m2','mu','hu','hk','wd'].forEach(i=>$(i).value='');
- calc();window.scrollTo(0,0);
-};
-
-// danh sách
-function renderList(){
- const L=st.get('pts',[]);
- $('list').innerHTML=L.length?'':'<div class="hint">Chưa có điểm nào.</div>';
- L.forEach((p,i)=>{
-  const d=document.createElement('div');d.className='item';
-  d.innerHTML='<div class="i"><b>'+(i+1)+'. '+esc(p.vt)+'</b> '+esc(p.lop||'')+'<br><span class="hint">'+(p.ngay||'')+' | γd '+f(p.gd,3)+' | W '+f(p.W,1)+'% | K yc '+f(p.kyc,2)+'</span></div><span class="tag" style="background:'+(p.ok?'var(--ok)':'var(--bad)')+'">K '+f(p.K,3)+'</span><button data-i="'+i+'">Xóa</button>';
-  $('list').appendChild(d);
- });
- $('list').querySelectorAll('button').forEach(b=>b.onclick=()=>{
-  if(!confirm('Xóa điểm này?'))return;
-  const L=st.get('pts',[]);L.splice(+b.dataset.i,1);st.set('pts',L);renderList();
- });
- const n=L.length,ok=L.filter(p=>p.ok).length;
- $('sum').textContent=n?('Tổng '+n+' điểm: '+ok+' đạt, '+(n-ok)+' không đạt. K nhỏ nhất '+f(Math.min(...L.map(p=>p.K)),3)+', trung bình '+f(L.reduce((a,p)=>a+p.K,0)/n,3)+'.'):'';
+$('add').onclick=()=>newCol(false);
+$('dup').onclick=()=>newCol(true);
+function twoTap(btn,fn){
+ let t=null;const old=btn.textContent;
+ btn.onclick=()=>{
+  if(t){clearTimeout(t);t=null;btn.textContent=old;fn();return}
+  btn.textContent='Bấm lại để xác nhận';t=setTimeout(()=>{t=null;btn.textContent=old},3000);
+ };
 }
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-$('csv').onclick=()=>{
- const L=st.get('pts',[]);
- const h=['STT','Vị trí','Lớp','Ngày','m đất ướt (g)','Cát dùng (g)','Cát trong hố (g)','V hố (cm3)','γw (g/cm3)','W (%)','γd (g/cm3)','γd max (g/cm3)','K','K yc','Kết luận'];
- const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
- const rows=L.map((p,i)=>[i+1,p.vt,p.lop,p.ngay,f(p.mu,0),f(p.cd,0),f(p.ch,0),f(p.V,0),f(p.gw,3),f(p.W,1),f(p.gd,3),f(p.gmax,3),f(p.K,3),f(p.kyc,2),p.ok?'Đạt':'Không đạt'].map(q).join(','));
- $('csvo').value=[h.map(q).join(','),...rows].join('\n');
- $('csvo').style.display='block';$('copy').style.display='block';
-};
+twoTap($('del'),()=>{if(S.cols.length>1)S.cols.pop();else S.cols=[{}];save();build()});
+twoTap($('reset'),()=>{
+ S={h:{pp:S.h.pp,ngay:new Date().toISOString().slice(0,10)},cols:[{}]};save();
+ document.querySelectorAll('[data-h]').forEach(e=>e.value=S.h[e.dataset.h]??'');build();
+});
+
+function table(){
+ const L=['SỔ GHI KẾT QUẢ KIỂM TRA ĐỘ CHẶT HIỆN TRƯỜNG'];
+ [['Đơn vị yêu cầu','dv'],['Công trình','ct'],['Hạng mục','hm'],['Đối tượng thí nghiệm','dt'],['Phương pháp TN','pp'],['Ngày thí nghiệm','ngay']].forEach(([a,k])=>L.push(a+'\t'+(S.h[k]||'')));
+ L.push('');
+ const os=S.cols.map(compute);
+ L.push(['Lần thí nghiệm','Đơn vị',...S.cols.map((c,i)=>i+1)].join('\t'));
+ R.forEach(r=>{
+  if(r[0]==='SEC'){L.push(r[1]);return}
+  const [k,lab,u,t]=r;
+  L.push([lab,u,...S.cols.map((c,i)=>t==='calc'?(k==='res'?(os[i].res||''):fmt(os[i][k],DEC[k])):(c[k]??''))].join('\t'));
+ });
+ if(S.h.note)L.push('','Ghi chú: '+S.h.note);
+ L.push('','TVGS: '+(S.h.s1||'')+' | Đơn vị TN: '+(S.h.s2||'')+' | Đơn vị thi công: '+(S.h.s3||''));
+ return L.join('\n');
+}
+function summary(){
+ const os=S.cols.map(compute);
+ const L=['KẾT QUẢ ĐO ĐỘ CHẶT K (rót cát)',(S.h.ct||'')+(S.h.hm?' - '+S.h.hm:''),'Ngày '+(S.h.ngay||''),''];
+ S.cols.forEach((c,i)=>{const o=os[i];L.push('Lần '+(i+1)+(c.vt?' ('+c.vt+')':'')+': γd '+fmt(o.gd,3)+', W '+fmt(o.W,1)+'%, K '+fmt(o.K,1)+'% / yêu cầu '+(c.kyc||'')+'% => '+(o.res||'chưa đủ số liệu'))});
+ if(S.h.note)L.push('',S.h.note);
+ return L.join('\n');
+}
 $('copy').onclick=()=>{
- $('csvo').select();
- try{navigator.clipboard.writeText($('csvo').value).then(()=>alert('Đã chép.'),()=>document.execCommand('copy'))}catch(e){document.execCommand('copy')}
+ const o=$('out');o.style.display='block';o.value=table();o.select();
+ try{navigator.clipboard.writeText(o.value).then(()=>{$('copy').textContent='Đã chép'},()=>document.execCommand('copy'))}catch(e){document.execCommand('copy')}
+ setTimeout(()=>$('copy').textContent='Chép bảng sang Excel',2000);
 };
-$('delall').onclick=()=>{if(confirm('Xóa toàn bộ danh sách điểm đo?')){st.set('pts',[]);renderList()}};
-calc();
+$('share').onclick=()=>{
+ const t=summary();
+ if(navigator.share){navigator.share({text:t}).catch(()=>{})}
+ else{const o=$('out');o.style.display='block';o.value=t;o.select();try{document.execCommand('copy')}catch(e){}}
+};
+build();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

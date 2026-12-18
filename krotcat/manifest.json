@@ -1,6 +1,6 @@
 {
- "name": "K rót cát",
- "short_name": "K rót cát",
+ "name": "Sổ K rót cát",
+ "short_name": "Sổ K rót cát",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
