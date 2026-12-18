@@ -442,7 +442,7 @@ V.sel=null;
 function anhH(){
  const a=P().anh.slice().sort((x,y)=>(y.ts||0)-(x.ts||0)),sel=V.sel;
  let h=`<div class="card"><h2>Chụp mới</h2><div class="g2"><input id="ahm" placeholder="Hạng mục" value="${esc(P().ui.ahm||'')}" list="ntcv"><input id="avt" placeholder="Vị trí" value="${esc(P().ui.avt||'')}"></div>
- <input id="adn" placeholder="Nội dung ảnh (VD: Đầm lèn lớp 2 đoạn Km0+100)" value="${esc(P().ui.adn||'')}" style="margin-top:6px">
+ <input id="adn" placeholder="Nội dung ảnh (VD: Đầm lèn lớp 2 đoạn Km0+100)" value="${esc(P().ui.adn||'')}" style="margin-top:6px"><input id="adv" placeholder="Đơn vị thi công" value="${esc(P().ui.adv??P().info.nt??'')}" style="margin-top:6px">
  <datalist id="ntcv">${NTCV.map(x=>`<option>${x}</option>`)}</datalist><input type="file" id="anf" accept="image/*" multiple style="display:none">
  <label style="display:flex;gap:8px;align-items:center;margin:8px 0 0;font-size:14px"><input type="checkbox" id="agps" style="width:auto"${P().ui.agps===false?'':' checked'}> Ghi tọa độ GPS vào ảnh</label>
  <button data-a="anpick" style="width:100%;margin-top:8px">📷 Chụp hoặc chọn ảnh</button><div class="mut" id="anmsg"></div></div>
@@ -451,12 +451,12 @@ function anhH(){
  h+='<div class="ph">'+a.map(r=>`<div class="${sel&&sel.has(r.id)?'sel':''}" data-a="${sel?'answ':'open'}" data-id="${r.id}"><img data-t="t${r.id}"><span>${esc(r.nd||r.hm||'')} ${esc(r.vt||'')}</span></div>`).join('')+'</div>';
  return h;
 }
-document.addEventListener('input',e=>{if(e.target.id==='ahm'){P().ui.ahm=e.target.value;save()}if(e.target.id==='avt'){P().ui.avt=e.target.value;save()}if(e.target.id==='adn'){P().ui.adn=e.target.value;save()}if(e.target.id==='agps'){P().ui.agps=e.target.checked;save()}});
+document.addEventListener('input',e=>{if(e.target.id==='ahm'){P().ui.ahm=e.target.value;save()}if(e.target.id==='avt'){P().ui.avt=e.target.value;save()}if(e.target.id==='adn'){P().ui.adn=e.target.value;save()}if(e.target.id==='adv'){P().ui.adv=e.target.value;save()}if(e.target.id==='agps'){P().ui.agps=e.target.checked;save()}});
 ACT.anpick=()=>$('anf').click();
 ACT.ansel=()=>{V.sel=V.sel?null:new Set();render(true)};
 ACT.answ=t=>{const id=t.dataset.id;V.sel.has(id)?V.sel.delete(id):V.sel.add(id);render(true)};
 app.addEventListener('change',async e=>{if(e.target.id!=='anf')return;const fs=[...e.target.files],m=$('anmsg');let gps='';if(P().ui.agps!==false){m.textContent='Đang lấy tọa độ...';gps=await getGPS()}
- for(let i=0;i<fs.length;i++){m.textContent='Đang lưu ảnh '+(i+1)+'/'+fs.length+'...';try{const id=await storeImg(fs[i]);P().anh.push({id,ts:fs[i].lastModified||Date.now(),hm:P().ui.ahm||'',vt:P().ui.avt||'',nd:P().ui.adn||'',gps,gc:''});save()}catch(x){alert('Không lưu được ảnh. Hãy mở app từ biểu tượng đã cài, không mở trong chế độ riêng tư.');break}}
+ for(let i=0;i<fs.length;i++){m.textContent='Đang lưu ảnh '+(i+1)+'/'+fs.length+'...';try{const id=await storeImg(fs[i]);P().anh.push({id,ts:fs[i].lastModified||Date.now(),hm:P().ui.ahm||'',vt:P().ui.avt||'',nd:P().ui.adn||'',gps,gc:'',dvtc:(P().ui.adv??P().info.nt??'')});save()}catch(x){alert('Không lưu được ảnh. Hãy mở app từ biểu tượng đã cài, không mở trong chế độ riêng tư.');break}}
  render(true)});
 DEF.anh=()=>({});
 FORM.anh=()=>`<div class="card"><img id="anbig" style="width:100%;border-radius:8px"><div class="mut">Xem trước ảnh có ghi lồng thông tin</div></div>`+L('Hạng mục',I('hm','','text','list="ntcv"'))+L('Vị trí',I('vt'))+L('Nội dung ảnh',T('nd','VD: Đầm lèn lớp 2, kiểm tra độ chặt',3))+L('Tọa độ GPS',I('gps','để trống nếu không ghi'))+L('Ghi chú',T('gc','',2))+`<div class="mut">Chụp lúc ${esc(new Date(FS.ts||Date.now()).toLocaleString('vi-VN'))}</div>`;
@@ -473,7 +473,7 @@ async function stampCanvas(r){
  const L_=[{t:pad(d.getHours())+':'+pad(d.getMinutes())+'  '+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear(),s:1.6,b:1}];
  g.font=fs+'px '+F;
  if(P().info.ten)L_.push({t:P().info.ten,b:1,s:1});
- const hv=[r.hm,r.vt].filter(Boolean).join(' - ');if(hv)L_.push({t:hv,s:1});
+ const hv=[r.hm,r.vt].filter(Boolean).join(' - ');if(hv)L_.push({t:hv,s:1});if(r.dvtc)L_.push({t:'Đơn vị thi công: '+r.dvtc,s:1});
  g.font=fs+'px '+F;if(r.nd)wrap(r.nd,mw).forEach(x=>L_.push({t:x,s:1}));
  if(r.gps)L_.push({t:r.gps,s:.9});
  const H=L_.reduce((a,x)=>a+Math.round(lh*x.s),0)+2*pd,y0=im.height-H;
@@ -499,7 +499,7 @@ async function photoSheet(rs){
    g.fillStyle='#111';g.font='bold 13px '+F;g.fillText((p+i+1)+'. '+[r.hm,r.vt].filter(Boolean).join(' - ').slice(0,60),x,y+ph+6);
    let yy=y+ph+24;g.font='13px '+F;g.fillStyle='#111';
    if(r.nd){const ls=[];let l='';String(r.nd).split(' ').forEach(w=>{const s=l?l+' '+w:w;if(g.measureText(s).width>cw&&l){ls.push(l);l=w}else l=s});ls.push(l);ls.slice(0,2).forEach(z=>{g.fillText(z,x,yy);yy+=17})}
-   g.font='12px '+F;g.fillStyle='#555';g.fillText(new Date(r.ts).toLocaleString('vi-VN')+(r.gc?'  |  '+r.gc.slice(0,40):''),x,yy);
+   g.font='12px '+F;g.fillStyle='#555';g.fillText(new Date(r.ts).toLocaleString('vi-VN')+(r.dvtc?'  |  '+r.dvtc.slice(0,40):'')+(r.gc?'  |  '+r.gc.slice(0,40):''),x,yy);
   }
   pages.push(c);
  }
@@ -743,6 +743,89 @@ PAP.ha=r=>{
   chart:{h:330,draw:(g,x,y,ww,hh)=>haDraw(g,x,y,ww,hh,r,cal)},
   sections:[{h:'Kết luận',t:kl},{h:'Ghi chú',t:r.gc}],sign:['Người thí nghiệm','Giám sát'],names:['',P().info.gstr]};
 };
+
+// ===== Bổ sung 18/12: đơn vị thi công, nhật ký tách 2 phần, phiếu kiểm tra cao độ, mặt đường BTXM =====
+TITLE.cd='Phiếu kiểm tra cao độ';
+const DVF=(tvgs)=>L('Đơn vị thi công',I('dvtc','Tên nhà thầu thi công'))+(tvgs?L('Đơn vị TVGS',I('dvgs','Tên đơn vị tư vấn giám sát')):'');
+const DVD=(o,tvgs)=>{const d=o();d.dvtc=P().info.nt||'';if(tvgs)d.dvgs=P().info.tvgs||'';return d};
+// --- Nhật ký: 2 phần
+{const o=DEF.nk;DEF.nk=()=>{const d=DVD(o);d.cvnt='';return d}}
+FORM.nk=()=>L('Ngày',I('ngay','','date'))+L('Thời tiết',CH('tt',WT))+DVF(0)+L('Nhân lực (người)',N('nl','VD: 12'))+L('Thiết bị thi công',I('tb','VD: 1 máy đào, 2 xe ben'))
+ +L('Công việc nhà thầu thi công trong ngày<br><b>Phần 1: Các công việc thực hiện</b>',T('cv','VD: Đào móng M1 đoạn Km0+100 đến Km0+150',4))
+ +L('<b>Phần 2: Các công việc nghiệm thu</b>',T('cvnt','VD: Nghiệm thu cốt thép móng M1, nghiệm thu độ chặt K95 đoạn Km0+100 đến Km0+150',3))
+ +L('Nhận xét của giám sát',T('nx','',4)+PH('nx',PH_NX))+L('Tồn tại, kiến nghị',T('ton','',3)+PH('ton',PH_TON))+L('Người ghi',I('nguoi'));
+LISTL.nk={sort:'ngay',row:r=>[dmy(r.ngay)+' - '+(r.tt||''),((r.cv||'')||('Nghiệm thu: '+(r.cvnt||''))).slice(0,70),r.ton&&r.ton!=='Chưa có tồn tại.'?'Có tồn tại':'','wa']};
+{const o=PAP.nk;PAP.nk=r=>{const s=o(r);s.info=(r.dvtc?s.info.filter(x=>x[0]!=='Nhà thầu'):s.info).concat(r.dvtc?[['Đơn vị thi công',r.dvtc]]:[]);
+ s.sections=[{h:'Công việc nhà thầu thi công trong ngày',t:''},{h:'1. Các công việc thực hiện',t:r.cv},{h:'2. Các công việc nghiệm thu',t:r.cvnt}].filter(x=>x.t||x.h.startsWith('1.')||x.h.startsWith('2.')).concat(s.sections.slice(1));
+ s.sections=s.sections.filter(x=>!(x.h==='Công việc nhà thầu thi công trong ngày'));return s}}
+// --- Nghiệm thu: đơn vị thi công, TVGS
+{const o=DEF.nt;DEF.nt=()=>DVD(o,1)}
+{const o=FORM.nt;FORM.nt=()=>o().replace('<div class="f"><label>Công việc, hạng mục nghiệm thu',DVF(1)+'<div class="f"><label>Công việc, hạng mục nghiệm thu')}
+{const o=PAP.nt;PAP.nt=r=>{const s=o(r);s.info=s.info.slice(0,2).concat([['Đơn vị thi công',r.dvtc],['Đơn vị TVGS',r.dvgs]],s.info.slice(2));
+ s.names=[r.dvgs||P().info.gstr||'',r.nguoi];return s}}
+// --- Ảnh hiện trường
+{const o=FORM.anh;FORM.anh=()=>o().replace('<div class="f"><label>Hạng mục</label>',L('Đơn vị thi công',I('dvtc'))+'<div class="f"><label>Hạng mục</label>')}
+// --- Thành phần hạt
+{const o=DEF.ha;DEF.ha=()=>DVD(o)}
+{const o=FORM.ha;FORM.ha=()=>o().replace('<div class="f"><label>Vị trí, nguồn lấy mẫu</label>',DVF(0)+'<div class="f"><label>Vị trí, nguồn lấy mẫu</label>')}
+{const o=PAP.ha;PAP.ha=r=>{const s=o(r);s.info=(r.dvtc?[['Đơn vị thi công',r.dvtc]]:[]).concat(s.info||[]);return s}}
+// --- Phiếu kiểm tra cao độ
+const CDP=[
+ {id:'Nền đường K95, K98',a:-20,b:10,src:'TCVN 9436:2012, Bảng 1: cao độ tim +10 mm; -20 mm (đường cấp IV đến VI)'},
+ {id:'CPĐD lớp móng dưới',a:-10,b:'',src:'TCVN 8859:2023, Bảng 4: cao độ -10 mm (tiêu chuẩn không quy định sai số dương)'},
+ {id:'CPĐD lớp móng trên',a:-5,b:'',src:'TCVN 8859:2023, Bảng 4: cao độ -5 mm (tiêu chuẩn không quy định sai số dương)'},
+ {id:'BTNC lớp dưới',a:-10,b:5,src:'TCVN 13567-1:2022, Bảng 14: -10 mm; +5 mm'},
+ {id:'BTNC lớp trên',a:-5,b:5,src:'TCVN 13567-1:2022, Bảng 14: ± 5 mm'},
+ {id:'Mặt đường BTXM',a:-15,b:15,src:'TCCS 40:2022/TCĐBVN, Bảng 28: cao độ ± 15 mm'},
+ {id:'Tự nhập',a:'',b:'',src:'Nhập sai số cho phép theo hồ sơ thiết kế'}];
+const CDS=[['l','Trái tuyến'],['t','Tim đường'],['r','Phải tuyến']];
+const cd2row=()=>({tt:'',lt:'',lm:'',lk:'',tm:'',tk:'',rm:'',rk:''});
+const CD_OLD={DEF:DEF.cd,FORM:FORM.cd,OC:OC.cd,LISTL:LISTL.cd,PAP:PAP.cd};
+DEF.cd=()=>({v:2,dvtc:P().info.nt||'',dvgs:P().info.tvgs||'',nd:'',ngay:today(),loai:'',bm:'',bmia:'',tolMin:'',tolMax:'',rows:[cd2row(),cd2row(),cd2row()],gc:''});
+function cd2calc(r){const bm=n(r.bm),bi=n(r.bmia),a=n(r.tolMin),b=n(r.tolMax),H=(bm!=null&&bi!=null)?bm+bi:null;
+ const out=r.rows.map(x=>{const o={};CDS.forEach(([s])=>{const m=n(x[s+'m']),k=n(x[s+'k']);let e=null,d=null,ok=null;
+  if(H!=null&&m!=null){e=H-m;if(k!=null){d=e-k;if(a!=null||b!=null)ok=(a==null||d>=a-1e-9)&&(b==null||d<=b+1e-9)}}
+  o[s]={e,d,ok}});return o});
+ let nok=0,nbad=0;out.forEach(o=>CDS.forEach(([s])=>{if(o[s].ok===true)nok++;else if(o[s].ok===false)nbad++}));
+ return{out,H,nok,nbad,kl:nbad?'Không đạt':(nok?'Đạt':'')}}
+const sgn=(v,d)=>v==null?'':(v>0?'+':'')+fx(v,d);
+FORM.cd=()=>{if(FS.v!==2)return CD_OLD.FORM();
+ const p=CDP.find(x=>x.id===FS.loai);
+ let h=DVF(1)+L('Nội dung kiểm tra',I('nd','VD: Đo cao độ K95 nền đường Tuyến 1'))+L('Ngày đo',I('ngay','','date'))
+ +L('Loại kết cấu, sai số cho phép theo tiêu chuẩn',`<div class="chips">${CDP.map((x,i)=>`<span class="chip${FS.loai===x.id?' on':''}" data-a="cdpre" data-i="${i}">${esc(x.id)}</span>`).join('')}</div>`+(p?`<div class="mut" style="margin-top:4px">${esc(p.src)}</div>`:''))
+ +`<div class="g2">${L('Sai số cho phép từ (mm)',N('tolMin','VD: -10'))}${L('đến (mm)',N('tolMax','VD: 10; để trống nếu không giới hạn'))}</div>`
+ +`<div class="g2">${L('Cao độ mốc (mm)',N('bm','VD: 12345'))}${L('Số đo mia tại mốc (mm)',N('bmia','VD: 1520'))}</div><div class="calc" id="cdh"></div>`;
+ const X='style="min-width:64px"';
+ h+=`<div class="f"><label>Số đo mia (mm) từng điểm. Cao độ thực tế = Cao độ mốc + Mia tại mốc − Mia tại điểm đo.</label><div class="wrap"><table><tr><th rowspan="2">TT</th><th rowspan="2">Lý trình</th>${CDS.map(([s,t])=>`<th colspan="5">${t}</th>`).join('')}</tr><tr>${CDS.map(()=>'<th>Mia</th><th>CĐ thực tế</th><th>CĐ thiết kế</th><th>Chênh lệch</th><th>Đạt</th>').join('')}</tr>`
+ +FS.rows.map((r,i)=>`<tr><td>${RI('rows',i,'tt','',0,'style="min-width:40px"')}</td><td>${RI('rows',i,'lt','Km0+000',0,'style="min-width:90px"')}</td>`+CDS.map(([s])=>`<td>${RI('rows',i,s+'m','',1,X)}</td><td class="c" id="c${s}e${i}"></td><td>${RI('rows',i,s+'k','',1,X)}</td><td class="c" id="c${s}d${i}"></td><td class="c" id="c${s}o${i}"></td>`).join('')+'</tr>').join('')
+ +`</table></div><div class="bar"><button class="s" data-a="cdadd">+ Thêm điểm</button><button class="s" data-a="cddel">Bớt dòng cuối</button></div></div><div class="calc" id="cdsum"></div>`+L('Ghi chú',T('gc','',2));
+ return h};
+ACT.cdpre=t=>{const p=CDP[+t.dataset.i];FS.loai=p.id;FS.tolMin=String(p.a);FS.tolMax=String(p.b);render(true)};
+ACT.cdadd=()=>{if(FS.v===2)FS.rows.push(cd2row());else FS.rows.push({p:'',bs:'',is:'',fs:'',tk:''});render(true)};
+ACT.cddel=()=>{if(FS.rows.length>(FS.v===2?1:2))FS.rows.pop();render(true)};
+OC.cd=()=>{if(FS.v!==2)return CD_OLD.OC();
+ const c=cd2calc(FS),h=$('cdh');if(h)h.textContent=c.H==null?'':'Cao độ tia ngắm (mốc + mia mốc) = '+fx(c.H,1)+' mm';
+ c.out.forEach((o,i)=>CDS.forEach(([s])=>{const e=$('c'+s+'e'+i),d=$('c'+s+'d'+i),k=$('c'+s+'o'+i),v=o[s];
+  if(e)e.textContent=v.e==null?'':fx(v.e,1);if(d){d.textContent=sgn(v.d,1);d.style.color=v.ok===false?'#c62828':''}
+  if(k){k.textContent=v.ok==null?'':v.ok?'Đạt':'Không đạt';k.style.color=v.ok?'#0a8a3a':'#c62828';k.style.fontWeight='700'}}));
+ const el=$('cdsum');if(el)el.innerText=(c.nok+c.nbad)?'Số điểm đạt: '+c.nok+'/'+(c.nok+c.nbad)+'  -  Kết luận: '+c.kl:''};
+{const o=LISTL.cd.row;LISTL.cd={sort:'ngay',row:r=>{if(r.v!==2)return o(r);const c=cd2calc(r);return[(r.nd||'Chưa đặt tên'),dmy(r.ngay)+' | '+r.rows.length+' điểm'+(r.dvtc?' | '+r.dvtc:''),c.kl,c.kl==='Đạt'?'ok':c.kl?'bad':'gr']}}}
+PAP.cd=r=>{if(r.v!==2)return CD_OLD.PAP(r);
+ const c=cd2calc(r),a=n(r.tolMin),b=n(r.tolMax);
+ const tol=(a!=null?'từ '+sgn(a,0):'')+(b!=null?(a!=null?' ':'')+'đến '+sgn(b,0):'')+(a!=null||b!=null?' mm':'');
+ const tbs=CDS.map(([s,t])=>({title:t.toUpperCase(),head:['TT','Lý trình','Mia (mm)','CĐ thực tế (mm)','CĐ thiết kế (mm)','Chênh lệch (mm)','Đạt'],w:[.7,1.5,1.1,1.5,1.5,1.3,1.1],
+  rows:r.rows.map((x,i)=>({x,v:c.out[i][s]})).filter(z=>z.x[s+'m']||z.x[s+'k']).map(({x,v})=>[x.tt,x.lt,x[s+'m'],v.e==null?'':fx(v.e,1),x[s+'k'],v.d==null?'':{t:sgn(v.d,1),fg:v.ok===false?'#c62828':'#111',b:v.ok===false},v.ok==null?'':v.ok?{t:'Đạt',bg:'#0a8a3a',fg:'#fff'}:{t:'Không đạt',bg:'#c62828',fg:'#fff'}])})).filter(t=>t.rows.length);
+ return{title:'PHIẾU KIỂM TRA CAO ĐỘ',info:[['Công trình',P().info.ten],['Đơn vị thi công',r.dvtc],['Đơn vị TVGS',r.dvgs],['Nội dung kiểm tra',r.nd],['Ngày đo',dmy(r.ngay)],['Loại kết cấu',r.loai],['Cao độ mốc',r.bm?r.bm+' mm':''],['Mia tại mốc',r.bmia?r.bmia+' mm':''],['Sai số cho phép',tol]],
+  tables:tbs,sections:[{h:'Kết luận',t:c.kl?(c.kl+' ('+c.nok+'/'+(c.nok+c.nbad)+' điểm đạt)'):''},{h:'Ghi chú',t:r.gc}],sign:['Đơn vị thi công','Đơn vị TVGS'],names:['',r.dvgs||P().info.gstr||'']}};
+// --- Tra cứu: mặt đường bê tông xi măng
+{const i=TCD.findIndex(x=>x.id==='mac');TCD.splice(i<0?TCD.length:i,0,{id:'btxm',ten:'Mặt đường bê tông xi măng',sub:'TCCS 40:2022/TCĐBVN - Thi công và nghiệm thu mặt đường BTXM (tiêu chuẩn cơ sở, tham khảo QĐ 1951/QĐ-BGTVT 2012). Chưa có TCVN về thi công, nghiệm thu mặt đường BTXM.',blocks:[
+ {h:'Phạm vi, lưu ý chọn căn cứ',ol:['Áp dụng cho tầng mặt BTXM trong xây dựng đường ô tô, đường cao tốc. Không nêu riêng đường giao thông nông thôn: thi công đường GTNT thì ghi căn cứ "Theo hồ sơ thiết kế, chỉ dẫn kỹ thuật, tham khảo TCCS 40:2022/TCĐBVN".','Công nghệ thi công đơn giản chỉ dùng cho đường từ cấp V trở xuống.','Đường thuộc hệ thống quốc gia không dùng máy trộn rơi tự do, không khống chế vật liệu theo thể tích.','Thiết kế theo cường độ kéo khi uốn. Vẫn phải đúc mẫu nén theo tuổi để phục vụ bảo dưỡng, tháo ván khuôn, cắt khe. Tháo ván khuôn khi cường độ nén đạt ít nhất 8,0 MPa.','Không dùng TCVN 11415:2016 làm căn cứ: đó là phương pháp xác định độ hao mòn Cantabro của bê tông nhựa.']},
+ {h:'Quy trình nghiệm thu',ol:['Nghiệm thu các lớp tầng móng trước khi đổ: móng hoàn thành, dốc móng bằng dốc mặt, làm lớp chống thấm, giảm ma sát trên móng theo thiết kế.','Kiểm tra vật liệu đầu vào theo Bảng 26: xi măng, đá dăm, cát, nước.','Trong khi đổ: đo độ sụt mỗi ca 3 lần hoặc khi có thay đổi; đúc mẫu cường độ kéo uốn.','Sau khi đổ: kiểm tra kích thước hình học, bằng phẳng, chênh cao tấm, khe nối, thanh truyền lực theo Bảng 27.','Nghiệm thu trên từng 1 km theo Bảng 28.']},
+ {h:'Tần suất kiểm tra vật liệu (Bảng 26, đường không phải cao tốc, cấp I đến III)',tb:{head:['Vật liệu','Chỉ tiêu, tần suất'],rows:[['Xi măng','Cường độ uốn, nén, ổn định thể tích: 1.500 tấn / lần. Thời gian đông kết, độ mịn: 2.000 tấn / lần. Thành phần hóa: 1 lần trước khi vào công trường, thêm 3 lần khi thi công liên tục'],['Đá dăm','Thành phần hạt, hàm lượng thoi dẹt, khối lượng riêng, khối lượng thể tích: 2.500 m³ / lần. Bùn bụi sét: 1.000 m³ / lần. Độ mài mòn, cường độ đá gốc: 2 lần / loại / đoạn'],['Cát','Thành phần hạt, mô đun độ lớn, khối lượng thể tích, độ rỗng: 2.000 m³ / lần. Bùn bụi sét: 1.000 m³ / lần. SO3, Cl: 3 lần / đoạn'],['Nước','Kiểm tra nguồn trước khi thi công và mỗi khi đổi nguồn']]}},
+ {p:'Nếu khối lượng vật liệu sử dụng ít hơn số lượng quy định ở cột tần suất thì vẫn phải thí nghiệm kiểm tra một lần.'},
+ {h:'Tần suất kiểm tra khi thi công (Bảng 27)',tb:{head:['Nội dung','Tần suất'],rows:[['Cường độ kéo uốn (mỗi tổ gồm mẫu dầm uốn và mẫu ép chẻ)','1 đến 3 tổ mỗi ca: chiều dài thi công ngày dưới 500 m lấy 1 tổ; từ 500 m lấy 2 tổ; từ 1000 m lấy 3 tổ'],['Chiều dày tấm (khoan lõi)','Khoảng 100 m trong bề rộng rải kiểm 1 điểm'],['Độ bằng phẳng (TCVN 8864)','Mỗi 200 m² mỗi nửa làn đo 2 chỗ'],['Chênh cao tấm liền kề','Mỗi 200 m khe ngang, dọc kiểm 2 khe, mỗi khe 3 vị trí'],['Bề rộng, cao độ','4 điểm / 200 m'],['Độ dốc ngang','4 mặt cắt / 200 m'],['Chiều sâu cắt khe','4 điểm / 200 m'],['Thanh truyền lực','Đo 4 thanh / làn']]}},
+ {h:'Tiêu chuẩn nghiệm thu trên từng 1 km (Bảng 28)',tb:{head:['Hạng mục','Yêu cầu'],rows:[['Cường độ kéo uốn (mẫu dầm)','100% số mẫu đạt giá trị thiết kế (Bảng 10)'],['Khoan lõi ép chẻ','1 mẫu / 3 km / làn'],['Chiều dày tấm','Trung bình ≥ -5 mm, cá biệt ≥ -10 mm so với thiết kế'],['Chênh cao giữa hai tấm liền kề','≤ 3 mm'],['Bề rộng mặt đường','± 20 mm'],['Cao độ','± 15 mm'],['Độ dốc ngang','± 0,25 %'],['Chiều sâu cắt khe','≥ 50 mm'],['Độ thẳng của khe','≤ 10 mm']]}},
+ {p:'Nguồn: văn bản TCCS 40:2022/TCĐBVN (kèm QĐ 2231/QĐ-TCĐBVN) và QĐ 1951/QĐ-BGTVT ngày 17/8/2012, đối chiếu từng dòng trong hồ sơ của anh. Chưa chép bảng cường độ kéo uốn thiết kế (Bảng 10) và độ sụt: xem hồ sơ thiết kế, chỉ dẫn kỹ thuật của dự án.'}]})}
 
 // Khởi động
 render();
