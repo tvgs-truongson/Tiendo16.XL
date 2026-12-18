@@ -103,7 +103,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const KEY='sotay_gs_v1';
 function newProj(name){return{info:{ten:name,goi:'',cdt:'',nt:'',tvgs:'',gstr:'',nguoi:''},nk:[],nt:[],cd:[],mau:[],tt:[],kl:[],anh:[],ck:[],ui:{}}}
 let DB=(()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.projs)return s}catch(e){}const id=uid();return{cur:id,projs:{[id]:newProj('Công trình 1')}}})();
-const P=()=>{const p=DB.projs[DB.cur];if(!p.ha)p.ha=[];return p};
+const P=()=>{const p=DB.projs[DB.cur];if(!p.ha)p.ha=[];if(!p.tq)p.tq=[];return p};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){alert('Không lưu được: bộ nhớ đầy hoặc bị chặn.')}}
 function saveRec(m,r){const a=P()[m],i=a.findIndex(x=>x.id===r.id);if(i>=0)a[i]=r;else a.push(r);save()}
 function delRec(m,id){P()[m]=P()[m].filter(x=>x.id!==id);save()}
@@ -826,6 +826,26 @@ PAP.cd=r=>{if(r.v!==2)return CD_OLD.PAP(r);
  {h:'Tần suất kiểm tra khi thi công (Bảng 27)',tb:{head:['Nội dung','Tần suất'],rows:[['Cường độ kéo uốn (mỗi tổ gồm mẫu dầm uốn và mẫu ép chẻ)','1 đến 3 tổ mỗi ca: chiều dài thi công ngày dưới 500 m lấy 1 tổ; từ 500 m lấy 2 tổ; từ 1000 m lấy 3 tổ'],['Chiều dày tấm (khoan lõi)','Khoảng 100 m trong bề rộng rải kiểm 1 điểm'],['Độ bằng phẳng (TCVN 8864)','Mỗi 200 m² mỗi nửa làn đo 2 chỗ'],['Chênh cao tấm liền kề','Mỗi 200 m khe ngang, dọc kiểm 2 khe, mỗi khe 3 vị trí'],['Bề rộng, cao độ','4 điểm / 200 m'],['Độ dốc ngang','4 mặt cắt / 200 m'],['Chiều sâu cắt khe','4 điểm / 200 m'],['Thanh truyền lực','Đo 4 thanh / làn']]}},
  {h:'Tiêu chuẩn nghiệm thu trên từng 1 km (Bảng 28)',tb:{head:['Hạng mục','Yêu cầu'],rows:[['Cường độ kéo uốn (mẫu dầm)','100% số mẫu đạt giá trị thiết kế (Bảng 10)'],['Khoan lõi ép chẻ','1 mẫu / 3 km / làn'],['Chiều dày tấm','Trung bình ≥ -5 mm, cá biệt ≥ -10 mm so với thiết kế'],['Chênh cao giữa hai tấm liền kề','≤ 3 mm'],['Bề rộng mặt đường','± 20 mm'],['Cao độ','± 15 mm'],['Độ dốc ngang','± 0,25 %'],['Chiều sâu cắt khe','≥ 50 mm'],['Độ thẳng của khe','≤ 10 mm']]}},
  {p:'Nguồn: văn bản TCCS 40:2022/TCĐBVN (kèm QĐ 2231/QĐ-TCĐBVN) và QĐ 1951/QĐ-BGTVT ngày 17/8/2012, đối chiếu từng dòng trong hồ sơ của anh. Chưa chép bảng cường độ kéo uốn thiết kế (Bảng 10) và độ sụt: xem hồ sơ thiết kế, chỉ dẫn kỹ thuật của dự án.'}]})}
+// --- Theo dõi thời tiết
+TITLE.tq='Theo dõi thời tiết';
+TILES.splice(1,0,['tq','🌦️']);
+const TQW=['Nắng','Mưa nhỏ','Mưa to','Râm mát'];
+DEF.tq=()=>({ngay:today(),sang:'Nắng',chieu:'Nắng',gc:'',imgs:[]});
+FORM.tq=()=>L('Ngày tháng năm',I('ngay','','date'))+L('Buổi sáng',CH('sang',TQW,1))+L('Buổi chiều',CH('chieu',TQW,1))
+ +L('Ghi chú (mưa từ giờ nào đến giờ nào, ảnh hưởng thi công)',T('gc','VD: Mưa to từ 14h đến 16h, dừng đổ bê tông',3))
+ +`<div class="f"><label>Hình ảnh (${(FS.imgs||[]).length})</label><div class="ph">${(FS.imgs||[]).map(id=>`<div><img data-t="t${id}"><span data-a="tqrm" data-id="${id}" style="background:#c62828;color:#fff">Xóa ảnh</span></div>`).join('')}</div>
+ <input type="file" id="tqf" accept="image/*" multiple style="display:none"><button data-a="tqpick" style="width:100%;margin-top:8px">📷 Chụp hoặc chọn ảnh</button><div class="mut" id="tqmsg"></div></div>`;
+ACT.tqpick=()=>$('tqf').click();
+ACT.tqrm=t=>{const id=t.dataset.id;FS.imgs=FS.imgs.filter(x=>x!==id);idb.del('f'+id);idb.del('t'+id);render(true)};
+app.addEventListener('change',async e=>{if(e.target.id!=='tqf')return;const fs=[...e.target.files],m=$('tqmsg');
+ for(let i=0;i<fs.length;i++){m.textContent='Đang lưu ảnh '+(i+1)+'/'+fs.length+'...';try{FS.imgs.push(await storeImg(fs[i]))}catch(x){alert('Không lưu được ảnh. Hãy mở app từ biểu tượng đã cài, không mở trong chế độ riêng tư.');break}}
+ render(true)});
+{const o=delRec;delRec=(m,id)=>{if(m==='tq'){const r=P().tq.find(x=>x.id===id);(r&&r.imgs||[]).forEach(i=>{idb.del('f'+i);idb.del('t'+i)})}o(m,id)}}
+const tqTag=v=>v==='Mưa to'?'bad':v==='Mưa nhỏ'?'wa':'ok';
+LISTL.tq={sort:'ngay',row:r=>[dmy(r.ngay),'Sáng: '+(r.sang||'-')+' | Chiều: '+(r.chieu||'-'),(r.imgs&&r.imgs.length)?r.imgs.length+' ảnh':'',(r.sang==='Mưa to'||r.chieu==='Mưa to')?'bad':(r.sang==='Mưa nhỏ'||r.chieu==='Mưa nhỏ')?'wa':'ok'],
+ top:()=>{const ym=today().slice(0,7),a=P().tq.filter(r=>(r.ngay||'').slice(0,7)===ym);let b=0,c=0,d=0;a.forEach(r=>[r.sang,r.chieu].forEach(v=>{if(v==='Mưa nhỏ')b++;if(v==='Mưa to')c++}));a.forEach(r=>{if([r.sang,r.chieu].some(v=>v==='Mưa nhỏ'||v==='Mưa to'))d++});
+  return `<div class="card"><b>Tháng này</b><div class="mut">Đã ghi ${a.length} ngày. Số ngày có mưa: ${d}. Buổi mưa nhỏ: ${b}, buổi mưa to: ${c}.</div></div>`}};
+PAP.tq=r=>({title:'THEO DÕI THỜI TIẾT',info:[['Công trình',P().info.ten],['Gói thầu',P().info.goi],['Ngày',dmy(r.ngay)],['Buổi sáng',r.sang],['Buổi chiều',r.chieu],['Số ảnh',(r.imgs&&r.imgs.length)?String(r.imgs.length):'']],sections:[{h:'Ghi chú',t:r.gc}],sign:['Người ghi','Giám sát'],names:['',P().info.gstr]});
 
 // Khởi động
 render();
