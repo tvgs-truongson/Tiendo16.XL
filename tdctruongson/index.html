@@ -239,7 +239,7 @@ ACT.open=t=>go(V.m,'f',t.dataset.id);
 ACT.expall=()=>{const sp=LISTL[V.m].all();showOv([paper(sp)],specText(sp),TITLE[V.m].replace(/[ ,]+/g,'-').toLowerCase())};
 
 // ===== Trang chủ =====
-const TILES=[['bc','📋'],['th','📈'],['nk','📒'],['nt','✅'],['cd','📐'],['mau','🧱'],['cp','🧾'],['tc','📚'],['ha','📉'],['mt','🧮'],['tt','⚠️'],['kl','📊'],['anh','📷'],['ck','☑️'],['k','🧪']];
+const TILES=[['bc','📋'],['th','📈'],['nk','📒'],['nt','✅'],['cd','📐'],['mau','🧱'],['mt','🧮'],['tt','⚠️'],['kl','📊'],['anh','📷'],['ck','☑️'],['k','🧪']];
 function badge(m){
  if(m==='tt'){const c=P().tt.filter(x=>x.st!=='Đã nghiệm thu'&&x.han&&x.han<today()).length;return c?'<i>'+c+' quá hạn</i>':''}
  if(m==='mau'){const c=mauDue().length;return c?'<i>'+c+' đến hạn</i>':''}
