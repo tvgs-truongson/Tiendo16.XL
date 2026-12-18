@@ -1093,7 +1093,7 @@ PAP.gm=r=>{const c=gmCalc(r);return{title:'THÍ NGHIỆM ĐẦM NÉN, XÁC ĐỊ
  chart:{h:300,draw:(g,x,y,w,h)=>gmDraw(g,x,y,w,h,c)},sections:[{h:'Ghi chú',t:r.gc}],sign:['Đơn vị thi công','Đơn vị TVGS'],names:['',r.dvgs||P().info.gstr||'']}};
 
 // --- Gộp: "Bổ sung thí nghiệm"
-TITLE.bs='Bổ sung thí nghiệm';
+TITLE.bs='Kiểm tra thí nghiệm';
 function bsH(){const it=[['ha','📉','Thành phần hạt CPĐD, BTNC','Nhập số cân từng sàng, vẽ đường cấp phối so với giới hạn tiêu chuẩn'],['k','🧪','Sổ K rót cát (độ chặt)','Đo độ chặt K hiện trường bằng phương pháp rót cát'],['bt','🛣️','Độ rỗng dư, độ chặt bê tông nhựa','Mẫu khoan: tính γ, K, độ rỗng dư, chiều dày'],['gm','⚖️','γ khô lớn nhất, K95, K98','Thí nghiệm đầm nén trong phòng: Wopt, γmax, vẽ đường cong']];
  return '<div class="card mut">Các thí nghiệm bổ sung và kiểm tra độ chặt. Bấm vào từng mục.</div>'+it.map(([m,e,t,s])=>`<div class="li" data-a="mod" data-m="${m}"><div class="i"><b>${e} ${t}</b><small>${s}</small></div></div>`).join('')}
 {const ob=$('back').onclick;$('back').onclick=()=>{if(['ha','k','bt','gm'].includes(V.m)&&!V.sub)go('bs');else ob()}}
