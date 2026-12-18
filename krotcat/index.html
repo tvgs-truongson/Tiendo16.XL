@@ -53,45 +53,22 @@ textarea{width:100%;height:120px;font:12px monospace}
 <body>
 <header><h1>K rót cát</h1><small>Kiểm tra độ chặt đất đắp tại hiện trường (TCVN 8730:2012, 22TCN 346-06)</small></header>
 <nav>
-<button data-t="t1" class="on">1. Hiệu chuẩn</button>
-<button data-t="t2">2. Điểm đo</button>
-<button data-t="t3">3. Danh sách</button>
+<button data-t="t2" class="on">Đo điểm</button>
+<button data-t="t3">Danh sách</button>
 </nav>
 <main>
 
-<!-- HIỆU CHUẨN -->
-<section id="t1" class="sect on">
-<div class="card">
-<h2>A. Khối lượng cát lấp đầy phễu (m phễu)</h2>
-<div class="hint">Đặt bình cát úp trên tấm đế phẳng, mở van cho cát chảy hết vào phễu rồi cân. Làm 3 lần lấy trung bình.</div>
-<div class="row">
-<div><label>Lần 1: bình+cát trước (g)</label><input id="p1a" type="number" inputmode="decimal"></div>
-<div><label>Lần 1: sau (g)</label><input id="p1b" type="number" inputmode="decimal"></div>
-<div><label>Lần 2: trước (g)</label><input id="p2a" type="number" inputmode="decimal"></div>
-<div><label>Lần 2: sau (g)</label><input id="p2b" type="number" inputmode="decimal"></div>
-<div><label>Lần 3: trước (g)</label><input id="p3a" type="number" inputmode="decimal"></div>
-<div><label>Lần 3: sau (g)</label><input id="p3b" type="number" inputmode="decimal"></div>
-</div>
-<label>Hoặc nhập thẳng m phễu (g)</label><input id="mphieu" type="number" inputmode="decimal">
-<div class="calc">m phễu dùng để tính <b id="o_mp">-</b></div>
-</div>
-<div class="card">
-<h2>B. Dung trọng cát chuẩn (γ cát)</h2>
-<div class="hint">Rót cát vào khuôn chuẩn đã biết thể tích, cân cát trong khuôn.</div>
-<div class="row">
-<div><label>Khối lượng cát đầy khuôn (g)</label><input id="mk" type="number" inputmode="decimal"></div>
-<div><label>Thể tích khuôn (cm³)</label><input id="vk" type="number" inputmode="decimal"></div>
-</div>
-<label>Hoặc nhập thẳng γ cát (g/cm³)</label><input id="gc" type="number" inputmode="decimal" step="0.001">
-<div class="calc">γ cát dùng để tính <b id="o_gc">-</b></div>
-</div>
-<button class="big" id="saveCal">Lưu hiệu chuẩn</button>
-<div class="hint">Hiệu chuẩn được lưu trong máy. Nên làm lại khi đổi cát, đổi bình hoặc khi cát bị ẩm.</div>
-</section>
-
 <!-- ĐIỂM ĐO -->
-<section id="t2" class="sect">
-<div id="calwarn" class="warn" style="display:none">Chưa có hiệu chuẩn. Vào tab 1 nhập m phễu và γ cát trước.</div>
+<section id="t2" class="sect on">
+<div class="card">
+<h2>Cát chuẩn (nhập một lần, máy tự nhớ)</h2>
+<div class="row">
+<div><label>m phễu: cát đầy phễu (g)</label><input id="mphieu" type="number" inputmode="decimal" placeholder="1500"></div>
+<div><label>γ cát (g/cm³)</label><input id="gc" type="number" inputmode="decimal" step="0.001" placeholder="1.450"></div>
+</div>
+<div class="hint">Đổi cát hoặc đổi bình thì sửa lại hai số này.</div>
+<div id="calwarn" class="warn" style="display:none">Nhập m phễu và γ cát để tính được.</div>
+</div>
 <div class="card">
 <h2>Thông tin điểm đo</h2>
 <label>Vị trí / lý trình</label><input id="vt" placeholder="VD: Km0+120, tim đường">
@@ -168,39 +145,16 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
  document.querySelectorAll('.sect').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
  if(b.dataset.t==='t3')renderList();
- calc();window.scrollTo(0,0);
+ window.scrollTo(0,0);
 });
 
-// hiệu chuẩn
-let cal=st.get('cal',null);
-function calcCal(){
- let mp=null;
- const ds=[];for(let i=1;i<=3;i++){const a=num('p'+i+'a'),b=num('p'+i+'b');if(a!=null&&b!=null&&a>b)ds.push(a-b)}
- if(ds.length)mp=ds.reduce((x,y)=>x+y,0)/ds.length;
- else if(num('mphieu')!=null)mp=num('mphieu');
- let gc=null;
- if(num('mk')!=null&&num('vk')>0)gc=num('mk')/num('vk');
- else if(num('gc')!=null)gc=num('gc');
- $('o_mp').textContent=mp==null?'-':f(mp,0)+' g';
- $('o_gc').textContent=gc==null?'-':f(gc,3)+' g/cm³';
- return {mp,gc};
-}
-['p1a','p1b','p2a','p2b','p3a','p3b','mphieu','mk','vk','gc'].forEach(i=>$(i).addEventListener('input',calcCal));
-$('saveCal').onclick=()=>{
- const c=calcCal();
- if(c.mp==null||c.gc==null||c.gc<=0){alert('Chưa đủ số liệu hiệu chuẩn.');return}
- cal=c;st.set('cal',cal);
- const d={};['p1a','p1b','p2a','p2b','p3a','p3b','mphieu','mk','vk','gc'].forEach(i=>d[i]=$(i).value);st.set('calin',d);
- alert('Đã lưu: m phễu = '+f(c.mp,0)+' g, γ cát = '+f(c.gc,3)+' g/cm³');
- calc();
-};
-const calin=st.get('calin',{});for(const k in calin)$(k).value=calin[k];
-calcCal();
-
+let cal=null;
 // điểm đo
 $('wmode').onchange=()=>{const h=$('wmode').value==='hop';$('w_hop').style.display=h?'':'none';$('w_in').style.display=h?'none':'';calc()};
 let cur=null;
 function calc(){
+ const mp=num('mphieu'),gc=num('gc');
+ cal=(mp!=null&&mp>=0&&gc>0)?{mp,gc}:null;
  $('calwarn').style.display=cal?'none':'block';
  const kyc=parseFloat($('kyc').value),gmax=num('gmax');
  let W=null;
@@ -238,9 +192,9 @@ function calc(){
  }
  $('cb').textContent=msg;
  // lưu nháp
- const d={};['vt','lop','ngay','kyc','gmax','m1','m2','mu','wmode','hu','hk','hh','wd'].forEach(i=>d[i]=$(i).value);st.set('draft',d);
+ const d={};['mphieu','gc','vt','lop','ngay','kyc','gmax','m1','m2','mu','wmode','hu','hk','hh','wd'].forEach(i=>d[i]=$(i).value);st.set('draft',d);
 }
-['vt','lop','ngay','kyc','gmax','m1','m2','mu','hu','hk','hh','wd'].forEach(i=>$(i).addEventListener('input',calc));
+['mphieu','gc','vt','lop','ngay','kyc','gmax','m1','m2','mu','hu','hk','hh','wd'].forEach(i=>$(i).addEventListener('input',calc));
 $('kyc').onchange=calc;
 const dr=st.get('draft',{});for(const k in dr)$(k).value=dr[k];
 if(!$('ngay').value)$('ngay').value=new Date().toISOString().slice(0,10);
@@ -251,7 +205,7 @@ $('saveP').onclick=()=>{
  const L=st.get('pts',[]);
  L.push({vt:$('vt').value||('Điểm '+(L.length+1)),lop:$('lop').value,ngay:$('ngay').value,...cur});
  st.set('pts',L);
- alert('Đã lưu điểm '+L.length+'. Xem ở tab 3.');
+ alert('Đã lưu điểm '+L.length+'. Xem ở tab Danh sách.');
 };
 $('clr').onclick=()=>{
  ['vt','m1','m2','mu','hu','hk','wd'].forEach(i=>$(i).value='');
