@@ -432,28 +432,29 @@ V.sel=null;
 function anhH(){
  const a=P().anh.slice().sort((x,y)=>(y.ts||0)-(x.ts||0)),sel=V.sel;
  let h=`<div class="card"><h2>Chụp mới</h2><div class="g2"><input id="ahm" placeholder="Hạng mục" value="${esc(P().ui.ahm||'')}" list="ntcv"><input id="avt" placeholder="Vị trí" value="${esc(P().ui.avt||'')}"></div>
+ <input id="adn" placeholder="Nội dung ảnh (VD: Đầm lèn lớp 2 đoạn Km0+100)" value="${esc(P().ui.adn||'')}" style="margin-top:6px">
  <datalist id="ntcv">${NTCV.map(x=>`<option>${x}</option>`)}</datalist><input type="file" id="anf" accept="image/*" multiple style="display:none">
  <button data-a="anpick" style="width:100%;margin-top:8px">📷 Chụp hoặc chọn ảnh</button><div class="mut" id="anmsg"></div></div>
  <div class="bar"><button class="s" data-a="ansel">${sel?'Thoát chọn':'Chọn ảnh làm trang ảnh'}</button>${sel?`<button data-a="anmake">Tạo trang ảnh (${sel.size})</button>`:''}</div>`;
  if(!a.length)return h+'<div class="card mut">Chưa có ảnh.</div>';
- h+='<div class="ph">'+a.map(r=>`<div class="${sel&&sel.has(r.id)?'sel':''}" data-a="${sel?'answ':'open'}" data-id="${r.id}"><img data-t="t${r.id}"><span>${esc(r.hm||'')} ${esc(r.vt||'')}</span></div>`).join('')+'</div>';
+ h+='<div class="ph">'+a.map(r=>`<div class="${sel&&sel.has(r.id)?'sel':''}" data-a="${sel?'answ':'open'}" data-id="${r.id}"><img data-t="t${r.id}"><span>${esc(r.nd||r.hm||'')} ${esc(r.vt||'')}</span></div>`).join('')+'</div>';
  return h;
 }
-document.addEventListener('input',e=>{if(e.target.id==='ahm'){P().ui.ahm=e.target.value;save()}if(e.target.id==='avt'){P().ui.avt=e.target.value;save()}});
+document.addEventListener('input',e=>{if(e.target.id==='ahm'){P().ui.ahm=e.target.value;save()}if(e.target.id==='avt'){P().ui.avt=e.target.value;save()}if(e.target.id==='adn'){P().ui.adn=e.target.value;save()}});
 ACT.anpick=()=>$('anf').click();
 ACT.ansel=()=>{V.sel=V.sel?null:new Set();render(true)};
 ACT.answ=t=>{const id=t.dataset.id;V.sel.has(id)?V.sel.delete(id):V.sel.add(id);render(true)};
 app.addEventListener('change',async e=>{if(e.target.id!=='anf')return;const fs=[...e.target.files],m=$('anmsg');
- for(let i=0;i<fs.length;i++){m.textContent='Đang lưu ảnh '+(i+1)+'/'+fs.length+'...';try{const id=await storeImg(fs[i]);P().anh.push({id,ts:Date.now(),hm:P().ui.ahm||'',vt:P().ui.avt||'',gc:''});save()}catch(x){alert('Không lưu được ảnh. Hãy mở app từ biểu tượng đã cài, không mở trong chế độ riêng tư.');break}}
+ for(let i=0;i<fs.length;i++){m.textContent='Đang lưu ảnh '+(i+1)+'/'+fs.length+'...';try{const id=await storeImg(fs[i]);P().anh.push({id,ts:Date.now(),hm:P().ui.ahm||'',vt:P().ui.avt||'',nd:P().ui.adn||'',gc:''});save()}catch(x){alert('Không lưu được ảnh. Hãy mở app từ biểu tượng đã cài, không mở trong chế độ riêng tư.');break}}
  render(true)});
 DEF.anh=()=>({});
-FORM.anh=()=>`<div class="card"><img id="anbig" style="width:100%;border-radius:8px"></div>`+L('Hạng mục',I('hm','','text','list="ntcv"'))+L('Vị trí',I('vt'))+L('Ghi chú',T('gc','',2))+`<div class="mut">Chụp lúc ${esc(new Date(FS.ts||Date.now()).toLocaleString('vi-VN'))}</div>`;
+FORM.anh=()=>`<div class="card"><img id="anbig" style="width:100%;border-radius:8px"></div>`+L('Hạng mục',I('hm','','text','list="ntcv"'))+L('Vị trí',I('vt'))+L('Nội dung ảnh',T('nd','VD: Đầm lèn lớp 2, kiểm tra độ chặt',3))+L('Ghi chú',T('gc','',2))+`<div class="mut">Chụp lúc ${esc(new Date(FS.ts||Date.now()).toLocaleString('vi-VN'))}</div>`;
 OC.anh=null;
 const _ar=afterRender;afterRender=function(){_ar();const b=$('anbig');if(b&&FS.id)idb.get('f'+FS.id).then(s=>{if(s)b.src=s})};
 ACT.anmake=async()=>{const ids=[...V.sel],rs=P().anh.filter(r=>ids.includes(r.id)).sort((a,b)=>a.ts-b.ts);if(!rs.length)return;
  const cvs=await photoSheet(rs);showOv(cvs,'','trang-anh')};
 async function photoSheet(rs){
- const SC=2,W=820,M=24,F='system-ui,Arial,sans-serif',cw=(W-3*M)/2,ph=270,ch=ph+70,pages=[];
+ const SC=2,W=820,M=24,F='system-ui,Arial,sans-serif',cw=(W-3*M)/2,ph=270,ch=ph+92,pages=[];
  for(let p=0;p<rs.length;p+=6){
   const part=rs.slice(p,p+6),rows=Math.ceil(part.length/2),H=80+rows*(ch+10)+M;
   const c=document.createElement('canvas');c.width=W*SC;c.height=H*SC;const g=c.getContext('2d');g.scale(SC,SC);
@@ -465,8 +466,9 @@ async function photoSheet(rs){
    if(im){const s=Math.min(cw/im.width,ph/im.height),w=im.width*s,h=im.height*s;g.drawImage(im,x+(cw-w)/2,y+(ph-h)/2,w,h)}
    g.strokeStyle='#333';g.strokeRect(x,y,cw,ph);
    g.fillStyle='#111';g.font='bold 13px '+F;g.fillText((p+i+1)+'. '+[r.hm,r.vt].filter(Boolean).join(' - ').slice(0,60),x,y+ph+6);
-   g.font='12px '+F;g.fillStyle='#555';g.fillText(new Date(r.ts).toLocaleString('vi-VN'),x,y+ph+24);
-   if(r.gc){g.fillStyle='#111';g.fillText(r.gc.slice(0,70),x,y+ph+41)}
+   let yy=y+ph+24;g.font='13px '+F;g.fillStyle='#111';
+   if(r.nd){const ls=[];let l='';String(r.nd).split(' ').forEach(w=>{const s=l?l+' '+w:w;if(g.measureText(s).width>cw&&l){ls.push(l);l=w}else l=s});ls.push(l);ls.slice(0,2).forEach(z=>{g.fillText(z,x,yy);yy+=17})}
+   g.font='12px '+F;g.fillStyle='#555';g.fillText(new Date(r.ts).toLocaleString('vi-VN')+(r.gc?'  |  '+r.gc.slice(0,40):''),x,yy);
   }
   pages.push(c);
  }
