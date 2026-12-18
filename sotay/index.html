@@ -167,10 +167,10 @@ function specText(sp){
  return L.join('\n');
 }
 let OV={files:[],text:''};
-function toFile(cv,name){const b=atob(cv.toDataURL('image/png').split(',')[1]),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);return new File([a],name,{type:'image/png'})}
-function showOv(cvs,text,name){
- OV.files=cvs.map((c,i)=>toFile(c,(name||'so-tay')+'-'+(i+1)+'.png'));OV.text=text||'';
- const box=$('ovi');box.innerHTML='';cvs.forEach(c=>{const im=new Image();im.src=c.toDataURL('image/png');box.appendChild(im)});
+function toFile(cv,name,jpg){const b=atob(cv.toDataURL(jpg?'image/jpeg':'image/png',.85).split(',')[1]),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);return new File([a],name,{type:jpg?'image/jpeg':'image/png'})}
+function showOv(cvs,text,name,jpg){
+ OV.files=cvs.map((c,i)=>toFile(c,(name||'so-tay')+'-'+(i+1)+(jpg?'.jpg':'.png'),jpg));OV.text=text||'';
+ const box=$('ovi');box.innerHTML='';cvs.forEach(c=>{const im=new Image();im.src=c.toDataURL(jpg?'image/jpeg':'image/png',.85);box.appendChild(im)});
  $('ovt').style.display='none';$('ovs').style.display=cvs.length?'':'none';$('ovc').style.display=text?'':'none';$('ov').style.display='block';$('ov').scrollTop=0;
 }
 $('ovx').onclick=()=>$('ov').style.display='none';
@@ -434,25 +434,46 @@ function anhH(){
  let h=`<div class="card"><h2>Chụp mới</h2><div class="g2"><input id="ahm" placeholder="Hạng mục" value="${esc(P().ui.ahm||'')}" list="ntcv"><input id="avt" placeholder="Vị trí" value="${esc(P().ui.avt||'')}"></div>
  <input id="adn" placeholder="Nội dung ảnh (VD: Đầm lèn lớp 2 đoạn Km0+100)" value="${esc(P().ui.adn||'')}" style="margin-top:6px">
  <datalist id="ntcv">${NTCV.map(x=>`<option>${x}</option>`)}</datalist><input type="file" id="anf" accept="image/*" multiple style="display:none">
+ <label style="display:flex;gap:8px;align-items:center;margin:8px 0 0;font-size:14px"><input type="checkbox" id="agps" style="width:auto"${P().ui.agps===false?'':' checked'}> Ghi tọa độ GPS vào ảnh</label>
  <button data-a="anpick" style="width:100%;margin-top:8px">📷 Chụp hoặc chọn ảnh</button><div class="mut" id="anmsg"></div></div>
- <div class="bar"><button class="s" data-a="ansel">${sel?'Thoát chọn':'Chọn ảnh làm trang ảnh'}</button>${sel?`<button data-a="anmake">Tạo trang ảnh (${sel.size})</button>`:''}</div>`;
+ <div class="bar"><button class="s" data-a="ansel">${sel?'Thoát chọn':'Chọn ảnh làm trang ảnh'}</button></div>${sel?`<div class="bar"><button data-a="anmake">Trang ảnh (${sel.size})</button><button data-a="anstamp">Ảnh ghi lồng (${sel.size})</button></div>`:''}`;
  if(!a.length)return h+'<div class="card mut">Chưa có ảnh.</div>';
  h+='<div class="ph">'+a.map(r=>`<div class="${sel&&sel.has(r.id)?'sel':''}" data-a="${sel?'answ':'open'}" data-id="${r.id}"><img data-t="t${r.id}"><span>${esc(r.nd||r.hm||'')} ${esc(r.vt||'')}</span></div>`).join('')+'</div>';
  return h;
 }
-document.addEventListener('input',e=>{if(e.target.id==='ahm'){P().ui.ahm=e.target.value;save()}if(e.target.id==='avt'){P().ui.avt=e.target.value;save()}if(e.target.id==='adn'){P().ui.adn=e.target.value;save()}});
+document.addEventListener('input',e=>{if(e.target.id==='ahm'){P().ui.ahm=e.target.value;save()}if(e.target.id==='avt'){P().ui.avt=e.target.value;save()}if(e.target.id==='adn'){P().ui.adn=e.target.value;save()}if(e.target.id==='agps'){P().ui.agps=e.target.checked;save()}});
 ACT.anpick=()=>$('anf').click();
 ACT.ansel=()=>{V.sel=V.sel?null:new Set();render(true)};
 ACT.answ=t=>{const id=t.dataset.id;V.sel.has(id)?V.sel.delete(id):V.sel.add(id);render(true)};
-app.addEventListener('change',async e=>{if(e.target.id!=='anf')return;const fs=[...e.target.files],m=$('anmsg');
- for(let i=0;i<fs.length;i++){m.textContent='Đang lưu ảnh '+(i+1)+'/'+fs.length+'...';try{const id=await storeImg(fs[i]);P().anh.push({id,ts:Date.now(),hm:P().ui.ahm||'',vt:P().ui.avt||'',nd:P().ui.adn||'',gc:''});save()}catch(x){alert('Không lưu được ảnh. Hãy mở app từ biểu tượng đã cài, không mở trong chế độ riêng tư.');break}}
+app.addEventListener('change',async e=>{if(e.target.id!=='anf')return;const fs=[...e.target.files],m=$('anmsg');let gps='';if(P().ui.agps!==false){m.textContent='Đang lấy tọa độ...';gps=await getGPS()}
+ for(let i=0;i<fs.length;i++){m.textContent='Đang lưu ảnh '+(i+1)+'/'+fs.length+'...';try{const id=await storeImg(fs[i]);P().anh.push({id,ts:fs[i].lastModified||Date.now(),hm:P().ui.ahm||'',vt:P().ui.avt||'',nd:P().ui.adn||'',gps,gc:''});save()}catch(x){alert('Không lưu được ảnh. Hãy mở app từ biểu tượng đã cài, không mở trong chế độ riêng tư.');break}}
  render(true)});
 DEF.anh=()=>({});
-FORM.anh=()=>`<div class="card"><img id="anbig" style="width:100%;border-radius:8px"></div>`+L('Hạng mục',I('hm','','text','list="ntcv"'))+L('Vị trí',I('vt'))+L('Nội dung ảnh',T('nd','VD: Đầm lèn lớp 2, kiểm tra độ chặt',3))+L('Ghi chú',T('gc','',2))+`<div class="mut">Chụp lúc ${esc(new Date(FS.ts||Date.now()).toLocaleString('vi-VN'))}</div>`;
-OC.anh=null;
-const _ar=afterRender;afterRender=function(){_ar();const b=$('anbig');if(b&&FS.id)idb.get('f'+FS.id).then(s=>{if(s)b.src=s})};
+FORM.anh=()=>`<div class="card"><img id="anbig" style="width:100%;border-radius:8px"><div class="mut">Xem trước ảnh có ghi lồng thông tin</div></div>`+L('Hạng mục',I('hm','','text','list="ntcv"'))+L('Vị trí',I('vt'))+L('Nội dung ảnh',T('nd','VD: Đầm lèn lớp 2, kiểm tra độ chặt',3))+L('Tọa độ GPS',I('gps','để trống nếu không ghi'))+L('Ghi chú',T('gc','',2))+`<div class="mut">Chụp lúc ${esc(new Date(FS.ts||Date.now()).toLocaleString('vi-VN'))}</div>`;
+let anT=null;OC.anh=()=>{clearTimeout(anT);anT=setTimeout(async()=>{const b=$('anbig');if(!b||V.m!=='anh')return;const c=await stampCanvas(FS);if(c)b.src=c.toDataURL('image/jpeg',.8)},250)};
 ACT.anmake=async()=>{const ids=[...V.sel],rs=P().anh.filter(r=>ids.includes(r.id)).sort((a,b)=>a.ts-b.ts);if(!rs.length)return;
  const cvs=await photoSheet(rs);showOv(cvs,'','trang-anh')};
+function getGPS(){return new Promise(res=>{if(!navigator.geolocation)return res('');const to=setTimeout(()=>res(''),6000);navigator.geolocation.getCurrentPosition(p=>{clearTimeout(to);res(p.coords.latitude.toFixed(6)+'°N, '+p.coords.longitude.toFixed(6)+'°E')},()=>{clearTimeout(to);res('')},{enableHighAccuracy:true,timeout:5500,maximumAge:60000})})}
+async function stampCanvas(r){
+ const src=r.id?await idb.get('f'+r.id):null,im=src?await loadImg(src):null;if(!im)return null;
+ const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);
+ const fs=Math.max(15,Math.round(im.width/32)),lh=Math.round(fs*1.32),pd=Math.round(fs*.7),mw=im.width-2*pd,F='system-ui,Arial,sans-serif';
+ const wrap=(txt,w)=>{const o=[];let l='';String(txt||'').split(' ').forEach(wd=>{const s=l?l+' '+wd:wd;if(g.measureText(s).width>w&&l){o.push(l);l=wd}else l=s});if(l)o.push(l);return o};
+ const d=new Date(r.ts||Date.now());
+ const L_=[{t:pad(d.getHours())+':'+pad(d.getMinutes())+'  '+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear(),s:1.6,b:1}];
+ g.font=fs+'px '+F;
+ if(P().info.ten)L_.push({t:P().info.ten,b:1,s:1});
+ const hv=[r.hm,r.vt].filter(Boolean).join(' - ');if(hv)L_.push({t:hv,s:1});
+ g.font=fs+'px '+F;if(r.nd)wrap(r.nd,mw).forEach(x=>L_.push({t:x,s:1}));
+ if(r.gps)L_.push({t:r.gps,s:.9});
+ const H=L_.reduce((a,x)=>a+Math.round(lh*x.s),0)+2*pd,y0=im.height-H;
+ g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,y0,im.width,H);
+ g.fillStyle='#f5c542';g.fillRect(0,y0,Math.round(fs*.25),H);
+ g.fillStyle='#fff';g.textBaseline='top';g.textAlign='left';let y=y0+pd;
+ L_.forEach(x=>{g.font=(x.b?'bold ':'')+Math.round(fs*x.s)+'px '+F;g.fillText(x.t,pd+Math.round(fs*.2),y);y+=Math.round(lh*x.s)});
+ return c;
+}
+ACT.anstamp=async()=>{const ids=[...V.sel],rs=P().anh.filter(r=>ids.includes(r.id)).sort((a,b)=>a.ts-b.ts),cv=[];for(const r of rs){const c=await stampCanvas(r);if(c)cv.push(c)}if(cv.length)showOv(cv,'','anh-hien-truong',true)};
 async function photoSheet(rs){
  const SC=2,W=820,M=24,F='system-ui,Arial,sans-serif',cw=(W-3*M)/2,ph=270,ch=ph+92,pages=[];
  for(let p=0;p<rs.length;p+=6){
@@ -477,7 +498,7 @@ async function photoSheet(rs){
 LISTL.anh={sort:'ts'};
 // lưu ảnh: dùng khung chung, nhưng bản ghi giữ id, ts
 const _save=ACT.save;ACT.save=()=>{if(V.m==='anh'){saveRec('anh',clone(FS));go('anh')}else _save()};
-ACT.exp=(()=>{const o=ACT.exp;return()=>{if(V.m==='anh'){photoSheet([FS]).then(c=>showOv(c,'','anh'))}else o()}})();
+ACT.exp=(()=>{const o=ACT.exp;return()=>{if(V.m==='anh'){stampCanvas(FS).then(c=>{if(c)showOv([c],'','anh-hien-truong',true)})}else o()}})();
 
 // ===== 9. Checklist =====
 const CKT={
