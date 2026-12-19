@@ -1582,6 +1582,102 @@ function qnH(){return `<div class="f"><input id="qnq" placeholder="Tìm: K95, BT
 document.addEventListener('input',e=>{if(e.target.id==='qnq'){P().ui.qnq=e.target.value;save();$('qnl').innerHTML=qnList()}});
 TILES.splice(TILES.findIndex(x=>x[0]==='qt')+1,0,['qn','✅']);
 
+// ===== 19/12 (đợt 7): xử lý nền đất yếu (giao thông) =====
+// Nguồn đọc được: TCCS 41:2022/TCĐBVN (QĐ 2506), QĐ 384/QĐ-BGTVT (2013), QĐ 1897/QĐ-BGTVT (2016), TCXDVN 385:2006. TCVN 9355, 9403, 9906, 9842, 11713 và 22 TCN 262-2000: chưa đọc được văn bản gốc.
+const NDY='Nguồn: TCCS 41:2022/TCĐBVN đọc qua trang tóm tắt văn bản, QĐ 384/QĐ-BGTVT (2013) là quy định tạm thời, hiệu lực hiện nay CẦN XÁC MINH. Mở bản gốc trước khi in vào biên bản. TCVN 9355:2012, 9403:2012, 9906:2014, 9842:2013, 11713:2017 chưa đọc được nội dung.';
+TCD.push(
+{id:'gt-dy',grp:GRP_ORDER[0],ten:'Xử lý nền đất yếu: danh mục tiêu chuẩn, tiêu chí ổn định, quan trắc, lún còn lại',sub:'TCCS 41:2022/TCĐBVN và các tiêu chuẩn gia cố nền đất yếu. Tra ngày 19/12/2026',blocks:[
+ {h:'Danh mục văn bản',tb:{head:T3,rows:[
+  ['TCCS 41:2022/TCĐBVN','Khảo sát, thiết kế nền đường ô tô đắp trên nền đất yếu','QĐ 2506/QĐ-TCĐBVN (09/6/2022). Là tiêu chuẩn thiết kế, không có chương thi công nghiệm thu. Có "Sửa đổi 1:2022". Có thay 22 TCN 262-2000 hay không: CẦN XÁC MINH'],
+  ['22 TCN 262-2000','Quy trình khảo sát thiết kế nền đường ô tô đắp trên đất yếu','QĐ 1398/QĐ-BGTVT (01/6/2000). Hiệu lực CẦN XÁC MINH. Nhiều bài báo vẫn dẫn'],
+  ['TCVN 9355:2012','Gia cố nền đất yếu bằng bấc thấm thoát nước','Thay TCXD 245:2000. Chưa thấy bản thay. Chưa đọc được văn bản gốc'],
+  ['TCVN 9403:2012','Gia cố nền đất yếu, phương pháp trụ đất xi măng','Chuyển đổi từ TCXDVN 385:2006. Chưa đọc bản 2012, đã đọc bản 385:2006'],
+  ['TCVN 9906:2014','Công trình thủy lợi, cọc xi măng đất thi công Jet-grouting: thiết kế, thi công, nghiệm thu','Chưa đọc nội dung nghiệm thu. Một nguồn ghi 9906:2013, CẦN XÁC MINH'],
+  ['TCVN 11713:2017','Gia cố nền đất yếu bằng giếng cát, thi công và nghiệm thu','Chỉ chắc tên. CẦN XÁC MINH tình trạng, nội dung'],
+  ['TCVN 9842:2013','Xử lý nền đất yếu bằng cố kết hút chân không có màng kín khí, thi công và nghiệm thu','TCCS 41 viện dẫn cho hút chân không. Chưa đọc nội dung'],
+  ['QĐ 384/QĐ-BGTVT (07/02/2013)','Quy định tạm thi công, nghiệm thu cố kết hút chân không có bấc thấm','Đọc được toàn văn phần chính. Có thể đã được TCVN 9842 thay: CẦN XÁC MINH'],
+  ['QĐ 1897/QĐ-BGTVT (20/6/2016)','Quy định tạm theo dõi, xử lý đoạn đường ô tô qua đất yếu có chờ lún sau khi khai thác','Đọc được. Hiệu lực hiện nay CẦN XÁC MINH'],
+  ['TCVN 9436:2012','Nền đường ô tô, thi công và nghiệm thu','Chưa đọc được nội dung về nền đất yếu']]}},
+ {h:'Tiêu chí ổn định và quan trắc (TCCS 41:2022)',tb:{head:['Nội dung','Mục','Số liệu'],rows:[
+  ['Hệ số ổn định tối thiểu Kmin','6.1.1','1,20 khi thi công; 1,40 khi khai thác. Xét động đất thì giảm 0,1'],
+  ['Tốc độ lún đáy nền đắp, mọi vị trí quan trắc, khi đắp và gia tải trước','6.1.2','Không vượt (10 ÷ 15) mm/ngày. Là khoảng: thiết kế từng dự án phải chốt số cụ thể. QĐ 384 ghi 10 mm/ngày'],
+  ['Tốc độ chuyển vị ngang cọc quan trắc hai bên nền đắp','6.1.2','Không vượt 5 mm/ngày'],
+  ['Độ lún còn lại cho phép [ΔS], đường cao tốc hoặc V từ 80 km/h, mặt A1 (tính 15 năm áo mềm, 30 năm áo cứng)','6.2.3, Bảng 1','10 cm gần mố cầu; 20 cm hai bên cống; 30 cm đoạn nền thông thường'],
+  ['[ΔS] đường V đến 60 km/h, mặt A1','6.2.3, Bảng 1','20 cm; 30 cm; 40 cm (theo thứ tự trên)'],
+  ['Đường mới đến 40 km/h','6.2.4','Cơ quan có thẩm quyền quyết định'],
+  ['Chu kỳ đo lún','6.3.2','Hằng ngày khi đắp và gia tải trước. Hằng tuần khi ngừng đắp và 2 tháng sau đó. Hằng tháng đến hết bảo hành. Chính xác đến mm'],
+  ['Đo chuyển vị ngang (khi phải khống chế tốc độ đắp)','6.3.3','Hằng ngày khi đắp, sai số cự ly ± 5 mm. Sau khi đắp đo hằng tuần đến khi nền ổn định'],
+  ['Hệ thống quan trắc','6.3.1, 6.3.4, 6.3.5','Bắt buộc thiết kế trừ khi vét hết đất yếu. Nền phức tạp thêm áp lực lỗ rỗng, chuyển vị ngang, lún theo độ sâu. Ống đo lún phải chống đỡ, khi làm mặt đường phải cắt và chèn lấp ống']]}},
+ {h:'Yêu cầu thiết kế, thi công đáng chú ý (TCCS 41:2022)',tb:{head:['Nội dung','Mục','Số liệu'],rows:[
+  ['Chiều cao đắp tối thiểu trên đất yếu','7.1.3','1,2 đến 1,5 m kể từ tiếp xúc đất yếu, hoặc 0,8 đến 1,0 m kể từ mặt tầng đệm thoát nước'],
+  ['Tầng đệm cát, đắp trực tiếp','7.2, 7.5','Dày tối thiểu 50 cm, mở rộng 0,5 đến 1,0 m mỗi bên chân taluy, K = 0,95. Cát: trên 50% hạt lớn hơn 0,5 mm, bùn sét dưới 5%, hệ số thấm không nhỏ hơn 1×10⁻⁴ cm/s'],
+  ['Giới hạn đắp trực tiếp','7.2','Lớp vỏ dày 1 đến 2 m: đắp được 2 đến 3 m. Lớp vỏ trên 2 m: 3 đến 4 m. Vượt thì đắp từng đợt có thời gian chờ cố kết'],
+  ['Vải địa làm đường tạm; tăng ổn định','7.2.4, 7.7','Lớp đầu cường độ kéo tối thiểu 25 kN/m, chồng mí tối thiểu 0,5 m. Cường độ kéo giật tối thiểu 25 kN/m'],
+  ['Đào đất yếu','7.3','Đào toàn bộ khi dày từ 4 m trở xuống. Dày 4 đến 5 m với than bùn loại I hoặc sét dẻo mềm, dẻo chảy thì đào một phần'],
+  ['Bệ phản áp','7.4','Cao khoảng 1/3 đến 1/2 chiều cao nền đắp. K không nhỏ hơn 0,9'],
+  ['Giếng cát; bấc thấm','7.6','Giếng cát đường kính 35 đến 45 cm, hệ số thấm cát không nhỏ hơn 5×10⁻³ m/s. Bấc thấm cách nhau 1,2 đến 2,2 m, khả năng thoát nước không nhỏ hơn 60×10⁻⁶ m³/s ở 350 kN/m²'],
+  ['Gia tải trước','7.6.8','Taluy đắp dốc tới 1:0,75, K = 0,9'],
+  ['Cọc cát, cọc đá','7.8','Phải thi công thử. Đất yếu có sức kháng cắt cánh không nhỏ hơn 10 kPa (đầm chấn động không nhỏ hơn 20 kPa). Khoảng cách không quá 4 lần đường kính'],
+  ['Trụ xi măng đất, điều kiện áp dụng','7.9','Sức kháng cắt cánh 10 đến 45 kPa. Hữu cơ không quá 10%'],
+  ['Đoạn thử nền đắp','7.10.4','Dài 30 đến 50 m (không ngắn hơn 2 lần bề rộng đáy), áp dụng khi tuyến từ 500 m trở lên']]}},
+ {p:'Tốc độ đắp, thời gian chờ, thời điểm dỡ tải: TCCS 41 không cho số cụ thể (7.10.3 chỉ nói điều chỉnh tốc độ đắp theo quan trắc). Điều kiện dỡ tải trong bài báo (độ cố kết từ 90% theo TCVN 9355, độ lún dư nhỏ hơn cho phép) chưa đối chiếu bản gốc. Đoạn đã khai thác có chờ lún (QĐ 1897): kết thúc chờ lún khi cùng lúc tốc độ lún không quá 5 mm/tháng trong 2 tháng liên tiếp, độ lún còn lại nhỏ hơn [ΔS], đủ thời gian t theo thiết kế, và được cấp có thẩm quyền chấp thuận. '+NDY}]}
+);
+QTD.push(
+{id:'dyeu',grp:GRP_ORDER[0],ten:'Xử lý nền đất yếu (bấc thấm, gia tải, đệm cát, cọc cát, trụ xi măng đất)',sub:'Từ khảo sát, vật liệu, thi công thử, thi công đại trà đến quan trắc lún, dỡ tải, kiểm tra sau xử lý',st:[
+ {g:'A. Khảo sát, vật liệu, thiết kế (trước khi thi công)',r:[
+  ['Khảo sát địa chất nền đất yếu: bề dày lớp, sức kháng cắt cánh, độ cố kết, hệ số thấm','Theo hồ sơ thiết kế, TCCS 41:2022','Đủ số liệu để thiết kế biện pháp xử lý, tính ổn định (Kmin 1,20 khi thi công) và lún còn lại','TCCS 41:2022 mục 6'],
+  ['Vật liệu: cát đệm thoát nước (độ hạt, hệ số thấm)','Mỗi 500 m³ (QĐ 384)','Trên 50% hạt lớn hơn 0,5 mm, bùn sét dưới 5%, hệ số thấm không nhỏ hơn 1×10⁻⁴ cm/s','TCCS 41 mục 7.5; QĐ 384 mục 4.1, 7.2'],
+  ['Bấc thấm: thí nghiệm sản phẩm (đường kính tương đương, lực kéo, khả năng thoát nước), kèm chứng chỉ nhà sản xuất','Mỗi 10.000 m bấc (QĐ 384)','Đường kính tương đương không nhỏ hơn 50 mm. Lực kéo không dưới 1,6 kN. Khả năng thoát nước theo thiết kế (300, 350 hay 400 kPa tùy tài liệu: CẦN XÁC MINH)','QĐ 384 mục 4.1.2; TCCS 41 mục 7.6.7'],
+  ['Vải địa kỹ thuật (gia cường, đường tạm)','Xem mục Vải địa kỹ thuật (1 mẫu / 10.000 m²)','Lớp đầu làm đường tạm cường độ kéo không nhỏ hơn 25 kN/m','TCCS 41 mục 7.2.4; TCVN 9844:2013'],
+  ['Cọc xi măng đất: thí nghiệm hàm lượng xi măng trong phòng','Mẫu nhóm 3, tuổi 3, 7, 14, 28 ngày (trộn ướt), thêm 90 ngày (trộn khô). Một mẫu lệch quá ± 15% giá trị trung bình thì bỏ','Chọn phương án theo kết quả sau 28 ngày (ướt) hoặc 90 ngày (khô)','TCXDVN 385:2006 mục 5.1.2, Phụ lục B, D (bản 9403:2012 chưa so)']]},
+ {g:'B. Thi công thử',r:[
+  ['Đoạn đắp thử trên nền đất yếu (tuyến từ 500 m trở lên)','Dài 30 đến 50 m, không ngắn hơn 2 lần bề rộng đáy','Chốt tốc độ đắp, thiết bị quan trắc, hiệu quả xử lý','TCCS 41 mục 7.10.4'],
+  ['Thi công thử bấc thấm: chiều sâu, thiết bị, ghi lực cắm','Bắt buộc trước thi công đại trà','Chiều sâu khác thiết kế thì chỉnh thiết kế trước','QĐ 384'],
+  ['Trụ xi măng đất thử, ngoài công trình, thí nghiệm kiểm tra (cắt cánh, xuyên, nén tĩnh, lấy mẫu)','Ít nhất 2 trụ cho mỗi loại thiết bị, công nghệ (số lượng do thiết kế quyết)','Đạt rồi mới thi công đại trà','TCXDVN 385:2006 mục 4.2'],
+  ['Cọc cát, cọc đá: thi công thử','Bắt buộc','Chốt đường kính, khoảng cách, độ ẩm cát 7 đến 9%, đá 20 đến 50 mm','TCCS 41 mục 7.8']]},
+ {g:'C. Trong quá trình thi công',r:[
+  ['Cắm bấc thấm: kiểm từng bấc về vị trí, độ thẳng đứng (dây dọi, con lắc), chiều dài, đầu nhô, lực cắm','Mỗi bấc','Theo lưới thiết kế (nếu dời phải trong 30 cm và được chấp thuận). Đạt chiều sâu thiết kế. Đầu nhô trên đệm cát ít nhất 20 cm. Nối bấc chồng ít nhất 30 cm','QĐ 384 mục 5.4, 7.2.3'],
+  ['Rải đệm cát, đắp theo lớp, đắp gia tải','Mỗi lớp; K đệm cát 0,95','Dày đệm cát tối thiểu 50 cm. Bệ phản áp K không nhỏ hơn 0,9','TCCS 41 mục 7.2, 7.4'],
+  ['Đo lún đáy nền đắp, chuyển vị ngang cọc biên, áp lực nước lỗ rỗng khi đắp','Hằng ngày khi đắp và gia tải','Tốc độ lún không quá 10 đến 15 mm/ngày. Chuyển vị ngang không quá 5 mm/ngày. Vượt thì dừng đắp, chờ ổn định','TCCS 41 mục 6.1.2, 6.3; QĐ 384 mục 5.9.1.2'],
+  ['Trụ xi măng đất đại trà: ghi nhật ký từng trụ (tốc độ khoan, rút, quay, áp lực khí, tốc độ phun vữa, lượng xi măng theo mét sâu, tỷ lệ nước xi măng)','Mỗi trụ. Lấy mẫu ướt: 500 m³ đất xử lý / 1 mẫu, hoặc 1 ngày thi công / 1 máy / 1 mẫu','Theo thông số trụ thử và thiết kế','TCXDVN 385:2006 mục 8.3.2, 9.4.1, B.3.2.3'],
+  ['Hút chân không (nếu có): chân không bơm không tải, tăng áp, kiểm tra kín tường','Một bơm ít nhất 1.000 m². Đo chân không hằng ngày tuần đầu, từ tuần 2 hai lần / tuần','Bơm không tải không nhỏ hơn 85 kPa. Tăng áp 4 bậc: 20, 40, 60, 70 kPa. Tính thời gian gia tải khi chân không dưới màng ổn định không nhỏ hơn 80 kPa','QĐ 384 mục 4.2.2, 5.8.2, Bảng 9']]},
+ {g:'D. Quan trắc lún sau khi đắp, dỡ tải',r:[
+  ['Đo lún sau khi ngừng đắp, trong thời gian chờ cố kết','Hằng tuần khi ngừng đắp và 2 tháng sau đó. Hằng tháng đến hết bảo hành. Chính xác đến mm','Theo dõi đến khi độ lún còn lại nhỏ hơn [ΔS] và nền ổn định','TCCS 41 mục 6.3.2'],
+  ['Xác định độ cố kết để dỡ tải, làm mặt đường (đường dùng gia tải trước)','Theo số liệu quan trắc lún (phương pháp tính ở Phụ lục B của QĐ 384)','Độ cố kết đạt yêu cầu thiết kế. Điều kiện cụ thể trong TCCS 41, TCVN 9355: CẦN XÁC MINH','QĐ 384 mục 5.10'],
+  ['Theo dõi đoạn có chờ lún sau khi đưa vào khai thác','7 đến 15 ngày / lần, mặt cắt cách 50 đến 100 m, sai số ± 2 mm','Chuỗi số liệu tối thiểu 6 tháng để dự báo (phương pháp Asaoka)','QĐ 1897 mục 8.2']]},
+ {g:'E. Kiểm tra sau xử lý',r:[
+  ['Thí nghiệm sau xử lý: khoan lấy mẫu, xuyên tĩnh (CPTu), SPT, cắt cánh; so sánh trước và sau','Sau dỡ tải 3 đến 5 ngày. Quy mô do thiết kế','Đạt chỉ tiêu thiết kế (sức kháng cắt, độ cố kết)','QĐ 384 mục 7.3.2'],
+  ['Trụ xi măng đất: khoan lấy mẫu thân trụ, nén tĩnh trụ đơn','Quy mô do thiết kế. Ít nhất khoan 3 hố cho một loại máy trộn','Theo tiêu chí, tuổi mẫu thiết kế chỉ định. Nén tĩnh: sức chịu tải ứng với độ lún bằng 10% đường kính trụ','TCXDVN 385:2006 mục 7.4, 9.3, B.3.2.2, B.3.3.2']]}],
+ note:NDY},
+);
+QND.push(
+{id:'dyeu',grp:GRP_ORDER[0],ten:'Xử lý nền đất yếu (bấc thấm, gia tải, đệm cát, cọc cát, trụ xi măng đất)',sub:'Tiêu chí lấy từ TCCS 41:2022, QĐ 384/2013, TCXDVN 385:2006. Phần lớn ngưỡng cụ thể do thiết kế quy định.',st:[
+ {g:'1. Nghiệm thu bấc thấm, đệm cát',r:[
+  ['Vị trí từng bấc theo lưới thiết kế','Theo lưới. Nếu không cắm được, dời trong 30 cm và có chấp thuận','Cắm bổ sung hoặc theo xử lý của thiết kế; chưa nghiệm thu','QĐ 384 mục 5.4'],
+  ['Chiều sâu bấc','Đạt chiều sâu thiết kế','Cắm lại, nối thêm theo thiết kế','QĐ 384'],
+  ['Độ thẳng đứng','Kiểm liên tục bằng dây dọi, con lắc. Dung sai số: theo thiết kế (TCVN 9355 có số, CẦN XÁC MINH)','Rút cắm lại','QĐ 384'],
+  ['Đầu bấc nhô, nối bấc','Nhô ít nhất 20 cm trên đệm cát. Nối chồng ít nhất 30 cm, lực kéo không dưới 1,6 kN','Sửa theo quy định','QĐ 384'],
+  ['Đệm cát','Dày không nhỏ hơn 50 cm. K = 0,95. Trên 50% hạt lớn hơn 0,5 mm, bùn sét dưới 5%, hệ số thấm không nhỏ hơn 1×10⁻⁴ cm/s','Làm lại, đầm lại','TCCS 41 mục 7.2, 7.5'],
+  ['Hồ sơ cắm bấc','Có biên bản và bản vẽ hoàn công cắm bấc (TCVN 9355 mục 7.3.4: CẦN XÁC MINH)','Bổ sung hồ sơ','TCVN 9355:2012']]},
+ {g:'2. Nghiệm thu trong thi công nền đắp (ổn định)',r:[
+  ['Tốc độ lún đáy nền đắp (đo hằng ngày)','Không vượt (10 ÷ 15) mm/ngày theo số chốt trong thiết kế (QĐ 384: 10 mm/ngày)','Dừng đắp, chờ cố kết, báo thiết kế điều chỉnh tốc độ đắp','TCCS 41 mục 6.1.2, 7.10.3; QĐ 384 mục 5.9.1.2'],
+  ['Chuyển vị ngang cọc quan trắc hai bên','Không vượt 5 mm/ngày','Dừng đắp, như trên','TCCS 41 mục 6.1.2; QĐ 384'],
+  ['Hệ số ổn định','Kmin không nhỏ hơn 1,20 khi thi công','Báo thiết kế (phản áp, giảm tốc độ đắp)','TCCS 41 mục 6.1.1']]},
+ {g:'3. Nghiệm thu cọc cát, cọc đá, trụ xi măng đất',r:[
+  ['Thi công thử trước khi đại trà','Cọc cát, cọc đá: bắt buộc. Trụ xi măng đất: ít nhất 2 trụ cho mỗi loại thiết bị, đạt rồi mới thi công đại trà','Chưa được thi công đại trà','TCCS 41 mục 7.8; TCXDVN 385:2006 mục 4.2'],
+  ['Trụ xi măng đất: sai số chiều dài, đường kính, độ nghiêng, vị trí','Theo thiết kế quy định (tiêu chuẩn không cho số)','Theo xử lý của thiết kế','TCXDVN 385:2006 mục 7.4, 8.4'],
+  ['Trụ xi măng đất: cường độ mẫu thân trụ','Theo tiêu chí, tuổi mẫu thiết kế chỉ định','Báo thiết kế; thí nghiệm kiểm tra bổ sung','TCXDVN 385:2006 mục 7.4.2, 7.4.3'],
+  ['Hồ sơ: biên bản từng trụ, hoàn công, kết quả thí nghiệm, chứng chỉ vật liệu','Đầy đủ','Chưa nghiệm thu khi thiếu hồ sơ','TCXDVN 385:2006 mục 9.4']]},
+ {g:'4. Dỡ tải, làm mặt đường',r:[
+  ['Độ lún còn lại [ΔS] (cao tốc hoặc V từ 80 km/h; thời hạn 15 năm áo mềm, 30 năm áo cứng)','Không vượt: 10 cm gần mố cầu; 20 cm hai bên cống; 30 cm nền thông thường. Đường V đến 60 km/h: 20, 30, 40 cm','Chưa dỡ tải, chưa làm mặt đường. Tiếp tục chờ lún, theo dõi','TCCS 41 mục 6.2.3, Bảng 1'],
+  ['Độ cố kết để dỡ tải','Đạt yêu cầu thiết kế (cách tính ở Phụ lục B QĐ 384). Có gia tải bổ sung thì dỡ theo bậc','Chưa dỡ tải','QĐ 384 mục 5.10'],
+  ['Kiểm tra sau xử lý (khoan, CPTu, SPT, cắt cánh; sau dỡ tải 3 đến 5 ngày)','Đạt chỉ tiêu thiết kế','Báo thiết kế, xử lý bổ sung','QĐ 384 mục 7.3.2'],
+  ['Nghiệm thu chung','Nhà thầu tự kiểm tra, lập hồ sơ, dọn mặt bằng. Đã khắc phục hết tồn tại','Chưa khắc phục hết tồn tại thì chưa nghiệm thu','QĐ 384 mục 7.3']]},
+ {g:'5. Đoạn đã khai thác có chờ lún (nếu có)',r:[
+  ['Kết thúc theo dõi chờ lún','Đủ 3 điều kiện: tốc độ lún không quá 5 mm/tháng trong 2 tháng liên tiếp; độ lún còn lại nhỏ hơn [ΔS]; đủ thời gian t. Cấp có thẩm quyền chấp thuận','Tiếp tục theo dõi, đo 7 đến 15 ngày / lần','QĐ 1897 mục 4.4, 8.4.1']]}],
+ note:NDY+' Cột "Không đạt thì": các văn bản chỉ quy định rõ việc dừng đắp, chờ cố kết, chưa nghiệm thu; cách xử lý còn lại do thiết kế.'}
+);
+
 // Khởi động
 render();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.register('../krotcat/sw.js',{scope:'../krotcat/'}).catch(()=>{})}
