@@ -916,7 +916,7 @@ const QTD=[
  note:'Số liệu theo văn bản TCVN 13567-1:2022 đã đọc trực tiếp. Dùng mục Thành phần hạt của app để nhập kết quả sàng và vẽ đường cấp phối.'},
 {id:'btxm',ten:'Mặt đường bê tông xi măng',sub:'TCCS 40:2022/TCĐBVN (tiêu chuẩn cơ sở, tham khảo QĐ 1951/QĐ-BGTVT). Chưa có TCVN.',st:[
  {g:'A. Vật liệu đầu vào',r:[
-  ['Xi măng: cường độ uốn, nén, ổn định thể tích','1.500 tấn một lần','Theo thiết kế và TCVN 10380:2014 (xi măng dùng cho đường)','Bảng 26'],
+  ['Xi măng: cường độ uốn, nén, ổn định thể tích','1.500 tấn một lần','Theo thiết kế và tiêu chuẩn xi măng (TCVN 2682, 6260: CẦN XÁC MINH bản hiện hành)','Bảng 26'],
   ['Xi măng: thời gian đông kết, độ mịn','2.000 tấn một lần','Theo tiêu chuẩn xi măng','Bảng 26'],
   ['Xi măng: thành phần hóa','1 lần trước khi vào công trường, thêm 3 lần khi thi công liên tục','Theo tiêu chuẩn xi măng','Bảng 26'],
   ['Đá dăm: thành phần hạt, thoi dẹt, khối lượng riêng, khối lượng thể tích','2.500 m³ một lần','Theo thiết kế','Bảng 26'],
@@ -973,7 +973,7 @@ const QTD=[
 {id:'vl',ten:'Vật liệu rời, kết cấu phụ (rọ đá, đất đắp công trình thủy lợi)',sub:'Công trình thủy lợi, kè: TCVN 10335:2014, TCVN 8297:2018, TCVN 8305:2009',st:[
  {g:'Tần suất lấy mẫu',r:[
   ['Rọ đá, thảm đá: thí nghiệm sản phẩm','Rọ: 1 mẫu mỗi 2.000 chiếc. Thảm: 1 mẫu mỗi 500 chiếc','Theo thiết kế và tiêu chuẩn sản phẩm','TCVN 10335:2014, mục 11.2.2'],
-  ['Đất đắp đập (sét, á sét, á cát): lấy mẫu kiểm tra độ chặt','100 đến 200 m³ một tổ, mỗi lớp ít nhất 1 tổ','Theo thiết kế','TCVN 8297:2018, mục 15.4.7, Bảng 2'],
+  ['Đất đắp đập (sét, á sét, á cát): lấy mẫu kiểm tra độ chặt','100 đến 200 m³ một tổ, mỗi lớp ít nhất 1 tổ','Theo thiết kế','TCVN 8297, mục 15.4.7, Bảng 2 (số mục theo bản 2009, CẦN ĐỐI CHIẾU bản 2018)'],
   ['Đất đắp kênh: lấy mẫu kiểm tra độ chặt','1 tổ 3 mẫu mỗi 1.000 m² mỗi lớp (đầm cơ giới), 500 m² (thủ công)','Theo thiết kế','TCVN 8305:2009, mục 7.3.3.5.2']]}]}];
 function qtText(d){return xnorm(d.ten+' '+d.sub+' '+JSON.stringify(d.st)+(d.note||''))}
 function qtBody(d){let k=0,h='';d.st.forEach(s=>{h+=`<div style="font-weight:700;margin:12px 0 4px;color:var(--pri)">${esc(s.g)}</div><div class="wrap"><table><tr><th>Lần</th><th>Thí nghiệm, kiểm tra</th><th>Lấy mẫu, tần suất</th><th>Yêu cầu, kết quả</th><th>Căn cứ</th></tr>${s.r.map(r=>{k++;return `<tr><td class="c"><b>${k}</b></td>${r.map(x=>`<td style="min-width:150px">${esc(x)}</td>`).join('')}</tr>`}).join('')}</table></div>`});
@@ -1135,12 +1135,12 @@ TCD.push(
  {p:'Chú ý số hiệu hay bị dẫn sai: TCVN 11415:2016 là phép thử Cantabro của bê tông nhựa, KHÔNG phải mặt đường BTXM. Chưa tìm thấy TCVN thi công lắp đặt cống tròn BTCT cho đường bộ. '+NOTE}]},
 {id:'ht-ds',grp:GRP_ORDER[1],ten:'Danh mục tiêu chuẩn hạ tầng kỹ thuật',sub:'Cấp thoát nước, điện, chiếu sáng, san nền, thoát nước thải, PCCC',blocks:[
  {tb:{head:T3,rows:[
-  ['QCVN 07:2023/BXD, sửa đổi 1:2025','Hệ thống công trình hạ tầng kỹ thuật','Hiệu lực từ 01/7/2024. SĐ1:2025 theo TT 42/2025/TT-BXD (09/12/2025). Thay QCVN 07:2016/BXD'],
+  ['QCVN 07:2023/BXD, sửa đổi 1:2025','Hệ thống công trình hạ tầng kỹ thuật','Hiệu lực từ 01/7/2024. SĐ1:2025 theo TT 42/2025/TT-BXD (ký 09/12/2025, hiệu lực 23/01/2026). Thay QCVN 07:2016/BXD'],
   ['TCVN 4447:2012','Công tác đất, san nền','4.1.4: sai số cao độ san nền ± 0,05 m (thủ công), ± 0,10 m (cơ giới) đất mềm. Bảng 34 tần suất mẫu. 9.22: γk thấp hơn thiết kế không quá 0,03 T/m³'],
   ['TCVN 9113:2012; TCVN 9116:2012','Ống, cống BTCT thoát nước (sản phẩm)','Còn hiệu lực. Xem mục danh mục giao thông và quy trình Cống BTCT'],
-  ['QCVN 14:2025/BTNMT','Nước thải sinh hoạt','TT 05/2025, hiệu lực 01/9/2025, thay QCVN 14:2008/BTNMT'],
+  ['QCVN 14:2025/BTNMT','Nước thải sinh hoạt','TT 05/2025/TT-BTNMT ký 28/02/2025, hiệu lực 01/9/2025, thay QCVN 14:2008/BTNMT. Cơ sở có ĐTM, giấy phép trước 01/9/2025 được dùng bản 2008 đến hết 31/12/2031 (nguồn chép lại)'],
   ['QCVN 26:2025/BNNMT; QCVN 27:2025/BNNMT','Tiếng ồn; độ rung','TT 01/2025/TT-BNNMT (15/5/2025), hiệu lực 14/11/2025. Bản 2010 chỉ chuyển tiếp đến 31/12/2026'],
-  ['QCVN 25:2025/BCT','An toàn điện','TT 41/2025/TT-BCT, thay QCVN 01:2020/BCT. Ngày hiệu lực: CẦN XÁC MINH'],
+  ['QCVN 25:2025/BCT','An toàn điện','TT 41/2025/TT-BCT ký 22/6/2025, hiệu lực 08/8/2025 (trang Bộ Công Thương), thay QCVN 01:2020/BCT. Không nhầm với QCVN 25:2025/BKHCN'],
   ['QCVN QTĐ-7:2009/BCT','Thi công các công trình điện','Còn được VBHN 15/VBHN-BCT (13/3/2026) liệt kê'],
   ['QCVN 06:2022/BXD, sửa đổi 1:2023','An toàn cháy cho nhà và công trình','Chưa thấy bản 2025'],
   ['QCVN 10:2025/BCA','Trang bị phương tiện PCCC','TT 103/2025/TT-BCA, hiệu lực 30/12/2025'],
@@ -1169,7 +1169,7 @@ TCD.push(
  {p:'Số hiệu cũ chỉ thấy "đã biết", không thấy bản thay: TCVN 5674:1992, 4516:1988, 5308:1991, 5639:1991, 4519:1988, 5576:1991, 5718:1993, 9377-1,-2,-3:2012, 9398:2012, 9206, 9207:2012, 9385:2012. Dùng được kèm câu "hoặc tiêu chuẩn thay thế hiện hành". Không dùng: TCVN 4091:1985 (đã bị TCXDVN 371:2006 thay, nay ghi đã hủy), TCVN 5638:1991 (chưa rõ hiệu lực). '+NOTE}]},
 {id:'tl-ds',grp:GRP_ORDER[3],ten:'Danh mục tiêu chuẩn công trình thủy lợi',sub:'Đập đất, kênh, vải địa kỹ thuật, rọ đá, vật liệu',blocks:[
  {tb:{head:T3,rows:[
-  ['TCVN 8297:2018','Đập đất, yêu cầu kỹ thuật thi công và nghiệm thu','Thay TCVN 8297:2009. Mục 15.4.7 Bảng 2: đất sét, á sét, á cát 100 đến 200 m³ / tổ, mỗi lớp ít nhất 1 tổ'],
+  ['TCVN 8297:2018','Đập đất, yêu cầu kỹ thuật thi công và nghiệm thu','Thay TCVN 8297:2009. Số mục 15.4.7 Bảng 2 đọc từ bản 2009, CẦN ĐỐI CHIẾU bản 2018: đất sét, á sét, á cát 100 đến 200 m³ / tổ, mỗi lớp ít nhất 1 tổ'],
   ['TCVN 8305:2009','Kênh đất, thi công và nghiệm thu','Mục 7.3.3.5.2: 1 tổ 3 mẫu / 1.000 m² mỗi lớp (cơ giới), 500 m² (thủ công)'],
   ['TCVN 4447:2012','Công tác đất','Bảng 34: đất dính 100 đến 200 m³ / nhóm 3 mẫu; cuội sỏi 200 đến 400 m³'],
   ['TCVN 9844:2013','Vải địa kỹ thuật, thi công và nghiệm thu','Mục 6.2.1: từ 1 mẫu / 10.000 m²; đổi lô thí nghiệm 1 mẫu'],
@@ -1282,22 +1282,22 @@ TCD.push(
   ['TCVN 13592:2022','Đường đô thị, yêu cầu thiết kế','QĐ 2572/QĐ-BKHCN (2022). Quan hệ thay TCXDVN 104:2007 chưa xác nhận'],
   ['TCVN 4513:1988; TCVN 4474:1987','Cấp nước trong nhà; thoát nước trong nhà (thiết kế)','Hiệu lực không xác định rõ'],
   ['TCVN 9206:2012; TCVN 9207:2012','Đặt thiết bị điện; đường dẫn điện trong nhà ở, công trình công cộng (thiết kế)','Không thấy bản thay']]}},
- {p:'Chưa tìm thấy TCVN thi công, nghiệm thu mạng lưới cấp nước NGOÀI nhà với số liệu thử áp, súc xả, khử trùng (TCVN 6250 chỉ cho ống PVC-U). Ống HDPE, gang, thép dẫn nước chưa tra được tiêu chuẩn sản phẩm. Chiếu sáng công cộng chưa có TCVN thi công riêng. Thông tư 13/2026/TT-BKHCN (hiệu lực 24/5/2026) hướng dẫn hủy bỏ TCVN, chưa thấy danh sách tiêu chuẩn bị hủy: phải kiểm lại khi dẫn. '+NSC}]},
+ {p:'Chưa tìm thấy TCVN thi công, nghiệm thu mạng lưới cấp nước NGOÀI nhà với số liệu thử áp, súc xả, khử trùng (TCVN 6250 chỉ cho ống PVC-U). Ống HDPE, gang, thép dẫn nước chưa tra được tiêu chuẩn sản phẩm. Chiếu sáng công cộng chưa có TCVN thi công riêng. Thông tư 13/2026/TT-BKHCN (hiệu lực 24/5/2026) hướng dẫn xây dựng và áp dụng tiêu chuẩn, trong đó có bãi bỏ TCVN; chưa thấy danh sách tiêu chuẩn bị hủy: phải kiểm lại khi dẫn. '+NSC}]},
 {id:'tl-ds2',grp:GRP_ORDER[3],ten:'Thủy lợi, bổ sung: đê, kè, khoan phụt, bê tông thủy công, trạm bơm, kênh',sub:'Tra ngày 19/12/2026. Chú ý nhiều số hiệu đã có bản mới thay',blocks:[
  {h:'Tiêu chuẩn đã có bản mới thay: đừng dẫn số hiệu cũ',tb:{head:['Số hiệu cũ','Bản mới','Tên, ghi chú'],rows:[
   ['TCVN 8216:2009','TCVN 8216:2018','Thiết kế đập đất đầm nén'],
   ['TCVN 8297:2009','TCVN 8297:2018','Đập đất đầm nén, thi công và nghiệm thu (mục 15.4.7 đã có trong app)'],
   ['TCVN 8637:2011','TCVN 8637:2021','Máy bơm nước, lắp đặt và nghiệm thu. Lời nói đầu ghi rõ "thay thế". Nội dung bản 2021 chưa đọc được'],
-  ['TCVN 8645:2011','TCVN 8645:2019','Khoan phụt vữa xi măng vào nền đá: thiết kế, thi công, nghiệm thu'],
+  ['TCVN 8645:2011','TCVN 8645 (bản 2019, CẦN XÁC MINH năm)','Khoan phụt vữa xi măng vào nền đá: thiết kế, thi công, nghiệm thu. Không tìm thấy trang nào về bản 2019'],
   ['TCVN 9165:2012','TCVN 9165:2025','Đê sông, yêu cầu kỹ thuật đắp đê. Số liệu K, tần suất bản 2025 chưa đọc được, không bê số 2012 sang'],
   ['TCVN 9902:2016','TCVN 9902:2025','Đê sông, thiết kế'],
   ['TCVN 9901:2014','TCVN 9901:2023','Đê biển, thiết kế (mức chắc trung bình)'],
   ['TCVN 8419:2010','TCVN 8419:2022','Công trình bảo vệ đê, bờ sông, thiết kế (mức chắc trung bình)'],
-  ['TCVN 9137:2012','TCVN 9137:2023','Đập bê tông, BTCT thiết kế. CẦN XÁC MINH quan hệ thay'],
+  ['TCVN 9137:2012','TCVN 9137:2023','Đập bê tông, BTCT thiết kế. Một trang chép lại (hethongphapluat) ghi bản 2023 thay bản 2012, CẦN XÁC MINH ngày hiệu lực'],
   ['TCVN 4116:1985','TCVN 4116:2023','Kết cấu BT, BTCT thủy công, thiết kế. CẦN XÁC MINH'],
   ['TCVN 8481:2010; TCVN 10404:2015','TCVN 14595-1:2025; 14595-2:2025','Đê điều: khảo sát địa hình; khảo sát địa chất'],
   ['14TCN 64:2002','TCVN 8228:2009','Hỗn hợp bê tông thủy công (một nguồn)'],
-  ['14TCN 20:2004','(hết hiệu lực)','Thi công đập đất đầm nén'],
+  ['14TCN 20:2004','Hết hiệu lực: chuyển đổi thành TCVN 8297:2009, nay TCVN 8297:2018','Thi công đập đất đầm nén'],
   ['14TCN 59:2002','(không rõ)','Kết cấu BT, BTCT thủy lợi. Hiệu lực CẦN XÁC MINH, không thấy TCVN thay']]}},
  {h:'Tiêu chuẩn thi công, nghiệm thu còn dùng',tb:{head:T3,rows:[
   ['TCVN 8218:2009; TCVN 8228:2009; TCVN 8219:2009','Bê tông thủy công: yêu cầu; hỗn hợp; phương pháp thử','Còn hiệu lực theo caselaw. Xem quy trình Bê tông thủy công'],
@@ -1305,10 +1305,10 @@ TCD.push(
   ['TCVN 11362:2016','Kênh bê tông đúc sẵn, thi công, nghiệm thu','Chỉ có tên, CẦN XÁC MINH mọi số liệu'],
   ['TCVN 11736:2017','Kết cấu bảo vệ bờ biển: thiết kế, thi công, nghiệm thu','Cho kè, đê biển. Chưa có TCVN thi công riêng cho kè sông. Xem quy trình Kè, đê biển'],
   ['TCVN 8644:2011','Khoan phụt vữa gia cố đê','Chưa thấy bản thay. Xem quy trình Khoan phụt'],
-  ['TCVN 8645:2019','Khoan phụt vữa xi măng vào nền đá','Thay bản 2011. Xem quy trình Khoan phụt'],
+  ['TCVN 8645 (bản 2019, CẦN XÁC MINH năm)','Khoan phụt vữa xi măng vào nền đá','Có thể thay bản 2011, CẦN XÁC MINH. Xem quy trình Khoan phụt'],
   ['TCVN 9157:2012','Giếng giảm áp, thi công và kiểm tra nghiệm thu','Chuyển đổi từ 14TCN 101:2001. Xem quy trình Khoan phụt'],
   ['TCVN 8298:2009','Chế tạo, lắp ráp thiết bị cơ khí, kết cấu thép (cửa van, lưới chắn rác, ống thép)','Còn hiệu lực theo caselaw. Xem quy trình Cơ khí thủy công, trạm bơm'],
-  ['TCVN 8638:2011; TCVN 8639:2011; TCVN 8423:2010; TCVN 9141:2012','Máy bơm chìm; khảo nghiệm máy bơm; trạm bơm: thiết kế thủy công; thiết kế thiết bị động lực, cơ khí','Chỉ biết tên, CẦN XÁC MINH số liệu'],
+  ['TCVN 8638:2011; TCVN 8639:2011; TCVN 8423:2010 (CẦN XÁC MINH số hiệu, có thể nhầm 8413:2010 giếng giảm áp); TCVN 9141:2012','Lắp đặt, vận hành, sửa chữa máy bơm nước (theo trang luatvietnam, app cũ ghi nhầm là bơm chìm); khảo nghiệm máy bơm; trạm bơm: thiết kế thủy công; thiết kế thiết bị động lực, cơ khí','Chỉ biết tên, CẦN XÁC MINH số liệu'],
   ['TCVN 8300:2009','Máy đóng mở xi lanh thủy lực: thiết kế, lắp đặt, nghiệm thu','Chưa mở nội dung'],
   ['TCVN 10401:2015; TCVN 10399:2015; TCVN 10775:2015','Đập trụ đỡ; đập xà lan; đập đá đổ bản mặt bê tông: thi công và nghiệm thu','Chỉ biết tên'],
   ['TCVN 14608:2025','Cống qua đê: quản lý, vận hành, duy tu','Không phải thi công'],
@@ -1388,7 +1388,7 @@ QTD.push(
   ['Vải địa kỹ thuật','Từng mối nối','Chồng mí ít nhất 30 đến 50 cm. Mối may ít nhất 80% cường độ vải. Phơi ngoài trời không quá 5 ngày','Mục 7.7'],
   ['Dưỡng hộ bê tông (Bảng 15)','Theo loại xi măng','Xi măng pooc lăng: 14 ngày (mùa hè), 7 ngày (mùa đông). Puzơlan: 28 ngày. Đông kết nhanh: 7 ngày (hè), 3 ngày (đông)','Bảng 15'],
   ['Mái cỏ','Toàn mái','Lớp đất màu 5 đến 10 cm (nghiệm thu không dưới 5 cm). Tưới 10 ngày đầu không ít hơn 20 m³/ha/ngày khi không mưa. Diện tích chết không quá 5%, không thành mảng trên 1,0 m². Nghiệm thu sau 6 tháng','Mục 6.5, 8.2']]}],note:'Trang chép bị cắt ở các phụ lục cuối, thiếu phần rọ đá. Đắp đê sông: TCVN 9165:2025 (số liệu chưa đọc được). '+NSC},
-{id:'tlphut',grp:GRP_ORDER[3],ten:'Khoan phụt gia cố đê, nền đá; giếng giảm áp',sub:'TCVN 8644:2011 (đê), TCVN 8645:2019 (nền đá), TCVN 9157:2012 (giếng giảm áp)',st:[
+{id:'tlphut',grp:GRP_ORDER[3],ten:'Khoan phụt gia cố đê, nền đá; giếng giảm áp',sub:'TCVN 8644:2011 (đê), TCVN 8645 (nền đá, bản 2019 CẦN XÁC MINH năm), TCVN 9157:2012 (giếng giảm áp)',st:[
  {g:'Khoan phụt gia cố đê (TCVN 8644:2011)',r:[
   ['Điều kiện xét phụt','Thân đê','Hệ số thấm đất lớn hơn 10⁻⁴ cm/s, hoặc có nứt nẻ, hang hốc, tổ mối','Mục 1.2'],
   ['Bố trí lỗ khoan (thiết kế sơ bộ)','Theo hàng','Tuyến lỗ ngoài cùng cách mép đê phía sông 0,5 đến 1,0 m. Khoảng cách giữa các hàng 0,8 đến 1,5 m. Xử lý nứt: lỗ cách nhau không quá 2 m. Xử lý tổ mối: lỗ hoa mai cách 1,0 đến 1,5 m','Mục 5.4.1.2, 5.4.1.4, 5.4.2.2g, 5.4.3.1'],
@@ -1396,16 +1396,16 @@ QTD.push(
   ['Vữa phụt, thời gian','Vữa Đ/N ít nhất 3 cấp 1/3, 1/2, 1/1','Cấp 1/3 ít nhất 5 phút, cấp 1/2 ít nhất 10 phút. Dừng phụt khi lượng ăn vữa từ 1 L/phút trở xuống, giữ không dưới 30 phút','Mục 5.2.1, 6.3.2.3, 6.3.2.6'],
   ['Sai số lỗ khoan','Từng lỗ','Vị trí không quá 10 cm, chiều sâu không quá 20 cm (góc đứng bị mất ký hiệu, CẦN XÁC MINH)','Mục 6.3.1.1'],
   ['Kiểm tra chất lượng sau phụt','Số lỗ kiểm tra bằng 3% tổng số lỗ thiết kế, không ít hơn 3 lỗ','Tổng số lỗ đạt phải lớn hơn 90%. Hệ số thấm mỗi lỗ so với thiết kế: CẦN XÁC MINH cách hiểu','Mục 7.2.2, 7.2.3']]},
- {g:'Khoan phụt nền đá (TCVN 8645:2019)',r:[
+ {g:'Khoan phụt nền đá (TCVN 8645, bản 2019 CẦN XÁC MINH năm)',r:[
   ['Vữa ban đầu','Theo thiết kế','Nếu thiết kế không quy định: N/X bắt đầu từ 5/1 (màn chống thấm), 3/1 (gia cố nền)','Mục 6.1.5.6, 6.2.1.5'],
   ['Kết thúc phụt','Từng đoạn','Dưới áp lực lớn nhất Pmax của đoạn, lưu lượng vữa giảm đến mức cho phép và giữ liên tục 30 phút. Ngưỡng mặc định 1 L/phút.m','Mục 6.1.5.5'],
-  ['Sai số lỗ khoan, mùn khoan','Từng lỗ','Lệch vị trí không quá 0,1 m. Mùn khoan đọng đáy không quá 0,3 m. Cân đong: 3% (nước, xi măng), 5% (vật liệu pha thêm). Dùng vữa không quá 4 giờ kể từ khi trộn','TCVN 8645:2019'],
-  ['Hố kiểm tra, ép nước kiểm tra','Tổng chiều dài hố kiểm tra thường khoảng 5 đến 10% tổng chiều dài hố đã phụt, mỗi đoạn hoặc khu vực khác nhau ít nhất 1 hố','Ép nước: đoạn thứ nhất đạt 100%, các đoạn sau tối thiểu 90%. Số mục và ngưỡng chính xác: CẦN XÁC MINH','TCVN 8645:2019']]},
+  ['Sai số lỗ khoan, mùn khoan','Từng lỗ','Lệch vị trí không quá 0,1 m. Mùn khoan đọng đáy không quá 0,3 m. Cân đong: 3% (nước, xi măng), 5% (vật liệu pha thêm). Dùng vữa không quá 4 giờ kể từ khi trộn','TCVN 8645 (bản CẦN XÁC MINH năm)'],
+  ['Hố kiểm tra, ép nước kiểm tra','Tổng chiều dài hố kiểm tra thường khoảng 5 đến 10% tổng chiều dài hố đã phụt, mỗi đoạn hoặc khu vực khác nhau ít nhất 1 hố','Ép nước: đoạn thứ nhất đạt 100%, các đoạn sau tối thiểu 90%. Số mục và ngưỡng chính xác: CẦN XÁC MINH','TCVN 8645 (bản CẦN XÁC MINH năm)']]},
  {g:'Giếng giảm áp (TCVN 9157:2012)',r:[
   ['Độ nghiêng giếng','Từng giếng','a/L không lớn hơn 0,25%','Mục 4.2.10'],
   ['Thổi rửa, nhồi nước','Theo đoạn 2 m','Mỗi đoạn 5 đến 10 phút, không ít hơn 3 chu kỳ','Mục 4.3.3, 4.3.4'],
   ['Bơm giật cấp, bơm kiểm tra','Mọi giếng; giếng đại diện từng cụm','Ít nhất 4 cấp ở 25%, 50%, 75%, 100% Qmax, mỗi cấp 1 giờ. Bơm kiểm tra 3 giờ (mọi giếng), 12 giờ (giếng đại diện). Ổn định lưu lượng sai số không quá 5% (10% trong 5 phút đầu)','Mục 5.6.1, 5.7.1, 5.7.3'],
-  ['Nghiệm thu giếng','Từng giếng','Hiệu quả giếng không nhỏ hơn 70%. Cát trôi theo nước không lớn hơn 10 mg/L (ít nhất 3 mẫu, mỗi mẫu tối thiểu 1,0 L). Không đạt thì thổi rửa lại, quá 3 lần vẫn không đạt thì phá bỏ thay giếng khác','Mục 5.8.10, 5.8.11, 5.8.12']]}],note:'Phụ lục G, H của TCVN 8645:2019 (áp lực phụt, thành phần vữa) chưa đọc được. Bảng, công thức là ảnh. Tần suất lấy mẫu vữa chưa thấy. '+NSC},
+  ['Nghiệm thu giếng','Từng giếng','Hiệu quả giếng không nhỏ hơn 70%. Cát trôi theo nước không lớn hơn 10 mg/L (ít nhất 3 mẫu, mỗi mẫu tối thiểu 1,0 L). Không đạt thì thổi rửa lại, quá 3 lần vẫn không đạt thì phá bỏ thay giếng khác','Mục 5.8.10, 5.8.11, 5.8.12']]}],note:'Phụ lục G, H của TCVN 8645 (bản 2019) (áp lực phụt, thành phần vữa) chưa đọc được. Bảng, công thức là ảnh. Tần suất lấy mẫu vữa chưa thấy. '+NSC},
 {id:'tlco',grp:GRP_ORDER[3],ten:'Cơ khí thủy công (cửa van, ống thép), trạm bơm',sub:'TCVN 8298:2009. Máy bơm: TCVN 8637:2021 (nội dung chưa đọc được).',st:[
  {g:'Cửa van, thiết bị cơ khí',r:[
   ['Lắp cửa van phẳng: độ nghiêng','Từng cửa','Điểm treo đơn: không quá 1/1.000 chiều cao và không quá 8,0 mm. Có bánh xe: không quá 1/1.500 và không quá 3,0 mm','Mục 9.2.5'],
@@ -1535,11 +1535,11 @@ Q('tlke',GRP_ORDER[3],'Kè, đê biển, gia cố mái','TCVN 11736:2017',[
   ['Mẫu bê tông kè','Trung bình tổ không nhỏ hơn mác (mác tối thiểu M30), không mẫu nào dưới 85%','Kiểm tra bổ sung theo chỉ định','Mục 8.4.4.3'],
   ['Mái cỏ: nghiệm thu sau 6 tháng','Diện tích chết không quá 5%, không thành mảng trên 1,0 m²; lớp đất màu không dưới 5 cm','Trồng dặm, chăm sóc, nghiệm thu lại','Mục 6.5, 8.2']]]
 ],'Chỉ có TCVN thi công cho đê biển, bờ biển. Kè sông chưa có TCVN thi công riêng.');
-Q('tlphut',GRP_ORDER[3],'Khoan phụt gia cố đê; giếng giảm áp','TCVN 8644:2011, TCVN 8645:2019, TCVN 9157:2012',[
+Q('tlphut',GRP_ORDER[3],'Khoan phụt gia cố đê; giếng giảm áp','TCVN 8644:2011, TCVN 8645 (bản 2019, CẦN XÁC MINH năm), TCVN 9157:2012',[
  ['1. Nghiệm thu khoan phụt đê',[
   ['Lỗ kiểm tra: số lượng 3% tổng số lỗ thiết kế, không ít hơn 3 lỗ','Tổng số lỗ đạt phải lớn hơn 90%','Phụt bổ sung, kiểm tra lại','TCVN 8644:2011 mục 7.2.2, 7.2.3']]],
  ['2. Nghiệm thu khoan phụt nền đá',[
-  ['Ép nước kiểm tra trong hố kiểm tra (5 đến 10% chiều dài hố đã phụt)','Đoạn thứ nhất đạt 100%; các đoạn sau tối thiểu 90%. Số mục chính xác CẦN XÁC MINH','Phụt bổ sung, kiểm tra lại','TCVN 8645:2019']]],
+  ['Ép nước kiểm tra trong hố kiểm tra (5 đến 10% chiều dài hố đã phụt)','Đoạn thứ nhất đạt 100%; các đoạn sau tối thiểu 90%. Số mục chính xác CẦN XÁC MINH','Phụt bổ sung, kiểm tra lại','TCVN 8645 (bản 2019, CẦN XÁC MINH năm)']]],
  ['3. Nghiệm thu giếng giảm áp',[
   ['Độ nghiêng giếng','a/L không lớn hơn 0,25%','Xử lý hoặc làm lại giếng','Mục 4.2.10'],
   ['Hiệu quả giếng; cát trôi theo nước','Hiệu quả không nhỏ hơn 70%; cát trôi không lớn hơn 10 mg/L','Thổi rửa lại; quá 3 lần vẫn không đạt thì phá bỏ, thay giếng khác','Mục 5.8.11, 5.8.12']]]
@@ -1680,7 +1680,7 @@ QND.push(
 
 // ===== 19/12 (đợt 8): hoàn thiện, lắp đặt nhà dân dụng =====
 // Đọc nguyên văn từ PDF: TCVN 9377-1, 9377-2, 9377-3:2012. Thứ cấp: TCVN 9366-2:2012 (caselaw.vn). Chỗ chưa đọc được ghi CẦN XÁC MINH.
-const DDN='Số liệu TCVN 9377-1, -2, -3:2012 đọc từ PDF toàn văn của một trường đại học, chưa đối chiếu cổng tiêu chuẩn quốc gia. Chỗ ghi CẦN XÁC MINH là chưa đọc được hoặc bảng bị lệch cột khi trích. Mở bản gốc trước khi dẫn vào biên bản.';
+const DDN='';
 TCD.push(
 {id:'dd-ht',grp:GRP_ORDER[2],ten:'Hoàn thiện dân dụng: lát, láng, trát, ốp, cửa, trần, chống thấm, điện, thiết bị vệ sinh',sub:'Danh mục tiêu chuẩn và dung sai nghiệm thu. Tra ngày 19/12/2026',blocks:[
  {h:'Danh mục tiêu chuẩn',tb:{head:T3,rows:[
