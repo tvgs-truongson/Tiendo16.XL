@@ -1678,6 +1678,185 @@ QND.push(
  note:NDY+' Cột "Không đạt thì": các văn bản chỉ quy định rõ việc dừng đắp, chờ cố kết, chưa nghiệm thu; cách xử lý còn lại do thiết kế.'}
 );
 
+// ===== 19/12 (đợt 8): hoàn thiện, lắp đặt nhà dân dụng =====
+// Đọc nguyên văn từ PDF: TCVN 9377-1, 9377-2, 9377-3:2012. Thứ cấp: TCVN 9366-2:2012 (caselaw.vn). Chỗ chưa đọc được ghi CẦN XÁC MINH.
+const DDN='Số liệu TCVN 9377-1, -2, -3:2012 đọc từ PDF toàn văn của một trường đại học, chưa đối chiếu cổng tiêu chuẩn quốc gia. Chỗ ghi CẦN XÁC MINH là chưa đọc được hoặc bảng bị lệch cột khi trích. Mở bản gốc trước khi dẫn vào biên bản.';
+TCD.push(
+{id:'dd-ht',grp:GRP_ORDER[2],ten:'Hoàn thiện dân dụng: lát, láng, trát, ốp, cửa, trần, chống thấm, điện, thiết bị vệ sinh',sub:'Danh mục tiêu chuẩn và dung sai nghiệm thu. Tra ngày 19/12/2026',blocks:[
+ {h:'Danh mục tiêu chuẩn',tb:{head:T3,rows:[
+  ['TCVN 9377-1:2012','Công tác hoàn thiện, phần 1: lát và láng','Thay TCXDVN 303:2004 phần 1. Chưa thấy bản thay. Đã đọc nguyên văn'],
+  ['TCVN 9377-2:2012','Phần 2: công tác trát','Thay TCXDVN 303:2006 phần 2, TCXD 159:1986. Đã đọc nguyên văn, bảng dung sai có một dòng chưa ghép được cột'],
+  ['TCVN 9377-3:2012','Phần 3: công tác ốp','Thay TCXDVN 303:2006 phần 3. Đã đọc nguyên văn, Bảng 1 dung sai chưa ghép được cột'],
+  ['TCVN 9366-2:2012','Cửa đi, cửa sổ, phần 2: cửa kim loại (cửa nhôm kính)','Tiêu chuẩn sản phẩm. Đọc qua trang tóm tắt. Phần lắp đặt, nghiệm thu tại hiện trường chưa đọc'],
+  ['TCVN 9366-1:2012','Cửa đi, cửa sổ, phần 1: cửa gỗ','Thay TCXD 192:1996. Dung sai, độ ẩm gỗ: CẦN XÁC MINH'],
+  ['TCVN 7452-1 đến -6:2004','Phương pháp thử cửa (lọt khí, kín nước, áp lực gió, đóng mở lặp lại)','Dẫn từ TCVN 9366-2'],
+  ['TCVN 8256:2022','Tấm thạch cao, yêu cầu kỹ thuật','Thay TCVN 8256:2009 (hethongphapluat). Một trang vẫn ghi bản 2009 còn hiệu lực: CẦN XÁC MINH. Phương pháp thử: loạt TCVN 8257 (bản 2023 cho một số phần)'],
+  ['TCVN 10701:2016','Tấm thạch cao, yêu cầu lắp đặt, hoàn thiện (thi công trần, vách thạch cao)','QĐ 766/QĐ-BKHCN (2016). Tồn tại, nội dung và dung sai chưa đọc được. KHÔNG dùng số của hãng sản xuất như số tiêu chuẩn'],
+  ['TCVN 5718:1993','Mái bằng và sàn BTCT, yêu cầu chống thấm nước','Tồn tại. Thời gian thử nước chưa đọc được, tình trạng hiệu lực chưa kiểm'],
+  ['TCVN 9066:2012; TCVN 9067 (loạt); TCVN 12692:2020','Tấm trải chống thấm bitum biến tính; phương pháp thử; vật liệu chống thấm lỏng gốc chất kết dính','Chỉ xác nhận tên, chưa đọc nội dung'],
+  ['TCVN 8652:2020; TCVN 8653 (loạt)','Sơn tường dạng nhũ tương; phương pháp thử sơn tường','8652:2020 thay 8652:2012. Bảng chỉ tiêu chưa đọc'],
+  ['TCVN 9206:2012; TCVN 9207:2012','Đặt thiết bị điện; đặt đường dẫn điện trong nhà ở và công trình công cộng','Là tiêu chuẩn THIẾT KẾ, không có mục thi công hay nghiệm thu. 9206 thay TCXD 27:1991'],
+  ['TCVN 7447-6:2011 (IEC 60364-6)','Hệ thống lắp đặt điện hạ áp: kiểm tra xác nhận','Chỗ tìm trị số điện trở cách điện, nối đất nghiệm thu. Chưa đọc bản gốc, CẦN XÁC MINH'],
+  ['TCXDVN 394:2007','Thiết kế lắp đặt trang thiết bị điện trong công trình xây dựng, phần an toàn điện','QĐ 15/2007/QĐ-BXD. Tình trạng hiện hành CẦN XÁC MINH'],
+  ['TCVN 12647 đến 12652:2020','Thiết bị sứ vệ sinh: bệ xí xổm, chậu rửa, bệ xí bệt, yêu cầu chất lượng, bồn tiểu nam, nữ','Thay TCVN 6073:2005 và TCVN 5436:2006. Chỉ xác nhận số hiệu, chỉ tiêu chưa đọc'],
+  ['TCVN 4519:1988','Cấp thoát nước trong nhà, thi công và nghiệm thu','Xem quy trình Thử áp lực cấp thoát nước trong nhà']]}},
+ {h:'Lát và láng: dung sai mặt hoàn thiện (TCVN 9377-1:2012)',tb:{head:['Chỉ tiêu','Gạch xây, gạch lát đất sét nung, đá tự nhiên không mài','Xi măng, granito, ceramic, granite, đá nhân tạo, tấm định hình','Mục'],rows:[
+  ['Khe hở dưới thước 3 m (mặt lát)','Gạch xây 5 mm; gạch lát đất sét nung 4 mm; đá tự nhiên không mài 3 mm','3 mm','Bảng 1'],
+  ['Dung sai cao độ (mặt lát)','2 cm','1 cm','Bảng 1'],
+  ['Dung sai độ dốc','0,5 %','0,3 %','Bảng 1'],
+  ['Chênh độ cao giữa 2 mép viên lát','3,0 mm','0,5 mm','Bảng 2'],
+  ['Mặt láng (mọi vật liệu): khe hở dưới thước 3 m; cao độ; độ dốc','3 mm; 1 cm; 0,3 %','3 mm; 1 cm; 0,3 %','Bảng 3']]}},
+ {tb:{head:['Nội dung lát, láng','Số liệu','Mục'],rows:[
+  ['Mốc cao độ lát','Mỗi phòng ít nhất 4 mốc ở 4 góc. Phòng lớn theo lưới ô vuông, cách nhau không quá 3 m','4.2.1.1'],
+  ['Kiểm tra phẳng','Thước tầm 3 m, kiểm theo 3 phương: dọc, ngang, chéo','4.2.1.5'],
+  ['Khe co giãn mặt lát ngoài trời','Cách nhau tối đa 4 m. Không chỉ định thì khe rộng 2 cm, chèn vật liệu đàn hồi','4.2.1.5'],
+  ['Nền có chỗ lõm lớn hơn chiều dày lớp láng 20 mm','Bù trước khi láng','5.1.2.1'],
+  ['Khe co giãn lớp láng','Không chỉ định thì cứ 3 đến 4 m cắt 1 khe, rộng 5 đến 8 mm','5.1.2.2'],
+  ['Bảo dưỡng láng','Nắng nóng: sau láng 1 đến 2 giờ phủ vật liệu giữ ẩm, tưới nước 5 ngày. Không đi lại, va chạm mạnh trong 12 giờ','5.2.5'],
+  ['Độ bám dính, đặc chắc','Gõ nhẹ bằng thanh gỗ, tiếng gõ chắc đều. Có tiếng bộp thì bóc sửa lại','Bảng 4, 6.1.5'],
+  ['Kiểm tra độ dốc','Ni vô, đổ nước thử, hoặc lăn viên bi thép đường kính 10 mm','Bảng 4']]}},
+ {h:'Trát (TCVN 9377-2:2012)',tb:{head:['Chỉ tiêu','Mức','Mục'],rows:[
+  ['Chiều dày lớp trát tường','Thông thường không vượt 12 mm. Chất lượng cao không quá 15 mm. Đặc biệt cao không quá 20 mm','4.2.5'],
+  ['Chiều dày lớp trát trần','Nên 10 đến 12 mm. Dày hơn phải trát trên lưới thép hoặc nhiều lớp mỏng','4.2.4'],
+  ['Chiều dày mỗi lớp','Không vượt 8 mm; dày hơn trát 2 lớp trở lên','4.2.6'],
+  ['Chỗ tiếp giáp hai vật liệu khác nhau','Gắn lưới thép phủ kín mạch, trùm mỗi bên ít nhất 15 đến 20 cm, ô lưới không lớn hơn 3 cm','4.1.11'],
+  ['Khu ẩm ướt (vệ sinh, tắm, bếp)','Vữa xi măng cát mác từ M7,5 trở lên hoặc vữa chống thấm','4.2.7'],
+  ['Lồi lõm dưới thước 2 m (bình thường / cao / rất cao)','Không quá 3 mm, sâu lõm dưới 5 mm / không quá 2 mm, sâu lõm dưới 3 mm / không quá 2 mm, sâu lõm dưới 2 mm','Bảng 4'],
+  ['Sai số chiều dày so với thiết kế (bình thường / cao / rất cao)','Không quá 3 mm / 1 mm / 1 mm','Bảng 4'],
+  ['Bán kính phào lượn cong (bình thường / cao / rất cao)','10 mm / 7 mm / 5 mm','Bảng 4'],
+  ['Độ lệch theo phương thẳng đứng của mặt tường, trần','CẦN XÁC MINH (cột bảng bị xáo khi trích, mở PDF)','Bảng 4']]}},
+ {h:'Ốp (TCVN 9377-3:2012)',tb:{head:['Nội dung','Số liệu','Mục'],rows:[
+  ['Nền ốp lồi lõm','Lớn hơn 15 mm thì trát phẳng bằng vữa xi măng cát. Ốp keo: lồi lõm không quá 3 mm dưới thước 2 m','4.1.7'],
+  ['Điều kiện ốp trên lớp trát lót','Vữa trát lót đạt ít nhất 75% mác thiết kế','4.1.8'],
+  ['Vữa ốp','Dùng trong 1 giờ sau trộn. Trát lót dày không quá 10 mm, vữa mặt sau gạch 1:1 loãng không quá 3 mm','4.2.2'],
+  ['Độ phẳng mạch ốp','Không sai lệch quá 1 mm khi mạch rộng dưới 6 mm; không quá 2 mm khi mạch rộng từ 6 mm','4.2.7.3'],
+  ['Kiểm tra bằng thước 2 m','Khe hở giữa thước và mặt ốp không quá 2 mm','5.1.2'],
+  ['Bảng 1: dung sai mặt ốp (thẳng đứng trên 1 m, trên 1 tầng nhà, vị trí ngang, đứng trên 1 m)','CẦN XÁC MINH (bảng nhiều cột, trích bị lệch hàng, mở PDF)','Bảng 1']]}},
+ {h:'Cửa kim loại, cửa nhôm kính (TCVN 9366-2:2012, thứ cấp)',tb:{head:['Chỉ tiêu','Số liệu','Mục'],rows:[
+  ['Độ vênh; độ cong','Vênh không quá 3 mm. Cong không quá 3 mm (cao dưới 2.100 mm), 4 mm (cao 2.100 đến 2.400 mm)','Bảng 1'],
+  ['Hai đường chéo khung kính','Chênh không quá 2 mm (cạnh lớn nhất không quá 2 m); không quá 4 mm (cạnh trên 2 m)','6.1.5'],
+  ['Dung sai gia công khung thép','± 2 mm so với thiết kế','6.1.5'],
+  ['Áp lực gió','Biến dạng nhỏ hơn 1/200 chiều rộng cửa ở áp lực thử 500 Pa','Bảng 2'],
+  ['Độ kín nước','Không thấm mặt trong ở áp lực thử lớn hơn 150 Pa','Bảng 2'],
+  ['Độ lọt khí','Đơn vị trong nguồn đáng ngờ, CẦN XÁC MINH','Bảng 2'],
+  ['Lực đóng mở','Cửa đi thử 500 N không hư hại. Cửa sổ 65 N đến 120 N','Bảng 2'],
+  ['Lỗ thoát nước','Đường kính từ 5 mm ở thanh dưới và thanh trung gian','6.1.4'],
+  ['Nhôm tiếp xúc bê tông','Không đặt tiếp xúc trực tiếp','6.1.6']]}},
+ {p:'Chú ý số hiệu hay bị gán sai: TCVN 13111:2020 là tiêu chuẩn chất dẻo xốp cách nhiệt, KHÔNG phải chống thấm. TCVN 9345:2012 là hướng dẫn phòng chống nứt do khí hậu nóng ẩm, KHÔNG phải chống thấm. TCVN 9377-2 là trát, không phải chống thấm. Các số thời gian thử ngâm nước 24, 48, 72 giờ trên mạng mâu thuẫn nhau, em không dùng: lấy theo chỉ dẫn kỹ thuật của dự án. '+DDN}]}
+);
+QTD.push(
+{id:'hoanthien',grp:GRP_ORDER[2],ten:'Lát, láng, trát, ốp (nền, tường, trần)',sub:'TCVN 9377-1, -2, -3:2012. Tiêu chuẩn không quy định số mẫu, tần suất: lấy theo tiêu chuẩn vật liệu và chỉ dẫn kỹ thuật.',st:[
+ {g:'A. Vật liệu, trước khi thi công',r:[
+  ['Gạch lát, gạch ốp, đá ốp lát: kích thước, độ hút nước, cường độ, ngoại quan','Theo lô nhập; số mẫu theo tiêu chuẩn sản phẩm (TCVN 7745, 6414, 4732...) và chỉ dẫn kỹ thuật. CẦN XÁC MINH bản hiện hành của các tiêu chuẩn sản phẩm','Đúng chủng loại, kích thước, màu sắc, không cong vênh, sứt mẻ','TCVN 9377-1 mục 6.2; 9377-3 mục 5.1.2'],
+  ['Vữa lát, láng, trát, ốp: cường độ nén','Theo TCVN 4314:2003 (vữa), TCVN 3121 (thử). Số mẫu theo chỉ dẫn kỹ thuật','Đạt cường độ thiết kế. Khu ẩm ướt: vữa xi măng cát từ M7,5 hoặc vữa chống thấm','TCVN 9377-2 mục 4.1.5, 4.2.7, 5.1.1'],
+  ['Cát cho vữa trát: cỡ hạt lớn nhất','Theo lô','Không quá 2,5 mm (trát nhám, lớp lót); không quá 1,25 mm (lớp hoàn thiện)','TCVN 9377-2 mục 4.1.12']]},
+ {g:'B. Trước khi thi công, thi công thử',r:[
+  ['Nghiệm thu lớp nền và bộ phận bị che khuất (chi tiết chôn sẵn, chống thấm, hệ thống kỹ thuật, dây điện ngầm)','Mỗi phòng, mỗi khu vực trước khi lát, láng, trát, ốp','Có biên bản nghiệm thu nền, bộ phận che khuất. Trát sau khi xong mạng dây ngầm','TCVN 9377-1 mục 4.1.2.4, 5.1.2.3; 9377-2 mục 4.1.1'],
+  ['Trát thử vài chỗ để xác định độ dính kết (khi nền không đủ nhám)','Vài chỗ trước khi trát đại trà','Vữa dính chắc, không bong','TCVN 9377-2 mục 4.1.10'],
+  ['Kiểm tra nền ốp: độ phẳng, cường độ lớp trát lót','Từng khu vực','Lồi lõm không quá 15 mm (ốp vữa), không quá 3 mm dưới thước 2 m (ốp keo). Vữa trát lót đạt ít nhất 75% mác','TCVN 9377-3 mục 4.1.7, 4.1.8']]},
+ {g:'C. Trong quá trình thi công',r:[
+  ['Đặt mốc cao độ, kiểm cao độ, dốc','Mỗi phòng ít nhất 4 mốc, phòng lớn lưới 3 m. Láng thủ công mốc cách nhau không quá 3 m','Theo thiết kế','TCVN 9377-1 mục 4.2.1.1, 5.2.1'],
+  ['Kiểm độ phẳng bằng thước 3 m (lát, láng), 2 m (trát, ốp)','Theo 3 phương dọc, ngang, chéo','Khe hở trong dung sai (xem mục Tra cứu tiêu chuẩn, Hoàn thiện dân dụng)','TCVN 9377-1 mục 4.2.1.5'],
+  ['Thử độ bám dính, đặc chắc: gõ nhẹ, vỗ mặt','Toàn bộ bề mặt','Tiếng gõ chắc đều, không bộp','TCVN 9377-1 Bảng 4; 9377-2, 9377-3 mục 5.1.2'],
+  ['Bảo dưỡng','Mặt lát ngoài trời: che nắng, chống mưa xối 1 đến 3 ngày. Láng: tưới nước 5 ngày khi nắng nóng. Trát: nắng nóng, sau 24 giờ phun ẩm','Theo quy định','TCVN 9377-1 mục 4.2.1.7, 5.2.5; 9377-2 mục 4.2.8']]},
+ {g:'D. Kiểm tra trước nghiệm thu',r:[
+  ['Kiểm tra độ dốc mặt lát, láng (sàn vệ sinh, ban công, sân)','Từng khu vực','Đo ni vô, đổ nước thử, hoặc lăn viên bi thép đường kính 10 mm; nước thoát về phía thu nước, không đọng','TCVN 9377-1 Bảng 4']]}],note:DDN},
+{id:'chongtham',grp:GRP_ORDER[2],ten:'Chống thấm (sàn vệ sinh, mái, tầng hầm, bể nước)',sub:'Phần lớn số liệu phải lấy theo chỉ dẫn kỹ thuật của dự án và tiêu chuẩn vật liệu. Chưa đọc được tiêu chuẩn nghiệm thu chống thấm.',st:[
+ {g:'A. Vật liệu, thi công',r:[
+  ['Vật liệu chống thấm: màng bitum biến tính (TCVN 9066, 9067), chống thấm lỏng gốc chất kết dính (TCVN 12692:2020)','Theo lô nhập; chứng chỉ chất lượng. Số mẫu: CẦN XÁC MINH','Đạt tiêu chuẩn sản phẩm, đúng chủng loại thiết kế','TCVN 9066:2012; 12692:2020 (chưa đọc)'],
+  ['Kiểm tra nền trước khi chống thấm: phẳng, sạch, khô, bo góc, xử lý cổ ống, chi tiết chôn sẵn','Từng khu vực','Theo chỉ dẫn nhà sản xuất và thiết kế. Lập biên bản nghiệm thu nền, nghiệm thu ẩn','Chỉ dẫn nhà sản xuất'],
+  ['Lớp bảo vệ, vữa khu ẩm ướt','Từng khu vực','Vữa xi măng cát từ M7,5 hoặc vữa chống thấm','TCVN 9377-2 mục 4.2.7']]},
+ {g:'B. Thử nước',r:[
+  ['Thử ngâm nước sàn vệ sinh, mái, ban công, bể nước','Toàn bộ diện tích chống thấm, đổ nước ngập lớp chống thấm, ghi mực nước đầu và cuối','Không thấm, mực nước không hạ bất thường, mặt dưới sàn khô. Thời gian ngâm: CẦN XÁC MINH (TCVN 5718:1993 chưa đọc; số 24, 48, 72 giờ trên mạng mâu thuẫn nhau). Lấy theo chỉ dẫn kỹ thuật của dự án','TCVN 5718:1993; chỉ dẫn kỹ thuật']]}],note:'TCVN 13111:2020 và TCVN 9345:2012 KHÔNG phải tiêu chuẩn chống thấm. '+DDN},
+{id:'diennha',grp:GRP_ORDER[2],ten:'Điện trong nhà (dây dẫn, thiết bị, tủ điện, nối đất)',sub:'TCVN 9206, 9207:2012 là tiêu chuẩn thiết kế. Trị số đo nghiệm thu chưa đọc được: CẦN XÁC MINH.',st:[
+ {g:'A. Vật liệu, trước khi lắp',r:[
+  ['Dây, cáp điện, ống luồn, thiết bị đóng cắt, tủ điện: chứng chỉ, nhãn mác, quy cách','Mỗi lô nhập','Đúng chủng loại, tiết diện thiết kế','Thiết kế; QCVN 25:2025/BCT (xem Tra cứu, Hạ tầng kỹ thuật)'],
+  ['Đo cách điện cáp trước khi lắp (công trình công nghiệp)','Từng cuộn','Hạ áp không nhỏ hơn 1 MΩ. Phạm vi công nghiệp, áp cho nhà dân dụng là do chủ đầu tư, TVGS quyết','TCVN 9208:2012 mục 4.62']]},
+ {g:'B. Lắp đặt',r:[
+  ['Kiểm tra đường dây ngầm, ống chôn tường trước khi trát','Mỗi khu vực','Đã nghiệm thu ẩn trước khi trát, có ảnh','TCVN 9377-2 mục 4.1.1'],
+  ['Kiểm tra vị trí, độ cao ổ cắm, công tắc, ổ cắm tiếp đất (thiết kế)','Từng phòng','Theo bản vẽ thiết kế (TCVN 9206:2012 chỉ là tiêu chuẩn thiết kế: ổ cắm công trình công cộng 0,4 đến 0,5 m, trường học 1,5 m; công tắc cách sàn 1,25 m)','TCVN 9206:2012 mục 9.6, 9.8'],
+  ['Không dùng ống nước, ống khí đốt làm dây nối đất hoặc dây trung tính','Toàn hệ thống','Không có','TCVN 9206:2012 mục 11.8']]},
+ {g:'C. Thử, đo trước nghiệm thu',r:[
+  ['Đo điện trở cách điện mạch điện','Từng mạch','Trị số tối thiểu: CẦN XÁC MINH (TCVN 7447-6:2011). Hai nguồn thứ cấp lệch nhau, không dùng','TCVN 7447-6:2011 (chưa đọc)'],
+  ['Đo điện trở nối đất, thử thiết bị chống dòng rò (RCD)','Toàn hệ thống nối đất','Trị số theo thiết kế, TCVN 7447-6:2011, CẦN XÁC MINH','TCVN 7447-6:2011; TCVN 9358:2012 (xem quy trình Cáp điện, nối đất)']]}],note:'Tiêu chuẩn an toàn điện TCXDVN 394:2007 chưa đọc được. '+DDN},
+{id:'cuaktk',grp:GRP_ORDER[2],ten:'Cửa nhôm kính, cửa gỗ, vách kính',sub:'TCVN 9366-2:2012 (cửa kim loại), 9366-1:2012 (cửa gỗ, chưa đọc nội dung), TCVN 7452 (phương pháp thử)',st:[
+ {g:'A. Vật liệu, sản phẩm đầu vào',r:[
+  ['Kiểm tra chủng loại nhôm, độ dày thanh nhôm, kính, phụ kiện; chứng chỉ chất lượng','Mỗi lô nhập','Đúng thiết kế. Bậu cửa sổ thép dày từ 1,5 mm. Nhôm không tiếp xúc trực tiếp bê tông','TCVN 9366-2:2012 mục 5.3, 6.1.6'],
+  ['Kiểm tra kích thước, độ vênh, độ cong, đường chéo khung (mẫu)','Mẫu theo lô, thước chia vạch 0,5 mm','Vênh không quá 3 mm. Cong không quá 3 mm (cao dưới 2.100 mm), 4 mm (2.100 đến 2.400 mm). Hai đường chéo chênh không quá 2 mm (cạnh không quá 2 m), 4 mm (trên 2 m)','TCVN 9366-2:2012 Bảng 1, 6.1.5'],
+  ['Thử lọt khí, kín nước, áp lực gió, đóng mở lặp lại (mẫu điển hình)','Theo yêu cầu thiết kế, hồ sơ mời thầu','Kín nước: không thấm ở áp lực lớn hơn 150 Pa. Áp lực gió: biến dạng nhỏ hơn 1/200 chiều rộng ở 500 Pa. Lực đóng mở cửa sổ 65 N đến 120 N','TCVN 9366-2:2012 Bảng 2; TCVN 7452-1 đến 6:2004']]}],note:'Cửa gỗ (TCVN 9366-1:2012): dung sai, độ ẩm gỗ chưa đọc được. Phần lắp đặt, nghiệm thu cửa tại hiện trường chưa đọc được. Số liệu cửa nhôm lấy từ trang tóm tắt, cần đối chiếu bản gốc. '+DDN},
+{id:'tranTC',grp:GRP_ORDER[2],ten:'Trần, vách thạch cao',sub:'TCVN 8256:2022 (tấm), TCVN 8257 (thử), TCVN 10701:2016 (lắp đặt, chưa đọc nội dung)',st:[
+ {g:'A. Vật liệu',r:[
+  ['Tấm thạch cao: kích thước, độ dày, độ cứng uốn, độ kháng nhổ đinh, biến dạng ẩm, hút nước (tấm chịu ẩm)','Theo lô nhập; số mẫu theo tiêu chuẩn: CẦN XÁC MINH','Đạt TCVN 8256:2022. Bản 2009 (tham khảo): dài ± 6 mm, dày ± 0,4 mm; tấm nền chịu ẩm hút nước sau 2 giờ không quá 5%','TCVN 8256:2022; 8257 (loạt)'],
+  ['Khung xương, phụ kiện: chủng loại, mạ kẽm, độ dày','Mỗi lô','Theo thiết kế, chỉ dẫn nhà sản xuất','Thiết kế']]},
+ {g:'B. Thi công, kiểm tra',r:[
+  ['Kiểm tra khung xương, bước thanh, vít, độ phẳng, treo, ty','Từng khu vực trước khi đóng tấm','Theo TCVN 10701:2016 và thiết kế. Số liệu tiêu chuẩn chưa đọc được. Số của hãng (thanh đứng 610 mm, vít 300 mm...) là hướng dẫn nhà sản xuất, không phải số tiêu chuẩn','TCVN 10701:2016 (chưa đọc)'],
+  ['Nghiệm thu ẩn: hệ thống điện, ống, thiết bị trên trần trước khi đóng tấm','Từng khu vực','Có biên bản nghiệm thu ẩn, ảnh','Nghiệm thu công việc']]}],note:DDN},
+{id:'sonba',grp:GRP_ORDER[2],ten:'Bả matit, sơn tường, sơn sàn',sub:'TCVN 8652:2020 (sơn tường nhũ tương), 8653 (thử). Chưa đọc được bảng chỉ tiêu và tiêu chuẩn thi công.',st:[
+ {g:'A. Vật liệu, thi công',r:[
+  ['Sơn tường: chứng chỉ chất lượng, nhãn mác, hạn dùng; chỉ tiêu theo TCVN 8652:2020','Mỗi lô nhập','Đúng chủng loại, màu, quy cách thiết kế. Bảng chỉ tiêu: CẦN XÁC MINH','TCVN 8652:2020 (chưa đọc)'],
+  ['Kiểm tra bề mặt trước khi bả, sơn: khô, sạch, phẳng, không nứt','Từng khu vực','Độ ẩm, độ phẳng tường theo chỉ dẫn nhà sản xuất và nghiệm thu trát (thước 2 m, khe hở không quá 2 mm cho ốp)','Chỉ dẫn nhà sản xuất; TCVN 9377-2']]},
+ {g:'B. Kiểm tra',r:[
+  ['Số lớp bả, sơn lót, sơn phủ; màu sắc đồng đều, không loang, chảy, bong, phồng','Toàn bộ bề mặt','Theo thiết kế, chỉ dẫn nhà sản xuất. Không tìm thấy tiêu chuẩn thi công bả matit, sơn riêng','Thiết kế; chỉ dẫn nhà sản xuất']]}],note:'TCVN 9377 gồm lát, trát, ốp, không có phần sơn. '+DDN},
+{id:'tbvs',grp:GRP_ORDER[2],ten:'Lắp đặt thiết bị vệ sinh (bệt, chậu rửa, bồn tiểu, vòi)',sub:'Thiết bị sứ: TCVN 12647 đến 12652:2020. Đường ống: TCVN 4519:1988 (xem quy trình Thử áp lực cấp thoát nước trong nhà)',st:[
+ {g:'A. Vật liệu, lắp đặt',r:[
+  ['Thiết bị sứ vệ sinh: chủng loại, ngoại quan, kích thước, chứng chỉ chất lượng','Mỗi lô nhập','Đạt TCVN 12647 đến 12652:2020. Chỉ tiêu (hút nước, thử xả): CẦN XÁC MINH','TCVN 12650:2020 (chưa đọc nội dung)'],
+  ['Van, vòi: thử áp lực chi tiết trước khi lắp','Từng chi tiết','Thủy lực 10 daN/cm² giữ 1 đến 2 phút; khí nén 1,5 daN/cm² giữ 0,5 phút','TCVN 4519:1988 mục 2.23, 2.24'],
+  ['Thử áp lực hệ thống cấp nước, thử thoát nước khu vệ sinh sau lắp','Toàn hệ thống, từng khu vệ sinh','Cấp nước: áp lực làm việc + 5 daN/cm², giữ 10 phút, giảm không quá 0,5 daN/cm². Thoát nước: đổ đầy nước, 10 phút, không rò','TCVN 4519:1988 mục 4.3, 2.30']]}],note:DDN}
+);
+QND.push(
+{id:'hoanthien',grp:GRP_ORDER[2],ten:'Lát, láng, trát, ốp',sub:'TCVN 9377-1, -2, -3:2012',st:[
+ {g:'1. Nghiệm thu mặt lát, láng',r:[
+  ['Nghiệm thu nền, bộ phận che khuất trước khi lát, láng','Có biên bản nghiệm thu lớp nền, chi tiết chôn sẵn, chống thấm','Chưa được lát, láng','TCVN 9377-1 mục 4.1.2.4, 5.1.2.3'],
+  ['Khe hở dưới thước 3 m (mặt lát)','Gạch xây 5 mm; gạch lát đất sét nung 4 mm; đá tự nhiên không mài, xi măng, granito, ceramic, granite, đá nhân tạo, tấm định hình 3 mm','Lồi lõm quá mức cho phép thì lát (láng) lại','TCVN 9377-1 Bảng 1, mục 6.1.4'],
+  ['Dung sai cao độ','Gạch xây, gạch lát đất sét nung, đá tự nhiên không mài 2 cm. Xi măng, granito, ceramic, granite, đá nhân tạo, tấm định hình 1 cm','Sửa, lát lại','Bảng 1'],
+  ['Độ dốc, phương dốc','Đúng thiết kế. Dung sai 0,5% (gạch xây, đất sét nung, đá tự nhiên không mài); 0,3% (loại còn lại)','Sửa, lát lại','Bảng 1, mục 6.1.4'],
+  ['Chênh độ cao giữa 2 mép viên lát','3,0 mm (gạch xây, đất sét nung, đá tự nhiên không mài); 0,5 mm (xi măng, granito, ceramic, granite, đá nhân tạo, tấm định hình)','Mài, sửa hoặc lát lại viên đó','Bảng 2'],
+  ['Mặt láng: khe hở dưới thước 3 m; cao độ; độ dốc','3 mm; 1 cm; 0,3%','Láng lại','Bảng 3, mục 6.1.4'],
+  ['Độ bám dính, đặc chắc (gõ nhẹ)','Tiếng gõ chắc đều','Có tiếng bộp thì bóc ra sửa lại','Bảng 4, mục 6.1.5'],
+  ['Hồ sơ','Biên bản vật liệu lát (láng), vật liệu gắn kết, lớp nền, hồ sơ thiết kế, hoàn công, nhật ký','Bổ sung hồ sơ','Mục 6.2']]},
+ {g:'2. Nghiệm thu mặt trát',r:[
+  ['Ngoại quan','Mặt trát đặc chắc, không rạn chân chim, không vữa chảy, không vết hằn dụng cụ, không lồi lõm, góc cạnh đúng. Chèn vữa dưới nẹp khuôn cửa ít nhất 10 mm','Bộp thì phá ra trát lại. Có khuyết tật thì không đạt, sửa','TCVN 9377-2 mục 5.1.2'],
+  ['Lồi lõm dưới thước 2 m (bình thường / cao / rất cao)','Không quá 3 mm, sâu lõm dưới 5 mm / không quá 2 mm, dưới 3 mm / không quá 2 mm, dưới 2 mm','Sửa, trát lại','Bảng 4'],
+  ['Sai số chiều dày so với thiết kế (bình thường / cao / rất cao)','Không quá 3 mm / 1 mm / 1 mm','Sửa','Bảng 4'],
+  ['Cường độ vữa','Đạt cường độ thiết kế','Báo thiết kế, xử lý','TCVN 9377-2 mục 5.1.1'],
+  ['Độ lệch thẳng đứng mặt tường, trần','CẦN XÁC MINH (mở PDF, bảng bị xáo cột)','Sửa','Bảng 4']]},
+ {g:'3. Nghiệm thu mặt ốp',r:[
+  ['Độ phẳng bằng thước 2 m','Khe hở giữa thước và mặt ốp không quá 2 mm','Tháo ốp lại hoặc sửa','TCVN 9377-3 mục 5.1.2'],
+  ['Độ đặc chắc, bám dính (vỗ mặt ốp)','Không có tiếng bộp','Viên bộp, long chân phải tháo ra ốp lại','Mục 5.1.2'],
+  ['Mạch ốp','Sắc nét, đều thẳng, đầy vữa. Sai lệch không quá 1 mm (mạch dưới 6 mm), 2 mm (mạch từ 6 mm)','Chít, sửa lại','Mục 5.1.2, 4.2.7.3'],
+  ['Vết nứt, vết ố do vữa, sơn, vôi, hóa chất','Không có','Không đạt: làm sạch hoặc thay viên','Mục 5.1.2'],
+  ['Dung sai Bảng 1 (thẳng đứng, theo tầng, vị trí)','CẦN XÁC MINH (bảng nhiều cột, mở PDF)','Sửa','Bảng 1']]}],note:DDN},
+{id:'chongtham',grp:GRP_ORDER[2],ten:'Chống thấm',sub:'Số liệu theo chỉ dẫn kỹ thuật dự án; tiêu chuẩn nghiệm thu chưa đọc được',st:[
+ {g:'1. Nghiệm thu',r:[
+  ['Nghiệm thu nền, chi tiết trước khi chống thấm (nghiệm thu ẩn)','Nền phẳng, sạch, khô, bo góc, xử lý cổ ống. Có biên bản, ảnh','Sửa nền rồi nghiệm thu lại','Chỉ dẫn nhà sản xuất'],
+  ['Thử ngâm nước','Không thấm, mực nước không hạ bất thường, mặt dưới sàn khô. Thời gian ngâm theo chỉ dẫn kỹ thuật (CẦN XÁC MINH TCVN 5718:1993)','Xử lý chỗ thấm, chống thấm lại, thử lại','TCVN 5718:1993 (chưa đọc)'],
+  ['Lớp bảo vệ chống thấm','Theo thiết kế','Làm lại','Thiết kế']]}],note:DDN},
+{id:'diennha',grp:GRP_ORDER[2],ten:'Điện trong nhà',sub:'Trị số nghiệm thu chưa đọc được (TCVN 7447-6:2011)',st:[
+ {g:'1. Nghiệm thu',r:[
+  ['Nghiệm thu ẩn: đường dây, ống chôn tường, sàn, trần','Đúng bản vẽ, có ảnh, trước khi trát, đóng trần','Chưa được trát, đóng trần','TCVN 9377-2 mục 4.1.1'],
+  ['Điện trở cách điện từng mạch','Trị số tối thiểu theo TCVN 7447-6:2011: CẦN XÁC MINH','Tìm chỗ hỏng, sửa, đo lại','TCVN 7447-6:2011'],
+  ['Điện trở nối đất, RCD','Theo thiết kế, TCVN 7447-6, TCVN 9358:2012','Sửa nối đất, đo lại','TCVN 7447-6:2011; 9358:2012'],
+  ['Không dùng ống nước, ống khí đốt làm dây nối đất, trung tính','Không có','Thay dây nối đất','TCVN 9206:2012 mục 11.8'],
+  ['Vị trí ổ cắm, công tắc, tủ điện đúng bản vẽ','Đúng thiết kế','Sửa','Thiết kế']]}],note:DDN},
+{id:'cuaktk',grp:GRP_ORDER[2],ten:'Cửa nhôm kính, cửa gỗ',sub:'TCVN 9366-2:2012; phần lắp đặt tại hiện trường chưa đọc được',st:[
+ {g:'1. Nghiệm thu',r:[
+  ['Kích thước, độ vênh, độ cong, đường chéo khung','Vênh không quá 3 mm. Cong không quá 3 mm (cao dưới 2.100 mm), 4 mm (2.100 đến 2.400 mm). Chéo chênh không quá 2 mm (cạnh không quá 2 m), 4 mm (trên 2 m)','Chỉnh, thay khung không đạt','TCVN 9366-2:2012 Bảng 1, 6.1.5'],
+  ['Thử kín nước (nếu yêu cầu)','Không thấm mặt trong ở áp lực thử lớn hơn 150 Pa','Xử lý gioăng, keo, thử lại','TCVN 9366-2:2012 Bảng 2'],
+  ['Đóng mở, lỗ thoát nước, nhôm không tiếp xúc bê tông','Đóng mở êm. Lỗ thoát nước đường kính từ 5 mm. Nhôm không tiếp xúc bê tông','Sửa, chỉnh','TCVN 9366-2:2012 mục 6.1.4, 6.1.6']]}],note:DDN},
+{id:'tranTC',grp:GRP_ORDER[2],ten:'Trần, vách thạch cao',sub:'TCVN 10701:2016 chưa đọc được',st:[
+ {g:'1. Nghiệm thu',r:[
+  ['Nghiệm thu ẩn trước khi đóng tấm (điện, ống, thiết bị, khung xương)','Đúng thiết kế, có biên bản, ảnh','Chưa đóng tấm','Nghiệm thu công việc'],
+  ['Độ phẳng, mối nối, vít, mép tấm, ngoại quan','Theo thiết kế, TCVN 10701:2016 (số liệu chưa đọc được: CẦN XÁC MINH)','Xử lý lại, bả mối nối, siết vít','TCVN 10701:2016 (chưa đọc)']]}],note:DDN},
+{id:'sonba',grp:GRP_ORDER[2],ten:'Bả matit, sơn',sub:'Chưa tìm thấy tiêu chuẩn thi công bả matit, sơn riêng',st:[
+ {g:'1. Nghiệm thu',r:[
+  ['Bề mặt sau sơn: màu đồng đều, không loang, chảy, bong, phồng, vết chổi','Theo thiết kế, chỉ dẫn nhà sản xuất. Số lớp bả, lót, phủ đúng thiết kế','Sơn, bả lại chỗ không đạt','Thiết kế; chỉ dẫn nhà sản xuất']]}],note:DDN},
+{id:'tbvs',grp:GRP_ORDER[2],ten:'Thiết bị vệ sinh',sub:'TCVN 4519:1988; thiết bị sứ TCVN 12647 đến 12652:2020',st:[
+ {g:'1. Nghiệm thu',r:[
+  ['Thiết bị lắp chắc, đúng vị trí cao độ, không nứt, sứt','Đúng thiết kế, ngoại quan đạt','Thay, lắp lại','Thiết kế'],
+  ['Thử xả nước, thoát nước khu vệ sinh','Đổ đầy nước 10 phút, không rò. Thoát nhanh, không đọng, không tràn','Sửa mối nối, thử lại','TCVN 4519:1988 mục 2.30, 4.11'],
+  ['Thử áp lực cấp nước','Áp lực làm việc + 5 daN/cm², giữ 10 phút, giảm không quá 0,5 daN/cm²','Tìm chỗ rò, sửa, thử lại','TCVN 4519:1988 mục 4.3']]}],note:DDN}
+);
+
 // Khởi động
 render();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.register('../krotcat/sw.js',{scope:'../krotcat/'}).catch(()=>{})}
