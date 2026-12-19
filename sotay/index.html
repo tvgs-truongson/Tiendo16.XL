@@ -194,7 +194,7 @@ function render(keep){
  const y=keep?scrollY:0,m=V.m;let h='';
  $('back').style.display=m==='home'?'none':'';$('sp').style.display=m==='home'?'none':'';
  $('ttl').textContent=m==='home'?'Sổ tay giám sát':(TITLE[m]||'');
- if(m==='home')h=homeH();else if(m==='pj')h=pjH();else if(m==='mt')h=mtH();else if(m==='k')h=kH();else if(m==='cp')h=cpH();else if(m==='tc')h=tcH();else if(m==='qt')h=qtH();else if(m==='bs')h=bsH();else if(m==='anh'&&V.sub!=='f')h=anhH();
+ if(m==='home')h=homeH();else if(m==='pj')h=pjH();else if(m==='mt')h=mtH();else if(m==='k')h=kH();else if(m==='cp')h=cpH();else if(m==='tc')h=tcH();else if(m==='qt')h=qtH();else if(m==='bs')h=bsH();else if(m==='qn')h=qnH();else if(m==='anh'&&V.sub!=='f')h=anhH();
  else if(V.sub==='f')h=FORM[m]()+formBar(m);else h=listH(m);
  app.innerHTML=h;afterRender();window.scrollTo(0,y);
 }
@@ -1414,6 +1414,173 @@ QTD.push(
   ['Thử dầu thủy lực','Hệ thống','Giữ áp lực thiết kế tối thiểu trên 15 phút, không tụt quá 5% áp lực tối đa','Mục 9.7.4h'],
   ['Kiểm tra mối hàn','Xác suất, mở rộng khi có khuyết tật','Kết cấu chịu lực chính kiểm tra 100% bằng siêu âm theo thiết kế. Mối hàn kín: thấm dầu hỏa 2 giờ hoặc chân không','Mục 6.7.1, Bảng A.27']]}],note:'Máy bơm: TCVN 8637:2021 thay 8637:2011, số liệu bản 2021 chưa đọc được nên chưa đưa. Số liệu bản 2011 (phạm vi bơm dưới 500 V, đến 200 kW: chạy thử có tải liên tục 4 giờ, ổn định không dưới 72 giờ trước nghiệm thu, độ ồn dưới 80 dB, nhiệt độ ổ trục không quá 65 độ C) chỉ để tham khảo, phải đối chiếu bản 2021. Nhiều bảng của TCVN 8298 là ảnh. '+NSC}
 );
+
+// ===== 19/12 (đợt 6): tách mục "Quy trình nghiệm thu" riêng, có tiêu chí ĐẠT / KHÔNG ĐẠT =====
+TITLE.qt='Quy trình thí nghiệm';TITLE.qn='Quy trình nghiệm thu';
+// chuyển trình tự nghiệm thu chung sang mục mới
+const NTC=QTD.splice(QTD.findIndex(d=>d.id==='ntc'),1)[0];
+const KD='Không nghiệm thu, không chuyển sang công việc kế tiếp. Xử lý, sửa chữa rồi kiểm tra lại (nguyên tắc chung)';
+const QND=[];
+// hàm dựng: mỗi dòng [nội dung nghiệm thu, đạt khi, không đạt thì (rỗng thì lấy KD), căn cứ]
+const Q=(id,grp,ten,sub,st,note)=>QND.push({id,grp,ten,sub,st:st.map(([g,r])=>({g,r:r.map(x=>[x[0],x[1],x[2]||KD,x[3]||''])})),note});
+Q('nen',GRP_ORDER[0],'Nền đường đắp K95, K98','TCVN 9436:2012. K95 và K98 chỉ khác ngưỡng độ chặt.',[
+ ['1. Nghiệm thu nền thiên nhiên, mặt bằng trước khi đắp',[
+  ['Vét hữu cơ, đánh cấp (dốc 20 đến 50%), lu nền tự nhiên, thí nghiệm độ chặt (2 vị trí / 1.000 m²)','Đã vét, đánh cấp, lu lèn. K nền tự nhiên không nhỏ hơn 0,85 (đường cấp thấp), 0,90 (cao tốc, cấp I, II). Có biên bản nghiệm thu mặt bằng','Chưa được đắp. Lu lại hoặc xử lý nền (thay đất, gia cố), thí nghiệm lại đến khi đạt','TCVN 9436:2012 mục 7.2.1, 7.2.2']]],
+ ['2. Nghiệm thu vật liệu đắp',[
+  ['Phiếu thí nghiệm đất: độ ẩm, giới hạn chảy, chỉ số dẻo, đầm nén tiêu chuẩn (Wo, γkmax), CBR','Có đủ Wo, γkmax làm gốc tính K. CBR lớp 30 cm trên cùng không nhỏ hơn 5','Không đưa vào đắp. Đổi nguồn đất hoặc xử lý (trộn, gia cố) rồi thí nghiệm lại','TCVN 9436:2012 mục 6.6.1, 6.6.3']]],
+ ['3. Nghiệm thu từng lớp đắp (mỗi lớp xong)',[
+  ['Độ ẩm khi lu','Wo ± 2%','Tưới thêm hoặc phơi để đạt độ ẩm rồi lu lại','Mục 7.3.4'],
+  ['Bề dày lớp','Lớp cùng loại vật liệu sau lu không nhỏ hơn 30 cm (không nên); lớp nền trên cùng không nhỏ hơn 10 cm; lớp bù dưới 10 cm phải cuốc băm, tưới ẩm rồi đắp','Làm lại theo bề dày quy định','Mục 7.3.1, 7.3.8'],
+  ['Độ chặt K (rót cát hoặc dao đai), ít nhất 2 vị trí / 1.000 m² mỗi lớp','K95: mọi điểm K không nhỏ hơn 0,95. K98: không nhỏ hơn 0,98 (hoặc theo Bảng 2, theo thiết kế). K = γ khô hiện trường / γkmax','Không nghiệm thu lớp, không đắp lớp tiếp. Lu lèn thêm (tưới hoặc phơi cho đúng độ ẩm), thí nghiệm lại đến khi đạt','Mục 7.3.10, Bảng 2'],
+  ['Đắp tiếp giáp cống: lớp phòng nước, thoát nước, lớp đầm 10 đến 20 cm','Lớp phòng nước, thoát nước đạt trước khi đắp. K không nhỏ hơn 0,95 (đường cấp thấp)','Không đắp tiếp. Đầm lại, thí nghiệm lại','Mục 7.6.1 đến 7.6.3']]],
+ ['4. Nghiệm thu nền hoàn thành',[
+  ['Bề rộng đỉnh nền (50 m / 1 vị trí)','Không nhỏ hơn thiết kế','Bù đắp, sửa mái, đo lại','Bảng 1'],
+  ['Độ dốc ngang (50 m / 1 mặt cắt)','± 0,5%','Sửa, đo lại','Bảng 1'],
+  ['Cao độ tim (50 m / 1 điểm)','+10 mm; -20 mm','Sửa, đo lại','Bảng 1'],
+  ['Bằng phẳng bằng thước 3 m','70% khe hở không quá 15 mm, còn lại không quá 20 mm','Sửa, đo lại','Mục 4.2, TCVN 8864'],
+  ['Hồ sơ','Có biên bản chất lượng từng lớp và phiếu thí nghiệm độ chặt từng lớp','Bổ sung hồ sơ, chưa nghiệm thu khi thiếu','Mục 12.2.1, 12.3.3']]]
+],'Bảng 2 (K theo cấp đường) lấy theo hồ sơ thiết kế. Cột "Không đạt" ghi cách xử lý chung, văn bản chỉ quy định rõ "đạt mới nghiệm thu".');
+Q('cpdd',GRP_ORDER[0],'Cấp phối đá dăm lớp móng dưới, móng trên','TCVN 8859:2023',[
+ ['1. Nghiệm thu mặt bằng, vật liệu',[
+  ['Mặt bằng (lớp dưới đạt K, hình học) trước khi rải','Có biên bản nghiệm thu lớp dưới','Chưa được rải CPĐD. Sửa lớp dưới, nghiệm thu lại','Mục 7.1.2 b'],
+  ['Vật liệu: thành phần hạt, LA, Atterberg, thoi dẹt','Đạt Bảng 1 (thành phần hạt) và Bảng 2 (LA không quá 35% loại I, 40% loại II; IP không quá 6; thoi dẹt không quá 18% loại I, 20% loại II)','Không đưa vào thi công. Đổi nguồn hoặc xử lý, lấy mẫu lại','Mục 8.2.1, 8.2.2, Bảng 1, 2']]],
+ ['2. Nghiệm thu trong thi công',[
+  ['Thành phần hạt, độ ẩm vật liệu đang rải (200 m³ hoặc 1 ca / 1 mẫu)','Nằm trong giới hạn Bảng 1','Dừng rải, đổi vật liệu, trộn lại, lấy mẫu lại','Mục 8.3.1'],
+  ['Độ chặt K (2.000 m² / 1 vị trí ngẫu nhiên mỗi lớp)','K không nhỏ hơn 0,98 so với γ khô lớn nhất (TCVN 12790, II-D)','Lu lại, thí nghiệm lại. Không đạt thì không rải lớp tiếp','Mục 8.3.2']]],
+ ['3. Nghiệm thu hạng mục',[
+  ['Cao độ (40 đến 50 m / 1 trắc ngang)','Móng dưới -10 mm; móng trên -5 mm','Sửa (bù, cào bóc), đo lại','Bảng 4'],
+  ['Độ dốc ngang','Móng dưới ± 0,5%; móng trên ± 0,3%','Sửa, đo lại','Bảng 4'],
+  ['Chiều dày','Móng dưới ± 10 mm; móng trên ± 5 mm','Sửa, đo lại hoặc khoan kiểm tra','Bảng 4'],
+  ['Chiều rộng','-50 mm','Sửa, đo lại','Bảng 4'],
+  ['Bằng phẳng thước 3 m (100 m / 1 vị trí thi công; 500 m nghiệm thu)','Khe hở móng dưới không quá 10 mm, móng trên không quá 5 mm','Sửa, đo lại','Bảng 4'],
+  ['Độ chặt, chiều dày nghiệm thu (2 vị trí ngẫu nhiên / 7.000 m² hoặc 1 km; máy san 3 vị trí)','K không nhỏ hơn 0,98; chiều dày theo Bảng 4','Xử lý lại phạm vi không đạt, thí nghiệm lại','Mục 8.4']]]
+]);
+Q('btnc',GRP_ORDER[0],'Bê tông nhựa chặt BTNC','TCVN 13567-1:2022',[
+ ['1. Nghiệm thu lớp dưới, vật liệu, công thức',[
+  ['Bề mặt lớp dưới, độ dốc, cao độ, bề rộng, nhựa tưới thấm bám','Có biên bản nghiệm thu lớp dưới','Chưa được rải. Sửa lớp dưới, nghiệm thu lại','Mục 9.2'],
+  ['Công thức chế tạo: cấp phối, Marshall, rỗng dư, VMA, độ ổn định còn lại','Đạt Bảng 1, Bảng 3. Dung sai khi sản xuất theo Bảng 9 (nhựa ± 0,3%)','Không dùng. Làm lại thiết kế hỗn hợp','Mục 6.3, 6.4'],
+  ['Vật liệu đầu vào (cốt liệu, bột khoáng, nhựa)','Đạt mục 5, lấy mẫu theo AASHTO T 2 (cốt liệu), TCVN 7494 (nhựa)','Không nhập, không đưa vào trạm','Mục 9.3.1']]],
+ ['2. Nghiệm thu khi rải, lu lèn',[
+  ['Nhiệt độ hỗn hợp trên xe, khi rải, khi lu (mỗi xe; 50 m / 1 điểm)','Theo Bảng 10 (rải không nhỏ hơn 125 đến 140 độ C tùy nhựa và nhiệt độ lớp dưới). Hỗn hợp từ 200 độ C trở lên (nhựa 40/50) hoặc 195 độ C (60/70) phải loại bỏ','Hỗn hợp không đạt nhiệt độ thì loại bỏ, không rải','Bảng 10, 13'],
+  ['Chiều dày lớp chưa lu (thuốn sắt, 50 m / điểm); bằng phẳng sau lu sơ bộ (25 m / mặt cắt)','Theo thiết kế; khe hở thước 3 m không quá 5 mm','Sửa ngay khi còn nóng','Bảng 13'],
+  ['Mẫu hỗn hợp tại hiện trường (2.500 m² / 1 mẫu)','Đạt công thức chế tạo, trong dung sai Bảng 9 (lọt sàng 12,5 trở lên ± 8%; 9,5 và 4,75 ± 7%; 2,36 và 1,18 ± 6%; 0,600 và 0,300 ± 5%; 0,150 và 0,075 ± 3%)','Báo kết quả, xử lý đoạn rải tương ứng','Bảng 13, 9']]],
+ ['3. Nghiệm thu lớp BTNC (khoan mẫu)',[
+  ['Độ chặt lu lèn K (2.500 m² hoặc 330 m dài đường 2 làn / 1 tổ 3 mẫu khoan)','K không nhỏ hơn 0,98 so với mẫu Marshall tại trạm trộn','Không nghiệm thu đoạn đó. Xử lý (cào bóc, làm lại) theo quyết định của CĐT, TVGS','Mục 9.6.4'],
+  ['Độ rỗng dư mẫu khoan','Theo Bảng 3 (lớp trên 4 đến 6%, lớp dưới 3 đến 6%). Thiết kế 5 đến 6% thì mẫu khoan cho phép đến 7% nhưng K không nhỏ hơn 0,99','Như trên','Mục 9.6.5'],
+  ['Dính bám giữa các lớp','Trên 95% diện tích','Như trên','Mục 9.6.6'],
+  ['Chiều dày (khoan lõi)','Lớp trên ± 5%, lớp dưới ± 8%','Như trên','Bảng 14'],
+  ['Bề rộng (50 m / mặt cắt)','-5 cm; chỗ hẹp không quá 5% chiều dài đường','Bù, làm lại chỗ thiếu','Bảng 14'],
+  ['Độ dốc ngang (50 m / mặt cắt)','Lớp dưới ± 0,5%, lớp trên ± 0,25%; từ 95% số điểm đạt','Sửa','Bảng 14'],
+  ['Cao độ','Lớp dưới -10 mm, +5 mm; lớp trên ± 5 mm','Sửa','Bảng 14'],
+  ['Độ nhám rắc cát; sức kháng trượt BPN (10 điểm / làn / km)','Nhám không nhỏ hơn 0,45 mm; BPN không nhỏ hơn 50; từ 95% số điểm đạt','Xử lý bề mặt (tạo nhám), đo lại','Bảng 15 đến 17'],
+  ['Độ bằng phẳng IRI hoặc thước 3 m (25 m / 1 vị trí / làn)','Theo cấp đường, TCVN 8865, 8864','Sửa, đo lại','Bảng 15']]]
+]);
+Q('btxm',GRP_ORDER[0],'Mặt đường bê tông xi măng','TCCS 40:2022/TCĐBVN',[
+ ['1. Nghiệm thu trước khi đổ',[
+  ['Các lớp móng, lớp chống thấm, giảm ma sát','Móng đã nghiệm thu đạt','Chưa được đổ. Sửa, nghiệm thu lại','Mục 6.3.3, 6.3.5'],
+  ['Cấp phối bê tông thiết kế (kéo uốn, độ sụt)','Đạt cường độ kéo uốn thiết kế (Bảng 10)','Không dùng. Thiết kế lại cấp phối','Bảng 10'],
+  ['Vật liệu: xi măng, đá, cát, nước','Theo thiết kế và Bảng 26 (xem mục Quy trình thí nghiệm)','Không nhập, không dùng','Bảng 26']]],
+ ['2. Nghiệm thu trong khi đổ',[
+  ['Độ sụt (mỗi ca 3 lần)','Theo cấp phối thiết kế','Hỗn hợp không đạt: loại bỏ, không đổ','Bảng 14'],
+  ['Cường độ kéo uốn (mẫu dầm), ép chẻ: 1 đến 3 tổ mỗi ca','Đạt cường độ kéo uốn Bảng 10. Tháo ván khuôn khi nén không nhỏ hơn 8,0 MPa','Xử lý theo quyết định của thiết kế, CĐT (khoan lõi kiểm tra)','Bảng 27, mục 8.1.3.1'],
+  ['GTNT theo mác nén (nếu chỉ dẫn kỹ thuật không đòi kéo uốn): 200 m³ / tổ 3 mẫu','Trung bình tổ không nhỏ hơn mác, không viên nào dưới 85%','Không nghiệm thu cường độ. Kiểm tra bổ sung theo chỉ định','TCVN 4453:1995 mục 7.1.7 f, 7.1.8']]],
+ ['3. Nghiệm thu mặt đường hoàn thành',[
+  ['Chiều dày tấm (khoan lõi, 100 m / 1 điểm)','Trung bình không nhỏ hơn -5 mm, cá biệt không nhỏ hơn -10 mm','Xử lý tấm thiếu dày theo quyết định','Bảng 27, 28'],
+  ['Chênh cao tấm liền kề (200 m khe / 2 khe, mỗi khe 3 vị trí)','Không quá 3 mm','Mài, sửa','Bảng 27, 28'],
+  ['Bề rộng; cao độ (4 điểm / 200 m)','Rộng ± 20 mm; cao độ ± 15 mm','Sửa','Bảng 27, 28'],
+  ['Dốc ngang (4 mặt cắt / 200 m)','± 0,25%','Sửa','Bảng 27, 28'],
+  ['Cắt khe','Sâu không nhỏ hơn 50 mm; khe thẳng không quá 10 mm','Cắt lại, sửa','Bảng 27, 28'],
+  ['Bằng phẳng thước 3 m (200 m² mỗi nửa làn / 2 chỗ)','Theo TCVN 8864','Mài, sửa','Bảng 27'],
+  ['Khoan lõi ép chẻ (1 mẫu / 3 km / làn)','Theo thiết kế','Báo thiết kế, CĐT','Bảng 28']]]
+]);
+Q('btk',GRP_ORDER[2],'Bê tông toàn khối (móng, cột, dầm, sàn, cống đổ tại chỗ)','TCVN 4453:1995',[
+ ['1. Nghiệm thu trước khi đổ',[
+  ['Cốt thép, ván khuôn, vị trí chôn ngầm (nghiệm thu ẩn)','Đúng bản vẽ, đủ biên bản nghiệm thu cốt thép và ván khuôn','Chưa được đổ. Sửa rồi nghiệm thu lại','TCVN 4453:1995'],
+  ['Phiếu cấp phối, vật liệu','Đạt mác, độ sụt thiết kế; vật liệu đạt TCVN 7570:2006, 4506:2012','Không dùng','TCVN 4453:1995']]],
+ ['2. Nghiệm thu trong khi đổ, sau khi đổ',[
+  ['Độ sụt (ngay mẻ đầu, rồi ít nhất 1 lần / ca)','Theo cấp phối thiết kế','Loại bỏ hỗn hợp không đạt','Mục 7.1.5'],
+  ['Mẫu cường độ: tổ 3 viên 150 mm, lấy tại nơi đổ. Khối lớn 250 hoặc 500 m³ / tổ; móng lớn 100 m³ / tổ; khung, cột, dầm, bản 20 m³ / tổ; nền, mặt đường 200 m³ / tổ','Lấy đủ số tổ, bảo dưỡng mẫu cùng điều kiện','Bổ sung kiểm tra (khoan lõi, bật nảy) theo chỉ định','Mục 7.1.6, 7.1.7'],
+  ['Nén mẫu 7 và 28 ngày, đánh giá cường độ','Trung bình từng tổ không nhỏ hơn mác thiết kế; không viên nào dưới 85% mác','Không nghiệm thu cường độ. Kiểm tra bổ sung theo chỉ định của thiết kế, CĐT','Mục 7.1.8, TCVN 3118:2022'],
+  ['Bảo dưỡng bê tông','Theo TCVN 8828:2011','Bổ sung bảo dưỡng, ghi nhật ký','TCVN 8828:2011']]]
+]);
+Q('thep',GRP_ORDER[4],'Cốt thép','TCVN 1651-1, -2:2018',[
+ ['1. Nghiệm thu vật liệu',[
+  ['Chứng chỉ chất lượng, nhãn mác, chứng nhận hợp quy từng lô','Có chứng nhận hợp quy, đúng mác và đường kính thiết kế','Không nhập, không dùng','QCVN 7:2019/BKHCN'],
+  ['Thí nghiệm kéo, uốn (1 mẫu kéo + 1 mẫu uốn / 50 tấn / đường kính)','Đạt cơ tính của mác thép thiết kế. CB600-V không dùng để hàn','Không dùng lô đó. Việc lấy mẫu kiểm tra lại: theo TCVN 1651 (CẦN XÁC MINH)','TCVN 1651-1, -2:2018 mục 11.3.2.2, 11.3.3 a']]],
+ ['2. Nghiệm thu gia công, lắp đặt',[
+  ['Kéo mối hàn, kiểm tra mối hàn','Theo TCVN 9392:2012 và thiết kế. Số mẫu, lô: CẦN XÁC MINH','Không đạt thì cắt bỏ, hàn lại','TCVN 9392:2012'],
+  ['Đường kính, số lượng, khoảng cách, chiều dài nối, lớp bê tông bảo vệ','Theo bản vẽ thiết kế; dung sai TCVN 4453 (CẦN XÁC MINH bảng dung sai)','Sửa, nghiệm thu lại trước khi đổ bê tông','TCVN 4453:1995']]]
+]);
+Q('vdk',GRP_ORDER[3],'Vải địa kỹ thuật','TCVN 9844:2013, TCVN 8222:2009',[
+ ['1. Nghiệm thu vật liệu, thi công',[
+  ['Chứng chỉ, nhãn cuộn, quy cách (mỗi lô)','Đúng loại, đúng chỉ tiêu cường độ kéo thiết kế','Không nhập','TCVN 9844:2013'],
+  ['Thí nghiệm cơ lý (1 mẫu / 10.000 m²; đổi lô thì 1 mẫu)','Đạt chỉ tiêu thiết kế (danh mục theo hồ sơ thiết kế)','Không dùng lô đó','TCVN 9844:2013 mục 6.2.1'],
+  ['Mặt bằng san phẳng, không vật sắc nhọn; chồng mí; trước khi phủ lớp đầu','Theo thiết kế. Lập biên bản nghiệm thu ẩn có ảnh','Sửa, trải lại rồi nghiệm thu','TCVN 9844:2013']]]
+]);
+Q('tlkenh',GRP_ORDER[3],'Kênh đất','TCVN 8305:2009',[
+ ['1. Nghiệm thu đầm nén',[
+  ['Dung trọng khô (1.000 m² / 1 tổ mỗi lớp, cơ giới; 500 m², thủ công)','Dung trọng khô thấp hơn thiết kế tối đa 0,05 T/m³. Mẫu không đạt không quá 10%, không tập trung một vùng','Đầm lại và thí nghiệm lại đến khi đạt','Mục 7.3.3.5.4, 7.3.3.5.5']]],
+ ['2. Nghiệm thu hình học (thi công thủ công, cơ giới nhẹ)',[
+  ['Tim kênh','± 300 mm','Sửa, đo lại','Mục 8.8.1'],
+  ['Chiều rộng mặt bờ; đáy','Mặt bờ +200/0 mm; đáy +100/0 mm','Sửa, đo lại','Mục 8.8.1'],
+  ['Hệ số mái; độ dốc đáy','Mái +10%/0%; dốc đáy ± 10%','Sửa, đo lại','Mục 8.8.1'],
+  ['Cao trình đáy; đỉnh bờ','Đáy +0/-50 mm; đỉnh bờ không thấp hơn thiết kế','Sửa, đo lại','Mục 8.8.1']]]
+]);
+Q('tlke',GRP_ORDER[3],'Kè, đê biển, gia cố mái','TCVN 11736:2017',[
+ ['1. Nghiệm thu',[
+  ['Đá hộc','Khối lượng riêng không nhỏ hơn 2.400 kg/m³','Loại bỏ','Mục 5'],
+  ['Đá lát khan','Gồ ghề không quá 2,0 cm / 2,0 m; trên 90% diện tích đạt chiều dày thiết kế; khe ghép tối đa 3 cm, khe tam giác 7 cm; cạy 1 viên thì ít nhất 3 viên xung quanh lên theo','Lát lại chỗ không đạt','Mục 7.3, 8.3'],
+  ['Xây đá','Mạch vữa không dày quá 3 cm; mạch đứng lệch ít nhất 8 cm; lệch thẳng đứng ± 15 mm','Phá xây lại chỗ không đạt','Mục 7.3.4, 8.3'],
+  ['Đổ đá: vị trí theo viền thiết kế, cao độ sau san ủi','Theo Bảng 7 (ví dụ đá 10 đến 100 kg: ± 40 cm) và Bảng 8 (± 20 cm)','Đổ bổ sung, san lại','Bảng 7, 8'],
+  ['Mẫu bê tông kè','Trung bình tổ không nhỏ hơn mác (mác tối thiểu M30), không mẫu nào dưới 85%','Kiểm tra bổ sung theo chỉ định','Mục 8.4.4.3'],
+  ['Mái cỏ: nghiệm thu sau 6 tháng','Diện tích chết không quá 5%, không thành mảng trên 1,0 m²; lớp đất màu không dưới 5 cm','Trồng dặm, chăm sóc, nghiệm thu lại','Mục 6.5, 8.2']]]
+],'Chỉ có TCVN thi công cho đê biển, bờ biển. Kè sông chưa có TCVN thi công riêng.');
+Q('tlphut',GRP_ORDER[3],'Khoan phụt gia cố đê; giếng giảm áp','TCVN 8644:2011, TCVN 8645:2019, TCVN 9157:2012',[
+ ['1. Nghiệm thu khoan phụt đê',[
+  ['Lỗ kiểm tra: số lượng 3% tổng số lỗ thiết kế, không ít hơn 3 lỗ','Tổng số lỗ đạt phải lớn hơn 90%','Phụt bổ sung, kiểm tra lại','TCVN 8644:2011 mục 7.2.2, 7.2.3']]],
+ ['2. Nghiệm thu khoan phụt nền đá',[
+  ['Ép nước kiểm tra trong hố kiểm tra (5 đến 10% chiều dài hố đã phụt)','Đoạn thứ nhất đạt 100%; các đoạn sau tối thiểu 90%. Số mục chính xác CẦN XÁC MINH','Phụt bổ sung, kiểm tra lại','TCVN 8645:2019']]],
+ ['3. Nghiệm thu giếng giảm áp',[
+  ['Độ nghiêng giếng','a/L không lớn hơn 0,25%','Xử lý hoặc làm lại giếng','Mục 4.2.10'],
+  ['Hiệu quả giếng; cát trôi theo nước','Hiệu quả không nhỏ hơn 70%; cát trôi không lớn hơn 10 mg/L','Thổi rửa lại; quá 3 lần vẫn không đạt thì phá bỏ, thay giếng khác','Mục 5.8.11, 5.8.12']]]
+],'Số liệu từ trang chép lại văn bản, cần đối chiếu bản gốc.');
+Q('cong',GRP_ORDER[1],'Cống BTCT đúc sẵn, cống đổ tại chỗ','TCVN 9116:2012, TCVN 4453:1995',[
+ ['1. Nghiệm thu sản phẩm đúc sẵn đầu vào',[
+  ['Cống hộp: ngoại quan, kích thước (lô 100 đốt, lấy ít nhất 5 cống)','Theo TCVN 9116:2012','Lô không đạt: xử lý theo quy định của tiêu chuẩn (CẦN XÁC MINH), không đưa vào lắp','TCVN 9116:2012'],
+  ['Cống hộp: thử thấm nước (3 cống), thử chịu tải (ít nhất 2 cống)','Theo TCVN 9116:2012','Như trên','TCVN 9116:2012']]],
+ ['2. Nghiệm thu cống đổ tại chỗ, đắp trên cống',[
+  ['Mẫu bê tông (móng mỗi khối ít nhất 1 tổ; bản, thân mỏng 20 m³ / tổ)','Trung bình tổ không nhỏ hơn mác, không viên nào dưới 85%','Kiểm tra bổ sung theo chỉ định','TCVN 4453:1995 mục 7.1.7, 7.1.8'],
+  ['Đắp hai bên, trên cống (lớp 10 đến 20 cm)','K không nhỏ hơn 0,95 (đường cấp thấp); lớp phòng nước, thoát nước đạt trước khi đắp','Đầm lại, thí nghiệm lại','TCVN 9436:2012 mục 7.6']]]
+]);
+Q('ctn',GRP_ORDER[1],'Cấp thoát nước trong nhà','TCVN 4519:1988',[
+ ['1. Thử và nghiệm thu',[
+  ['Thử áp lực cấp nước lạnh, nóng (trước khi lắp dụng cụ lấy nước)','Áp lực thử = áp lực làm việc + 5 daN/cm², không quá 10; giữ 10 phút, áp lực không giảm quá 0,5 daN/cm²','Tìm chỗ rò, sửa, thử lại','Mục 4.3, 4.4'],
+  ['Thử thoát nước ống chôn, rãnh sàn; thoát nước mưa; khu vệ sinh','Đổ nước đến mức quy định, 10 phút, không rò','Sửa, thử lại','Mục 4.11, 4.12, 2.30'],
+  ['Tẩy rửa, khử trùng, xả nước','Có biên bản trước khi đưa vào dùng (hóa chất, nồng độ theo hồ sơ thiết kế)','Làm lại','Mục 4.2'],
+  ['Đồng hồ nước','Sai số cho phép dưới 5%','Thay đồng hồ','Mục 4.6']]]
+],'Số liệu từ trang chép lại văn bản, cần đối chiếu bản gốc.');
+Q('son',GRP_ORDER[0],'Sơn dẻo nhiệt kẻ đường','TCVN 8791:2011',[
+ ['1. Nghiệm thu',[
+  ['Kiểm tra chất lượng khi thi công (1 giờ / lần)','Theo TCVN 8791:2011','Dừng thi công, xử lý, làm lại','Mục 6.2'],
+  ['Nghiệm thu: 200 m dài / 1 điểm đo, trung bình không ít hơn 3 điểm','Theo TCVN 8791:2011 (chỉ tiêu chiều dày, phản quang theo bản gốc)','Kẻ lại, đo lại','Mục 6.3']]]
+]);
+Q('khoixay',GRP_ORDER[2],'Khối xây (gạch bê tông, gạch không nung)','TCVN 4085:2025',[
+ ['1. Nghiệm thu',[
+  ['Gạch bê tông: kích thước, cường độ nén, độ hút nước (lô 50.000 / 100.000 / 200.000 viên, lấy 10 viên)','Theo TCVN 6477:2016 và mác thiết kế','Không dùng lô đó','TCVN 6477:2016 mục 5.1'],
+  ['Nghiệm thu công tác xây: độ thẳng đứng, độ phẳng, mạch vữa, liên kết','Sai số theo bảng TCVN 4085:2025: CẦN XÁC MINH (bản 2025 chưa đọc được)','Phá xây lại chỗ không đạt','TCVN 4085:2025']]]
+],'Tiêu chuẩn mới nên chưa có số liệu nghiệm thu. Mở bản gốc khi cần dẫn vào biên bản.');
+// trình tự nghiệm thu chung đưa lên đầu
+QND.unshift({id:'ntc',grp:GRP_ORDER[4],ten:NTC.ten,sub:NTC.sub,st:NTC.st.map(s=>({g:s.g,r:s.r.map(x=>[x[0]+(x[1]?'. '+x[1]:''),x[2],'Không nghiệm thu, làm lại hoặc bổ sung rồi nghiệm thu lại',x[3]])})),note:NTC.note});
+function qnText(d){return xnorm(d.ten+' '+d.sub+' '+JSON.stringify(d.st))}
+function qnBody(d){let k=0,h='';d.st.forEach(s=>{h+=`<div style="font-weight:700;margin:12px 0 4px;color:var(--pri)">${esc(s.g)}</div><div class="wrap"><table><tr><th>Bước</th><th>Nghiệm thu, kiểm tra</th><th style="background:#e6f4ea">Đạt khi</th><th style="background:#fdeaea">Không đạt thì</th><th>Căn cứ</th></tr>${s.r.map(r=>{k++;return `<tr><td class="c"><b>${k}</b></td><td style="min-width:150px">${esc(r[0])}</td><td style="min-width:150px;background:#f4fbf6">${esc(r[1])}</td><td style="min-width:150px;background:#fff6f6">${esc(r[2])}</td><td style="min-width:90px">${esc(r[3])}</td></tr>`}).join('')}</table></div>`});
+ if(d.note)h+=`<p class="mut" style="margin:8px 0">${esc(d.note)}</p>`;return h}
+function qnList(){const q=xnorm(P().ui.qnq||'');let h='';
+ GRP_ORDER.forEach(g=>{const it=QND.filter(d=>d.grp===g&&(!q||qnText(d).includes(q)));if(!it.length)return;
+  h+=`<div style="font-weight:800;margin:16px 0 4px;font-size:15px;color:#0a5c38">${esc(g)}</div>`+it.map(d=>{const c=d.st.reduce((a,s)=>a+s.r.length,0);return `<details${q&&xnorm(d.ten).includes(q)?' open':''}><summary>${esc(d.ten)}<div class="mut" style="font-weight:400">${c} bước nghiệm thu. ${esc(d.sub)}</div></summary><div>${qnBody(d)}</div></details>`}).join('')});
+ return h||'<div class="card mut">Không có mục phù hợp.</div>'}
+function qnH(){return `<div class="f"><input id="qnq" placeholder="Tìm: K95, BTNC, cống, nền đất yếu, đạt, không đạt..." value="${esc(P().ui.qnq||'')}"></div><div id="qnl">${qnList()}</div><div class="mut" style="margin-top:8px">Mỗi công tác có các bước nghiệm thu, tiêu chí ĐẠT (theo tiêu chuẩn) và cách xử lý khi KHÔNG ĐẠT. Cột "Không đạt thì": tiêu chuẩn chỉ quy định rõ một số chỗ (đầm lại, thổi rửa lại...), còn lại ghi nguyên tắc chung là không nghiệm thu, xử lý rồi kiểm tra lại. Chỗ CẦN XÁC MINH là chưa đọc được bản gốc. Luôn đối chiếu chỉ dẫn kỹ thuật của dự án.</div>`}
+document.addEventListener('input',e=>{if(e.target.id==='qnq'){P().ui.qnq=e.target.value;save();$('qnl').innerHTML=qnList()}});
+TILES.splice(TILES.findIndex(x=>x[0]==='qt')+1,0,['qn','✅']);
 
 // Khởi động
 render();
