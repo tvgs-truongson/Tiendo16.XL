@@ -1099,6 +1099,168 @@ function bsH(){const it=[['ha','📉','Thành phần hạt CPĐD, BTNC','Nhập 
 {const ob=$('back').onclick;$('back').onclick=()=>{if(['ha','k','bt','gm'].includes(V.m)&&!V.sub)go('bs');else ob()}}
 {const hide=['bm','ck','k'];const i=TILES.findIndex(x=>x[0]==='ha');for(let j=TILES.length-1;j>=0;j--){if(hide.includes(TILES[j][0])||TILES[j][0]==='ha')TILES.splice(j,1)}TILES.splice(Math.min(i<0?TILES.length:i,TILES.length),0,['bs','🧪'])}
 
+// ===== 19/12 (đợt 4): dấu trừ trên điện thoại, danh mục tiêu chuẩn 4 nhóm, quy trình bổ sung, hướng dẫn cài mọi máy =====
+// --- 1. Dấu trừ: bàn phím số điện thoại không có "-", thêm nút đổi dấu
+const NS=(k,ph)=>`<div style="display:flex;gap:6px;align-items:center">${N(k,ph,'style="flex:1;min-width:0"')}<button type="button" class="s" data-a="neg" data-k="${k}" style="width:72px;flex:none;white-space:nowrap;padding:0" title="Đổi dấu cộng, trừ">+ / −</button></div>`;
+ACT.neg=t=>{const k=t.dataset.k;let v=String(FS[k]??'').trim();FS[k]=v.startsWith('-')?v.slice(1):'-'+v;render(true);V.oc&&V.oc()};
+{const old=FORM.cd;
+ FORM.cd=()=>{let h=old();
+  h=h.replace(L('Sai số cho phép từ (mm)',N('tolMin','VD: -10')),L('Sai số cho phép từ (mm), bấm + / − để đổi dấu',NS('tolMin','VD: -10')));
+  h=h.replace(L('đến (mm)',N('tolMax','VD: 10; để trống nếu không giới hạn')),L('đến (mm)',NS('tolMax','VD: 10; để trống nếu không giới hạn')));
+  return h}}
+
+// --- 2. Danh mục tiêu chuẩn theo 4 nhóm (số liệu lấy từ bảng đã đối chiếu trong wiki, ghi nguồn, chỗ chưa chắc ghi CẦN XÁC MINH)
+const GRP_ORDER=['Giao thông','Hạ tầng kỹ thuật','Dân dụng, công nghiệp','Thủy lợi','Chung: pháp lý, vật liệu, nghiệm thu'];
+const GRP_TC={nen:GRP_ORDER[0],cpdd:GRP_ORDER[0],btnc:GRP_ORDER[0],btxm:GRP_ORDER[0],mac:GRP_ORDER[4]};
+TCD.forEach(d=>d.grp=d.grp||GRP_TC[d.id]||GRP_ORDER[4]);
+const T3=['Số hiệu','Nội dung','Tình trạng, ghi chú'];
+const NOTE='Tình trạng tra tháng 12/2026 từ nguồn thứ cấp (thuvienphapluat, luatvietnam, caselaw), chưa đối chiếu cổng tiêu chuẩn quốc gia. Dẫn vào biên bản thì xem bản gốc. Biên bản ký trước ngày tiêu chuẩn mới có hiệu lực vẫn ghi tiêu chuẩn cũ.';
+TCD.push(
+{id:'gt-ds',grp:GRP_ORDER[0],ten:'Danh mục tiêu chuẩn đường giao thông, cống, an toàn giao thông',sub:'Đường ô tô, đường GTNT, mặt BTXM, cống, sơn đường, biển báo',blocks:[
+ {tb:{head:T3,rows:[
+  ['TCVN 10380:2014','Đường giao thông nông thôn, thiết kế','Còn hiệu lực. Không có phần thi công. 5.5.12: độ chặt nền không nhỏ hơn 90%, 30 cm trên cùng 93 đến 95%'],
+  ['TCVN 9436:2012','Nền đường ô tô, thi công và nghiệm thu','Còn hiệu lực, chưa thấy bản thay. 7.3.10: 2 vị trí K / 1.000 m² / lớp'],
+  ['TCVN 4447:2012','Công tác đất, thi công và nghiệm thu','Còn hiệu lực. Bảng 34: đất dính 1 nhóm 3 mẫu / 100 đến 200 m³'],
+  ['TCVN 8859:2023','Lớp móng cấp phối đá dăm','Thay TCVN 8859:2011. K không nhỏ hơn 0,98, 1 vị trí / 2.000 m²'],
+  ['TCVN 13567-1:2022','Mặt đường bê tông nhựa chặt','Thay TCVN 8819:2011. Xem mục BTNC'],
+  ['TCCS 40:2022/TCĐBVN','Thi công, nghiệm thu mặt đường BTXM','QĐ 2231/QĐ-TCĐBVN 11/5/2022. Chưa có TCVN. Tham khảo QĐ 1951/QĐ-BGTVT (17/8/2012)'],
+  ['TCCS 39:2022/TCĐBVN; QĐ 3230/QĐ-BGTVT','Thiết kế mặt BTXM','Còn hiệu lực'],
+  ['TCVN 4453:1995','BT, BTCT toàn khối (cống bản đổ tại chỗ)','Còn hiệu lực, bản 202X mới là dự thảo. 7.1.7: 20, 100, 200 m³ / tổ tùy kết cấu'],
+  ['TCVN 9115:2019','Kết cấu BT lắp ghép (tấm bản cống)','Thay TCVN 9115:2012. Phạm vi dân dụng, công nghiệp, dùng tham khảo cho cống'],
+  ['TCVN 9113:2012','Ống BTCT thoát nước (sản phẩm)','Còn hiệu lực. Tần suất lô: CẦN XÁC MINH (chưa đọc được văn bản gốc)'],
+  ['TCVN 9116:2012','Cống hộp BTCT đúc sẵn','Còn hiệu lực. Không áp cho cống bản đổ tại chỗ. Lô 100 đốt, lấy từ 5 cống'],
+  ['TCVN 8791:2011','Sơn dẻo nhiệt phản quang kẻ đường','Chưa xác nhận có bản 2018. Mục 6.2 kiểm tra 1 giờ / lần; 6.3 nghiệm thu 200 m dài / 1 điểm'],
+  ['TCVN 8864:2011','Độ bằng phẳng mặt đường bằng thước 3 m','Chưa thấy bản thay'],
+  ['QCVN 41:2024/BGTVT','Báo hiệu đường bộ (biển báo)','Còn hiệu lực từ 01/01/2025, thay QCVN 41:2019. Bản QCVN 41:2026/BXD mới dự thảo']]}},
+ {p:'Chú ý số hiệu hay bị dẫn sai: TCVN 11415:2016 là phép thử Cantabro của bê tông nhựa, KHÔNG phải mặt đường BTXM. Chưa tìm thấy TCVN thi công lắp đặt cống tròn BTCT cho đường bộ. '+NOTE}]},
+{id:'ht-ds',grp:GRP_ORDER[1],ten:'Danh mục tiêu chuẩn hạ tầng kỹ thuật',sub:'Cấp thoát nước, điện, chiếu sáng, san nền, thoát nước thải, PCCC',blocks:[
+ {tb:{head:T3,rows:[
+  ['QCVN 07:2023/BXD, sửa đổi 1:2025','Hệ thống công trình hạ tầng kỹ thuật','Hiệu lực từ 01/7/2024. SĐ1:2025 theo TT 42/2025/TT-BXD (09/12/2025). Thay QCVN 07:2016/BXD'],
+  ['TCVN 4447:2012','Công tác đất, san nền','4.1.4: sai số cao độ san nền ± 0,05 m (thủ công), ± 0,10 m (cơ giới) đất mềm. Bảng 34 tần suất mẫu. 9.22: γk thấp hơn thiết kế không quá 0,03 T/m³'],
+  ['TCVN 9113:2012; TCVN 9116:2012','Ống, cống BTCT thoát nước (sản phẩm)','Còn hiệu lực. Xem mục danh mục giao thông và quy trình Cống BTCT'],
+  ['QCVN 14:2025/BTNMT','Nước thải sinh hoạt','TT 05/2025, hiệu lực 01/9/2025, thay QCVN 14:2008/BTNMT'],
+  ['QCVN 26:2025/BNNMT; QCVN 27:2025/BNNMT','Tiếng ồn; độ rung','TT 01/2025/TT-BNNMT (15/5/2025), hiệu lực 14/11/2025. Bản 2010 chỉ chuyển tiếp đến 31/12/2026'],
+  ['QCVN 25:2025/BCT','An toàn điện','TT 41/2025/TT-BCT, thay QCVN 01:2020/BCT. Ngày hiệu lực: CẦN XÁC MINH'],
+  ['QCVN QTĐ-7:2009/BCT','Thi công các công trình điện','Còn được VBHN 15/VBHN-BCT (13/3/2026) liệt kê'],
+  ['QCVN 06:2022/BXD, sửa đổi 1:2023','An toàn cháy cho nhà và công trình','Chưa thấy bản 2025'],
+  ['QCVN 10:2025/BCA','Trang bị phương tiện PCCC','TT 103/2025/TT-BCA, hiệu lực 30/12/2025'],
+  ['TCVN 3890:2023','Phương tiện PCCC cho nhà và công trình','Thay TCVN 3890:2009']]}},
+ {p:'Chưa đưa vào đây tiêu chuẩn thi công, nghiệm thu đường ống cấp nước, cáp ngầm, chiếu sáng công cộng vì chưa tra được văn bản gốc. Khi có việc cụ thể, nhắn em tra và bổ sung (ghi rõ nguồn). '+NOTE}]},
+{id:'dd-ds',grp:GRP_ORDER[2],ten:'Danh mục tiêu chuẩn nhà dân dụng, công nghiệp',sub:'Móng, bê tông, khối xây, thép, giàn giáo, PCCC, nhà chợ',blocks:[
+ {tb:{head:T3,rows:[
+  ['TCVN 4453:1995','BT, BTCT toàn khối, thi công và nghiệm thu','Còn hiệu lực. Lấy mẫu: móng lớn 100 m³/tổ; khung, cột, dầm, bản 20 m³/tổ (7.1.7). Đánh giá 7.1.8: TB tổ không nhỏ hơn mác, không viên nào dưới 85%'],
+  ['TCVN 14586:2025','Hỗn hợp bê tông, yêu cầu kỹ thuật','Thay TCVN 9340:2012 (lời nói đầu). Tần suất kiểm tra: CẦN XÁC MINH'],
+  ['TCVN 14585:2025','Bê tông, yêu cầu kỹ thuật','Mới, tham khảo GOST 26633-2015'],
+  ['TCVN 14334:2025','BT khối lớn, thi công và nghiệm thu','B20 đến B70, không áp bê tông đầm lăn'],
+  ['TCVN 4085:2025','Thi công kết cấu khối xây, yêu cầu kỹ thuật','Thay TCVN 4085:2011. QĐ 4647/QĐ-BKHCN (31/12/2025). Điều khoản nghiệm thu: CẦN XÁC MINH'],
+  ['TCVN 6477:2016','Gạch bê tông','Thay bản 2011. Mục 5.1: lô 50.000 viên (trên 10 dm³), 100.000 (2 đến 10 dm³), 200.000 (không quá 2 dm³); lấy 10 viên, đủ 28 ngày'],
+  ['TCVN 3105:2022; TCVN 3118:2022','Lấy mẫu, nén mẫu bê tông','Thay bản 1993. Bản 3118:2022 nguồn chưa thống nhất mức chắc chắn'],
+  ['TCVN 9115:2019','Kết cấu BT lắp ghép','Thay TCVN 9115:2012'],
+  ['TCVN 10304:2025','Thiết kế móng cọc','Thay TCVN 10304:2014'],
+  ['TCVN 9394:2012; TCVN 9393:2012','Ép cọc, thử cọc bằng tải trọng tĩnh','Chưa thấy bản thay'],
+  ['TCVN 5575:2024; TCVN 5573:2025; TCVN 9386-1, -5:2025','Thiết kế kết cấu thép, khối xây, kháng chấn','Thay bản 2012, 2011, 2012'],
+  ['TCVN 9364:2024','Nhà cao tầng, kỹ thuật đo đạc phục vụ thi công','Thay TCVN 9364:2012, hiệu lực 01/01/2025'],
+  ['TCVN 12002:2020; TCXDVN 170:2007','Kết cấu thép: chế tạo, kiểm tra; gia công, lắp ráp, nghiệm thu','Không thấy văn bản nói 12002 thay 170. Mức chắc chắn thấp, CẦN XÁC MINH'],
+  ['TCVN 13662:2023','Giàn giáo, yêu cầu an toàn','Thay TCXDVN 296:2004 (chưa thấy câu "thay thế" chính thức)'],
+  ['QCVN 18:2021/BXD','An toàn trong thi công xây dựng','Còn hiệu lực, chưa thấy văn bản thay'],
+  ['TCVN 5641:2012','Bể chứa BTCT, thi công và nghiệm thu','Thay TCVN 5641:1991'],
+  ['TCVN 9211:2012','Chợ, tiêu chuẩn thiết kế','Thay TCXDVN 361:2006'],
+  ['TCVN 4447:2012','Công tác đất','Còn hiệu lực']]}},
+ {p:'Số hiệu cũ chỉ thấy "đã biết", không thấy bản thay: TCVN 5674:1992, 4516:1988, 5308:1991, 5639:1991, 4519:1988, 5576:1991, 5718:1993, 9377-1,-2,-3:2012, 9398:2012, 9206, 9207:2012, 9385:2012. Dùng được kèm câu "hoặc tiêu chuẩn thay thế hiện hành". Không dùng: TCVN 4091:1985 (đã bị TCXDVN 371:2006 thay, nay ghi đã hủy), TCVN 5638:1991 (chưa rõ hiệu lực). '+NOTE}]},
+{id:'tl-ds',grp:GRP_ORDER[3],ten:'Danh mục tiêu chuẩn công trình thủy lợi',sub:'Đập đất, kênh, vải địa kỹ thuật, rọ đá, vật liệu',blocks:[
+ {tb:{head:T3,rows:[
+  ['TCVN 8297:2018','Đập đất, yêu cầu kỹ thuật thi công và nghiệm thu','Thay TCVN 8297:2009. Mục 15.4.7 Bảng 2: đất sét, á sét, á cát 100 đến 200 m³ / tổ, mỗi lớp ít nhất 1 tổ'],
+  ['TCVN 8305:2009','Kênh đất, thi công và nghiệm thu','Mục 7.3.3.5.2: 1 tổ 3 mẫu / 1.000 m² mỗi lớp (cơ giới), 500 m² (thủ công)'],
+  ['TCVN 4447:2012','Công tác đất','Bảng 34: đất dính 100 đến 200 m³ / nhóm 3 mẫu; cuội sỏi 200 đến 400 m³'],
+  ['TCVN 9844:2013','Vải địa kỹ thuật, thi công và nghiệm thu','Mục 6.2.1: từ 1 mẫu / 10.000 m²; đổi lô thí nghiệm 1 mẫu'],
+  ['TCVN 8222:2009','Vải địa kỹ thuật, lấy mẫu','Mục 4.3: số cuộn theo Bảng 4.1'],
+  ['TCVN 10335:2014','Rọ đá, thảm đá','Mục 11.2.2: rọ 1 mẫu / 2.000 chiếc; thảm 1 mẫu / 500 chiếc'],
+  ['TCVN 4453:1995','Bê tông toàn khối','Còn hiệu lực. Xem mục dân dụng'],
+  ['TCVN 7572-1:2006; TCVN 7570:2006','Cốt liệu cho bê tông và vữa','Còn hiệu lực, chưa thấy bản thay'],
+  ['TCVN 4787:2009','Xi măng, lấy mẫu','Thay TCVN 4787:2001'],
+  ['TCVN 4506:2012','Nước trộn bê tông và vữa','Thay TCVN 4506:1987'],
+  ['TCVN 1651-1:2018; TCVN 1651-2:2018','Thép cốt bê tông','Thay bản 2008. Lô thử không quá 50 t']]}},
+ {p:'Tiêu chuẩn riêng của ngành thủy lợi (TCVN về bê tông thủy công, cống, trạm bơm, đê) chưa tra đủ. Khi gặp đối tượng cụ thể, nhắn em tra rồi bổ sung. '+NOTE}]},
+{id:'chung-nt',grp:GRP_ORDER[4],ten:'Căn cứ pháp lý nghiệm thu, quản lý chất lượng (từ 01/7/2026)',sub:'NĐ 207/2026/NĐ-CP, TT 32/2026/TT-BXD và các văn bản đi kèm',blocks:[
+ {tb:{head:['Nội dung','Căn cứ'],rows:[
+  ['Quản lý chất lượng, thi công, bảo trì (thay NĐ 06/2021)','NĐ 207/2026/NĐ-CP, ký 15/6/2026, hiệu lực 01/7/2026'],
+  ['Kiểm soát vật liệu, cấu kiện đầu vào','Điều 14 NĐ 207/2026'],
+  ['Kế hoạch tổ chức thí nghiệm','Khoản 5 Điều 6 NĐ 207/2026; Điều 2 TT 32/2026/TT-BXD'],
+  ['Quan trắc công trình trong thi công','Khoản 4 Điều 7 NĐ 207/2026; Điều 3 TT 32/2026/TT-BXD'],
+  ['Nhật ký thi công','Khoản 13 Điều 15 và Phụ lục II NĐ 207/2026'],
+  ['Biện pháp bảo đảm an toàn (an toàn lao động, môi trường, PCCC)','Phụ lục III NĐ 207/2026'],
+  ['Nghiệm thu công việc','Điều 22 NĐ 207/2026'],
+  ['Nghiệm thu giai đoạn','Điều 23 NĐ 207/2026'],
+  ['Nghiệm thu hoàn thành, đưa vào sử dụng','Điều 24 NĐ 207/2026'],
+  ['Hồ sơ hoàn thành công trình','Điều 28 và Phụ lục VII NĐ 207/2026'],
+  ['Báo cáo của tư vấn giám sát','Phụ lục IVa NĐ 207/2026'],
+  ['Chất lượng sản phẩm, hàng hóa vật liệu xây dựng','NĐ 209/2026/NĐ-CP; TT 41/2026/TT-BXD; QCVN 16:2023/BXD (đã sửa)'],
+  ['Thí nghiệm chuyên ngành xây dựng','NĐ 62/2016/NĐ-CP (đã sửa bởi NĐ 14/2026/NĐ-CP, bỏ cấp giấy chứng nhận LAS)'],
+  ['Hà Tĩnh: thẩm định dự án, QLCL công trình','QĐ 82/2026/QĐ-UBND, hiệu lực 05/11/2026']]}},
+ {p:'Biên bản, hợp đồng ký trước 01/7/2026 vẫn dẫn NĐ 06/2021 theo chuyển tiếp. Không dùng TT 10/2021/TT-BXD cho nội dung đã bị TT 32/2026 và TT 33/2026 bãi bỏ (Điều 2 đến 9, 17, 19). Số điều trên là bản đã đối chiếu toàn văn ngày 03/11/2026, vẫn nên mở văn bản gốc khi trích vào biên bản.'}]}
+);
+function tcList(){const q=xnorm(P().ui.tcq||'');let h='';
+ GRP_ORDER.forEach(g=>{const it=TCD.filter(d=>d.grp===g&&(!q||tcText(d).includes(q)));if(!it.length)return;
+  h+=`<div style="font-weight:800;margin:16px 0 4px;font-size:15px;color:#0a5c38">${esc(g)}</div>`+it.map(d=>`<details${q?' open':''}><summary>${esc(d.ten)}<div class="mut" style="font-weight:400">${esc(d.sub)}</div></summary><div>${d.blocks.map(tcBlk).join('')}</div></details>`).join('')});
+ return h||'<div class="card mut">Không có mục phù hợp.</div>'}
+
+// --- 3. Quy trình thí nghiệm bổ sung (số liệu đã đọc nguyên văn, chỗ chưa đọc ghi CẦN XÁC MINH)
+const GRP_QT={nen:GRP_ORDER[0],cpdd:GRP_ORDER[0],btnc:GRP_ORDER[0],btxm:GRP_ORDER[0],btk:GRP_ORDER[2],thep:GRP_ORDER[4],vdk:GRP_ORDER[3],vl:GRP_ORDER[3]};
+QTD.forEach(d=>d.grp=d.grp||GRP_QT[d.id]||GRP_ORDER[4]);
+QTD.push(
+{id:'vlbt',grp:GRP_ORDER[4],ten:'Vật liệu cho bê tông, vữa (cát, đá dăm, xi măng, nước)',sub:'Kiểm soát vật liệu đầu vào trước khi trộn bê tông, vữa. Theo NĐ 207/2026 Điều 14 và kế hoạch thí nghiệm.',st:[
+ {g:'A. Trước khi đưa vào sử dụng',r:[
+  ['Cát: thành phần hạt, mô đun độ lớn, tạp chất, hàm lượng bùn sét, khối lượng riêng','Lô không quá 500 tấn (khoảng 350 m³). Mẫu ban đầu 10 đến 15 điểm, trộn thành mẫu trung bình 20 đến 40 kg','Đạt TCVN 7570:2006 theo mác bê tông, vữa','TCVN 7572-1:2006 mục 3.2, 4.1.1, 4.1.2'],
+  ['Đá dăm, sỏi: thành phần hạt, hàm lượng hạt thoi dẹt, tạp chất, cường độ, Dmax','Lô không quá 300 tấn (khoảng 200 m³). Số mẫu ban đầu theo Dmax (Bảng 2), mẫu thử không nhỏ hơn 4 lần Bảng 3','Đạt TCVN 7570:2006','TCVN 7572-1:2006 mục 3.2, 4.2.2, 4.2.4'],
+  ['Xi măng: cường độ, thời gian đông kết, độ mịn, độ ổn định thể tích','Không quy định cỡ lô. Mẫu phòng thí nghiệm khoảng 5 kg. Lấy theo từng lô nhập về công trường, kèm chứng chỉ xuất xưởng','Đạt TCVN 2682, 6260 tùy loại (CẦN XÁC MINH bản hiện hành)','TCVN 4787:2009 mục 7, 8.1'],
+  ['Nước trộn: tạp chất, độ pH, muối hòa tan, cặn','Mỗi mẫu không ít hơn 5 lít. Nguồn cấp thường xuyên: ít nhất 2 lần mỗi năm. Đổi nguồn: lấy mẫu mới','Đạt TCVN 4506:2012','TCVN 4506:2012 mục 5.2, 6'],
+  ['Thép cốt bê tông: kéo, uốn, xem mục Cốt thép','Lô thử không quá 50 t, cùng mẻ nấu, cùng đường kính. 1 mẫu kéo, 1 mẫu uốn / 50 t / đường kính','Theo TCVN 1651-1, -2:2018','TCVN 1651-1:2018, 1651-2:2018 mục 11.3.2.2, 11.3.3 a']]},
+ {g:'B. Thiết kế cấp phối và trong thi công',r:[
+  ['Thiết kế cấp phối bê tông, vữa trong phòng thí nghiệm, đúc mẫu, nén tuổi 7 và 28 ngày','Mỗi mác bê tông, vữa, mỗi nguồn vật liệu. Đổi vật liệu thì thiết kế lại','Đạt mác thiết kế. Tra bảng mác và cấp độ bền ở mục Tra cứu tiêu chuẩn','TCVN 3105:2022, 3118:2022'],
+  ['Kiểm tra độ sụt tại hiện trường, lấy mẫu bê tông nén','Độ sụt: ngay mẻ đầu, rồi ít nhất 1 lần / ca. Mẫu: xem mục Bê tông toàn khối (7.1.7)','Theo cấp phối được duyệt','TCVN 4453:1995 mục 7.1.5, 7.1.7']]}],note:'Cấp độ bền, mác xi măng yêu cầu theo hồ sơ thiết kế. Tiêu chuẩn xi măng hiện hành (TCVN 2682, 6260) chưa đối chiếu bản gốc.'},
+{id:'khoixay',grp:GRP_ORDER[2],ten:'Khối xây (gạch bê tông, gạch không nung, vữa xây, trát)',sub:'TCVN 4085:2025 thay TCVN 4085:2011. Điều khoản nghiệm thu của bản 2025 chưa đọc được.',st:[
+ {g:'A. Vật liệu đầu vào',r:[
+  ['Gạch bê tông: kích thước, cường độ nén, độ hút nước, ngoại quan','Lô 50.000 viên (viên trên 10 dm³), 100.000 (2 đến 10 dm³), 200.000 (không quá 2 dm³). Lấy 10 viên, đủ 28 ngày tuổi','Theo TCVN 6477:2016 và mác ghi trong thiết kế','TCVN 6477:2016 mục 5.1'],
+  ['Xi măng, cát, nước cho vữa','Xem mục Vật liệu cho bê tông, vữa','Cát đạt TCVN 7570:2006, nước đạt TCVN 4506:2012','Xem mục trên'],
+  ['Thiết kế cấp phối vữa xây, trát, đúc mẫu nén','Mỗi mác vữa. Tra cấp phối vữa mác 60, 75, 100, 150 ở mục Cấp phối bê tông, vữa','Đạt mác vữa thiết kế','TCVN 3121:2022 (CẦN XÁC MINH mục)']]},
+ {g:'B. Trong thi công, nghiệm thu',r:[
+  ['Kiểm tra vữa tại hiện trường: lấy mẫu nén, độ lưu động','Tần suất lấy mẫu vữa theo TCVN 4085:2025: CẦN XÁC MINH (bản 2011 dẫn TCVN 4314 và 3121)','Theo mác vữa thiết kế','TCVN 4085:2025 (chưa đọc)'],
+  ['Nghiệm thu công tác xây: độ thẳng đứng, độ phẳng, mạch vữa, liên kết tường cột, lanh tô','Từng đợt xây, từng tầng','Sai số theo bảng trong TCVN 4085:2025 (CẦN XÁC MINH), đối chiếu chỉ dẫn kỹ thuật','TCVN 4085:2025 (chưa đọc)']]}],note:'Tiêu chuẩn mới nên chưa đưa số cụ thể về sai số, tần suất vữa. Khi cần dẫn vào biên bản, mở bản gốc.'},
+{id:'cong',grp:GRP_ORDER[1],ten:'Cống BTCT, ống cống (đúc sẵn, lắp ghép, đổ tại chỗ)',sub:'Nghiệm thu sản phẩm đầu vào và lắp đặt cống thoát nước, cống đường',st:[
+ {g:'A. Sản phẩm đúc sẵn đầu vào',r:[
+  ['Cống hộp BTCT đúc sẵn: ngoại quan, kích thước','Lô 100 đốt, lấy ít nhất 5 cống: ngoại quan, kích thước (5 cống)','Theo TCVN 9116:2012','TCVN 9116:2012'],
+  ['Cống hộp: thử thấm nước','Trong 5 cống đã lấy: 3 cống','Không thấm theo tiêu chuẩn','TCVN 9116:2012'],
+  ['Cống hộp: thử chịu tải','Trong 5 cống đã lấy: ít nhất 2 cống','Đạt tải trọng thiết kế theo tiêu chuẩn','TCVN 9116:2012'],
+  ['Ống cống BTCT thoát nước: kích thước, cường độ, thử chịu tải, thấm','Cỡ lô và số ống thử: CẦN XÁC MINH (chưa đọc được văn bản gốc). Lấy chứng chỉ xuất xưởng, kiểm ngoại quan, kích thước','Theo TCVN 9113:2012','TCVN 9113:2012']]},
+ {g:'B. Thi công tại công trường',r:[
+  ['Cống bản, móng cống đổ tại chỗ: lấy mẫu bê tông','Mỗi khối móng ít nhất 1 tổ 3 mẫu; kết cấu đơn chiếc khối lượng ít vẫn lấy 1 tổ khi cần. Bản, thân mỏng: 20 m³ / tổ','Đánh giá: trung bình tổ không nhỏ hơn mác, không viên nào dưới 85% mác','TCVN 4453:1995 mục 7.1.7 b, d, e; 7.1.8'],
+  ['Lắp tấm bản BTCT đúc sẵn','Mỗi lô cấu kiện: lấy chứng chỉ xuất xưởng. Đúc tại công trường coi như kết cấu bản, 20 m³ / tổ. Cần thống nhất với TVGS','Theo TCVN 9115:2019 (tham khảo)','TCVN 9115:2019 mục 4.3.1.1'],
+  ['Đắp hai bên, trên cống','Theo lớp, nâng đều hai bên. Lớp đầm 10 đến 20 cm, K không nhỏ hơn 0,95 (đường cấp thấp). Lớp phòng nước, thoát nước phía sau công trình đạt thì mới đắp','Xem quy trình Nền đường đắp K95, K98','TCVN 4447:2012 mục 4.3.17; TCVN 9436:2012 mục 7.6.3']]}],note:'Chưa tìm thấy TCVN thi công lắp đặt cống tròn BTCT đường bộ hiện hành.'},
+{id:'son',grp:GRP_ORDER[0],ten:'Sơn đường, biển báo hiệu',sub:'Sơn dẻo nhiệt phản quang (TCVN 8791:2011), biển báo (QCVN 41:2024/BGTVT)',st:[
+ {g:'A. Vật liệu và thi công',r:[
+  ['Sơn dẻo nhiệt: kiểm tra chất lượng khi thi công','Mỗi 1 giờ một lần (mục 6.2)','Theo TCVN 8791:2011','TCVN 8791:2011 mục 6.2'],
+  ['Sơn dẻo nhiệt: nghiệm thu chiều dày, độ phản quang','Mỗi 200 m dài lấy 1 điểm đo; trung bình không ít hơn 3 điểm đo (mục 6.3)','Theo TCVN 8791:2011','TCVN 8791:2011 mục 6.3'],
+  ['Biển báo hiệu: kiểm tra màu, màng phản quang, kích thước, hình dạng, vị trí lắp đặt','Theo hồ sơ thiết kế, từng biển. Số mẫu thử vật liệu màng phản quang: CẦN XÁC MINH','Theo QCVN 41:2024/BGTVT','QCVN 41:2024/BGTVT']]}],note:'Bản TCVN 8791:2018 chưa xác nhận có tồn tại. Biển báo: dự thảo QCVN 41:2026/BXD chưa ban hành, vẫn dùng QCVN 41:2024/BGTVT.'},
+{id:'ntc',grp:GRP_ORDER[4],ten:'Trình tự nghiệm thu chung theo NĐ 207/2026 (mọi hạng mục)',sub:'Từ vật liệu đầu vào, thi công từng công việc đến hoàn thành, bàn giao. Áp dụng cho giao thông, hạ tầng kỹ thuật, dân dụng, thủy lợi.',st:[
+ {g:'Trình tự (đánh số lần)',r:[
+  ['Kiểm soát vật liệu, cấu kiện đầu vào: chứng chỉ xuất xưởng, thí nghiệm, chấp thuận của CĐT, TVGS','Theo kế hoạch thí nghiệm và tần suất từng loại vật liệu (xem các quy trình ở trên)','Chỉ đưa vào sử dụng khi đạt','Điều 14 NĐ 207/2026'],
+  ['Lập kế hoạch tổ chức thí nghiệm, quan trắc, trình CĐT, TVGS','Trước khi thi công','Có kế hoạch được chấp thuận','Khoản 5 Điều 6, khoản 4 Điều 7 NĐ 207/2026; TT 32/2026'],
+  ['Ghi nhật ký thi công hằng ngày','Mỗi ngày thi công','Theo mẫu Phụ lục II','Khoản 13 Điều 15, Phụ lục II NĐ 207/2026'],
+  ['Nghiệm thu công việc xây dựng (từng lớp, từng công việc): TVGS, CĐT xác nhận bằng biên bản','Mỗi công việc hoàn thành, trước khi chuyển sang công việc kế tiếp','Đạt theo thiết kế, tiêu chuẩn, chỉ dẫn kỹ thuật','Điều 22 NĐ 207/2026'],
+  ['Nghiệm thu giai đoạn (nền, móng, phần thân, hoàn thiện...) nếu có','Khi kết thúc giai đoạn','Có biên bản nghiệm thu giai đoạn','Điều 23 NĐ 207/2026'],
+  ['Nghiệm thu hoàn thành hạng mục, công trình, đưa vào sử dụng','Khi hoàn thành toàn bộ','Có biên bản nghiệm thu hoàn thành','Điều 24 NĐ 207/2026'],
+  ['Lập hồ sơ hoàn thành công trình, bàn giao, lưu trữ','Sau nghiệm thu hoàn thành','Đủ thành phần theo Phụ lục VII','Điều 28, Phụ lục VII NĐ 207/2026']]}],note:'Nội dung chi tiết từng điều xem bản gốc NĐ 207/2026. Hà Tĩnh: thêm QĐ 82/2026/QĐ-UBND. Biên bản ký trước 01/7/2026 dẫn NĐ 06/2021.'}
+);
+function qtList(){const q=xnorm(P().ui.qtq||'');let h='';
+ GRP_ORDER.forEach(g=>{const it=QTD.filter(d=>d.grp===g&&(!q||qtText(d).includes(q)));if(!it.length)return;
+  h+=`<div style="font-weight:800;margin:16px 0 4px;font-size:15px;color:#0a5c38">${esc(g)}</div>`+it.map(d=>{const c=d.st.reduce((a,s)=>a+s.r.length,0);return `<details${q&&xnorm(d.ten).includes(q)?' open':''}><summary>${esc(d.ten)}<div class="mut" style="font-weight:400">${c} lần thí nghiệm, kiểm tra. ${esc(d.sub)}</div></summary><div>${qtBody(d)}</div></details>`}).join('')});
+ return h||'<div class="card mut">Không có mục phù hợp.</div>'}
+
+// --- 4. Cài trên mọi điện thoại, máy tính: nút cài và hướng dẫn
+let DIP=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;const b=document.getElementById('instbtn');if(b)b.style.display=''});
+ACT.inst=()=>{if(DIP){DIP.prompt();DIP=null}};
+{const oh=homeH;homeH=function(){return oh()+`<details style="margin-top:14px"><summary>Cài app lên màn hình điện thoại, máy tính</summary><div style="line-height:1.5"><p>App chạy trên trình duyệt, không cần tài khoản, không cần kho ứng dụng, dùng được trên mọi điện thoại và máy tính. Số liệu lưu ngay trong máy.</p><button id="instbtn" class="s" data-a="inst" style="${DIP?'':'display:none'}">Cài app ngay</button><ul style="margin:6px 0 6px 18px;padding:0"><li><b>iPhone, iPad:</b> mở bằng Safari, bấm nút Chia sẻ, chọn "Thêm vào Màn hình chính".</li><li><b>Android (Chrome):</b> bấm menu ba chấm, chọn "Cài đặt ứng dụng" hoặc "Thêm vào màn hình chính".</li><li><b>Samsung Internet:</b> bấm menu ba gạch, chọn "Thêm trang vào", rồi "Màn hình chính".</li><li><b>Máy tính (Chrome, Edge):</b> bấm biểu tượng cài đặt cuối thanh địa chỉ.</li></ul><p class="mut">Dữ liệu mỗi máy lưu riêng. Chuyển sang máy khác thì dùng Sao lưu rồi Khôi phục. Xóa dữ liệu trình duyệt sẽ mất số liệu, nên sao lưu định kỳ.</p></div></details>`}}
+
 // Khởi động
 render();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.register('../krotcat/sw.js',{scope:'../krotcat/'}).catch(()=>{})}
